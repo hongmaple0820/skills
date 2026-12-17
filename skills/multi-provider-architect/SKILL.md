@@ -1,0 +1,50 @@
+---
+name: multi-provider-architect
+description: 多供应商统一抽象、Capability Tier L1/L2/L3 能力阶梯、虚拟降级链能力交集诚实原则、单源失败隔离与零静默降级、高成本媒体异步状态机以及 provider-rehearsal 跨进程烟测设计指南。当设计或改造大模型网关、记忆后端、气象/媒体多源聚合、高成本异步任务或供应商健康检查与容错路由时使用。
+license: MapleSky-Community-1.0
+compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
+metadata:
+  author: hongmaple0820
+  version: "1.0.0"
+  homepage: https://scale-os.hongmaple.top/
+  standard: agentskills.io/v1
+---
+
+# multi-provider-architect
+
+面向大模型网关、记忆后端、代码图谱、气象/媒体数据流与高成本外部服务的**多供应商架构与容错治理指南**，沉淀自 `E:\project\scale-engine`、`E:\project\maple\MapleSky` 与 `E:\project\maple\magpie-plugin-pack`。
+
+## 1. 六条多供应商架构铁律
+
+1. **统一抽象与本地优先（Local-First）**：所有同类供应商收敛到单一抽象与路由表（`local-only` / `auto` / `external-first`）；首次开箱零 API Key 可跑通核心链路，外部供应商默认**只读（`writeMode: disabled`）**，写入须显式策略授权。
+2. **Capability Tier 三档能力阶梯**：清晰划分 `Level 1 core`（零外部依赖可闭环）→ `Level 2 full`（本地记忆/图谱增强）→ `Level 3 extreme`（外部重引擎满配）；安装与首页状态明确回报「当前在哪一档 + 下一步升级命令」，外源故障绝不连带拖垮 L1 主链。
+3. **能力交集诚实原则**：虚拟降级链对外声明的上下文窗口、输出上限、视觉/工具/JSON 模式等能力，**必须取链内全部成员的交集（数值取 `min`、布尔/能力集取交集）而非并集**，杜绝切备后触发运行时截断或不支持报错。
+4. **单源失败隔离与多源仲裁**：单源超时、403 限流或结构漂移时仅降级该源并标注原因，**绝不用失败源的空数组覆盖其他健康源**；缺失数据标 `unknown` / `null`，绝不伪装成 `0`。
+5. **零静默降级与凭据隔离**：CLI 存在 ≠ 已配置可用；探针失败必须返回真实阻塞原因与可执行 `autoFixCommands`，严禁返回虚假 `ok`；密钥只走环境变量（`apiKeyEnv`）或本机 Vault，绝不落盘进配置快照、日志或前端 JSON。
+6. **真实跨进程烟测（`provider-rehearsal`）**：高可靠外源必须通过「独立进程写入哨兵 → 跨进程读取 → 查询召回 → 清理」演练；未配置远端时明确报 `blocked` 或 `--require-*` 失败，绝不用本地回退替代远端验收。
+
+## 2. 按场景按需加载参考文档
+
+| 当前设计任务 | 加载文档 |
+| :--- | :--- |
+| 统一 Provider 抽象、Capability Tier L1/L2/L3、能力交集诚实计算与多源仲裁 | `references/capability-tiers-and-abstraction.md` |
+| 零静默降级（`autoFixCommands`）、高成本媒体异步状态机（`create → run → wait`）、预算审批与密钥/SSRF 隔离 | `references/resilience-media-and-secrets.md` |
+| `provider-rehearsal` 跨进程烟测模板、验收标准与架构审计清单 | `references/provider-rehearsal-and-gates.md` |
+
+## 3. 随包零依赖校验与能力交集计算脚本
+
+对多供应商配置文件或项目目录运行 `scripts/provider-config-audit.mjs`（支持 `--json` 与 `--negative-test`）：
+
+```bash
+node scripts/provider-config-audit.mjs --root "<项目根目录>"
+node scripts/provider-config-audit.mjs --config "<providers.json>" --json
+node scripts/provider-config-audit.mjs --negative-test
+```
+
+## 4. 上游权威参考路径
+
+- 记忆路由与多源抽象：`E:\project\scale-engine\src\memory\MemoryProviders.ts`、`docs\MEMORY_FABRIC.md`
+- 能力阶梯与自检修复：`E:\project\scale-engine\src\dashboard\CapabilityOverview.ts`、`src\setup\SetupVerification.ts`
+- 高成本媒体异步治理：`E:\project\scale-engine\docs\guides\MEDIA_ACTIONS.md`、`docs\TOOL_ORCHESTRATION.md`
+- 跨进程真实烟测：`E:\project\scale-engine\scripts\workflow\provider-rehearsal.mjs`
+- 多源仲裁与同源代理：`E:\project\maple\magpie-plugin-pack\plugins\magpie-hud\lib\usage\arbitrate.mjs`、`E:\project\maple\MapleSky\scripts\live-feeds-handler.mjs`

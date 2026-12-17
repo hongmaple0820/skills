@@ -1,0 +1,41 @@
+# R3 / R6 / R8 / R10：工程手册官网、路线图、教程 FAQ、站内阅读器与统计
+
+沉淀自 `E:\project\maple\open-source-upgrade-prompt.md`（R3/R6/R8/R10）与 `OPEN_SOURCE_GUIDELINES.md`（§9/§11/§12）。
+
+## 1. R3 零构建工程手册风官网
+
+- **视觉语言**：推荐「工程手册 / 规格书」风——纸质底色 + 细网格、衬线大标题带 `§` 标记、文档印章（`<项目> · FIELD MANUAL · REV. 01 · 2026`）、mono 元信息条、带 `VERIFIED` 标签的终端块、连续章节编号（`01 / CATALOG` … `06 / COMMUNITY`）；全站仅用 **1 个强调色**（警示/付费区可额外用 1 个暖色）。
+- **明确反模式**：禁止紫蓝渐变霓虹、发光玻璃卡片、无意义 emoji 堆砌、只放 3 张引擎卡敷衍了事；核心能力卡应逼近 README 主干（通常 **8–12 张**，每张一句价值 + 真实命令/能力点，双语）。
+- **窄屏防断导航铁律**：严禁 `@media (...) { .nav { display: none } }`；窄屏改为第二行横向滚动（`overflow-x: auto; white-space: nowrap`）或折叠菜单，并用 Playwright 在 `1280 / 820 / 600 / 390px` 验证导航可见且零横向溢出。
+- **零构建与全站检索**：仅改 HTML/CSS/JS，零新增依赖；可配纯前端站内检索（索引来自站内 JS 数据，`/` 或 `Ctrl/⌘+K` 聚焦、方向键选择、`Esc` 关闭）；互动演示（如 3D 小票）须通过同步脚本逐字复用主项目模块，禁止另写近似版。
+
+## 2. R6 路线图、更新日志与 GitHub Milestones 只读同步
+
+- **仓库根双文件**：
+  - `CHANGELOG.md`：遵循 Keep a Changelog，按版本倒序，中英双语，标题格式固定 `## <version> - YYYY-MM-DD`（方便发版脚本提取 notes）；
+  - `ROADMAP.md`：按 `Now / Next / Later` 分阶段，已完成项一律回写 `CHANGELOG.md`。
+- **数据单一来源与三方一致性**：版本列表与路线图集中在 `docs/releases.js`（或 `releases.json`），HTML 禁手写版本号（用 `[data-version]` 绑定）；`package.json#version === docs/releases.js#current === CHANGELOG.md 最新段及日期` 纳入硬门禁。
+- **路线图状态筛选与双语键树校验**：
+  - 三态文本标记不依赖颜色（`[DONE]` / `[WIP]` / `[PLAN]`），工具栏支持 `all / active / released / planned` 筛选（`role="group"` + `aria-pressed` + `aria-live="polite"` 计数 + 可读空态 + 切语保留筛选 + 390px 无溢出）；
+  - 每条路线图 `zh` / `en` **递归比较完整键树**、`id` 唯一、`title`/`desc` 非空且同步出现在 `ROADMAP.md`。
+- **GitHub Milestones 只读镜像（`#milestoneSync`）**：仅 GET 公开 REST API（`/repos/<owner>/<repo>/milestones?state=all&per_page=100&sort=due_on&direction=asc`，无 token、不写回、不伪造）；加载 / 空 / 失败三态齐全且失败不拖垮本地路线图。
+
+## 3. R8 双语教程与常见问题（FAQ）
+
+- **仓库载体**：中英双语 `TUTORIALS.md` / `FAQ.md`（或 `docs/start/*` + `docs/guides/*`）。教程每节具备「前置条件 + 可复制命令 + 预期结果 + 注意事项/回滚」，至少覆盖：5 分钟上手、核心批量操作、更新/卸载生命周期、体检与排障。
+- **官网载体**：`#learn`（或 `#tutorials`，二选一不并存）提供 3 步快速上手 + 4–6 张真实文档入口卡；`#faq` 用原生 `<details>/<summary>`（展开符号 `+` / `−` 不依赖颜色）覆盖 6–10 个高频真实问答，数据集中于 `docs/guides.js`（两侧键树与条目数严格相等）。
+
+## 4. R10 站内文档阅读器、双源留言板、品牌资产与统计三方案
+
+1. **站内 Markdown 阅读器（不把用户甩去 GitHub）**：
+   - 教程、README、ROADMAP、CHANGELOG、LICENSE 及各插件 README 均在站内全屏阅读器打开（支持 `#doc/<slug>` 深链、侧栏目录、代码复制、`Esc` 关闭、图片点击放大；GitHub 原文仅作次级链接，按钮不带 `↗` 外链暗示）；
+   - 零依赖渲染器必须先做白名单清洗（剥离 `on*` 与 `javascript:`，先转义再拼 HTML）；文档预渲染成静态 JS（`docs/docs-manifest.js` + `docs/pages/<slug>.js`）并挂入 `build` 与 `site-release-sync` 门禁。
+2. **多仓库聚合真实留言板（`#guestbook`）**：
+   - 禁止 `localStorage` 伪装已发布或内置假种子；同时聚合 **GitHub + Gitee** 公开 Issues（标题前缀 `[Guestbook]`、排除 PR），按时间倒序并标出来源徽标；
+   - **单源失败隔离**：单源失败仅顶部提示，另一源照常显示；GitHub 列表接口 403 限流时自动回退独立配额的 Search API；
+   - **发布表单**：提供 GitHub / Gitee 目标切换器（`name="gbTarget"`）；GitHub 打开预填 new-issue 页；Gitee 如实说明需登录并先复制正文到剪贴板再打开新建页。
+3. **品牌资产哈希一致**：官网 logo / `favicon.svg` 须源自 `assets/brand/` 并在 `docs/assets/` 保留副本，由门禁逐字节比对哈希一致，禁止占位横线或变形。
+4. **浏览量 / 访问统计三方案选型**（文档必须写明采集与展示分别用哪套，避免混称或双套打架）：
+   - **① 专业统计服务（如 51.la）**：只采集看后台报；官方域名引入 + `try/catch` + SDK 存在性校验 + 拦截静默降级；
+   - **② 公共计数接口（如 Vercount）**：无后端静态站前台展示首选；主备端点（`events.vercount.one` → `cn.vercount.one`）降级 + `sessionStorage` 短缓存，双端失败留中性占位 `—`，无 Loading 残留；
+   - **③ 同源第一方接口（CF Pages Functions + D1，anti-hijack 最优）**：页面零第三方 `<script>`、匿名加盐哈希按日去重不写 Cookie、历史基数一次性种子且与增量分离；客户端/离线/失败时**静默隐藏整个统计组件**不露「统计不可用」文案；`functions/` 须进发布白名单。

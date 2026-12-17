@@ -1,0 +1,367 @@
+#!/usr/bin/env node
+/**
+ * fe-design-discipline 前端视觉与窄屏反模式静态审计脚本（零 npm 依赖 ESM，Node >= 18）
+ *
+ * 检查项（6 项静态门禁）：
+ *   1. narrow-nav-visible：检测 @media (max-width: ...) 中将主导航（.nav/.nav-links/.site-nav/.top-nav/header nav）
+ *      直接 display:none 且页面无移动端菜单开关/抽屉兜底的反模式
+ *   2. no-ai-slop-gradient：在工程手册/文档站模式（manual）拦截典型 AI 紫蓝霓虹渐变与荧光阴影（支持 design-exception 豁免）
+ *   3. theme-tokens-and-parity：校验 CSS 具备 :root 设计 Token、双主题支持（[data-theme=]/prefers-color-scheme/.dark）与 border-box
+ *   4. html-a11y-and-qr：校验 <meta name="viewport">（禁 user-scalable=no / maximum-scale=1）、零重复 DOM id、favicon 声明与二维码禁用 loading="lazy"
+ *   5. no-copy-tech-leak：拦截 HTML 正文泄露数据库表/SQL（tb_user_ / SELECT * FROM）或 Lorem ipsum 占位文案
+ *   6. gpu-blur-discipline：拦截通配符 * 使用 backdrop-filter 或 blur(>=60px) 导致的 GPU 掉帧风险
+ *
+ * 用法：
+ *   node scripts/fe-design-audit.mjs --root <项目根目录> [--mode auto|manual|glass] [--json]
+ *   node scripts/fe-design-audit.mjs --dir <前端或docs目录> [--mode auto|manual|glass] [--json]
+ *   node scripts/fe-design-audit.mjs --negative-test [--json]
+ */
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'target', '.vitest', '.tmp', '.tmp-shots', 'vendor', 'pages', 'api']);
+const PRIMARY_NAV_TARGET_RE = /(?:^|[\s>+~])(?:\.nav-links|\.site-nav|\.top-nav|\.header-nav|\.primary-nav|\.main-nav|\.nav|header\s+nav)$/i;
+const MOBILE_MENU_FALLBACK_RE = /(?:nav-toggle|menu-toggle|mobile-nav|mobile-menu|nav-drawer|hamburger|aria-controls=["'][^"']*nav)/i;
+const NEON_PURPLE_RE = /(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|c026d3|a21caf|764ba2|667eea|d946ef)\b|rgba?\(\s*(?:124,\s*58,\s*237|139,\s*92,\s*246|168,\s*85,\s*247|147,\s*51,\s*234|217,\s*70,\s*239))/i;
+const NEON_BLUE_CYAN_RE = /(?:#(?:3b82f6|06b6d4|22d3ee|6366f1|4f46e5|2563eb|00f5ff)\b|rgba?\(\s*(?:59,\s*130,\s*246|6,\s*182,\s*212|99,\s*102,\s*241))/i;
+const TECH_LEAK_RE = /\btb_[a-z0-9_]+\.[a-z0-9_]+|\bSELECT\s+\*\s+FROM\b|\bLorem\s+ipsum\b/i;
+
+function parseArgs(argv) {
+  const opts = { root: '', dir: '', mode: 'auto', json: false, negativeTest: false, help: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '-h' || a === '--help') opts.help = true;
+    else if (a === '--json') opts.json = true;
+    else if (a === '--negative-test') opts.negativeTest = true;
+    else if (a === '--root' && argv[i + 1]) opts.root = path.resolve(argv[++i]);
+    else if (a.startsWith('--root=')) opts.root = path.resolve(a.slice('--root='.length));
+    else if (a === '--dir' && argv[i + 1]) opts.dir = path.resolve(argv[++i]);
+    else if (a.startsWith('--dir=')) opts.dir = path.resolve(a.slice('--dir='.length));
+    else if (a === '--mode' && argv[i + 1]) opts.mode = argv[++i].toLowerCase();
+    else if (a.startsWith('--mode=')) opts.mode = a.slice('--mode='.length).toLowerCase();
+  }
+  return opts;
+}
+
+function collectFiles(dir, exts, out = [], depth = 0) {
+  if (depth > 3 || !fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (SKIP_DIRS.has(e.name) || e.name.startsWith('.')) continue;
+      collectFiles(path.join(dir, e.name), exts, out, depth + 1);
+    } else if (e.isFile() && exts.has(path.extname(e.name).toLowerCase())) {
+      out.push(path.join(dir, e.name));
+    }
+  }
+  return out;
+}
+
+function stripCssCommentsPreserveExceptions(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, (m) => (/design-exception/i.test(m) ? m : ''));
+}
+
+/** Extract top-level @media (...) { ... } blocks with balanced brace scanning */
+function extractMediaBlocks(css) {
+  const blocks = [];
+  const re = /@media\s*([^{]+)\{/gi;
+  let match;
+  while ((match = re.exec(css)) !== null) {
+    const condition = match[1].trim();
+    const startIdx = re.lastIndex;
+    let depth = 1;
+    let i = startIdx;
+    while (i < css.length && depth > 0) {
+      if (css[i] === '{') depth += 1;
+      else if (css[i] === '}') depth -= 1;
+      i += 1;
+    }
+    if (depth === 0) {
+      blocks.push({ condition, body: css.slice(startIdx, i - 1) });
+      re.lastIndex = i;
+    }
+  }
+  return blocks;
+}
+
+function resolveTargetDir(opts) {
+  if (opts.dir) return opts.dir;
+  const base = opts.root || process.cwd();
+  const docsIndex = path.join(base, 'docs', 'index.html');
+  if (fs.existsSync(docsIndex)) return path.join(base, 'docs');
+  const srcStyles = path.join(base, 'src', 'styles');
+  if (fs.existsSync(srcStyles) && fs.existsSync(path.join(base, 'index.html'))) return base;
+  return base;
+}
+
+export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
+  const checks = [];
+  const add = (id, name, ok, level, detail) => checks.push({ id, name, ok, level, detail });
+
+  const htmlFiles = collectFiles(targetDir, new Set(['.html', '.htm']));
+  const cssFiles = collectFiles(targetDir, new Set(['.css']));
+  const allHtml = htmlFiles.map(f => ({ file: path.relative(targetDir, f), content: fs.readFileSync(f, 'utf8') }));
+  const allCss = cssFiles.map(f => ({ file: path.relative(targetDir, f), content: fs.readFileSync(f, 'utf8') }));
+
+  if (allHtml.length === 0 && allCss.length === 0) {
+    add('files-present', '前端 HTML / CSS 资产发现', false, 'error', `未在 ${targetDir} 检出任何 .html 或 .css 文件`);
+    return { targetDir, mode: requestedMode, ok: false, errors: 1, warnings: 0, checks };
+  }
+
+  const combinedCss = allCss.map(c => c.content).join('\n');
+  const combinedHtml = allHtml.map(h => h.content).join('\n');
+
+  let effectiveMode = requestedMode;
+  if (effectiveMode === 'auto') {
+    const looksGlass = /--lg-capsule|--lg-blur|--ds-surface-shell/i.test(combinedCss);
+    effectiveMode = looksGlass ? 'glass' : 'manual';
+  }
+
+  // 1. Narrow viewport nav anti-hide check
+  const hasMobileMenuFallback = MOBILE_MENU_FALLBACK_RE.test(combinedHtml) && MOBILE_MENU_FALLBACK_RE.test(combinedCss);
+  const navHideHits = [];
+  for (const { file, content } of allCss) {
+    const cleaned = stripCssCommentsPreserveExceptions(content);
+    for (const mb of extractMediaBlocks(cleaned)) {
+      if (/print|prefers-reduced-motion/i.test(mb.condition)) continue;
+      if (!/max-width\s*:\s*\d+/i.test(mb.condition)) continue;
+      const ruleRe = /([^{}]+)\{([^{}]+)\}/g;
+      let rm;
+      while ((rm = ruleRe.exec(mb.body)) !== null) {
+        const rawSel = rm[1].trim();
+        const decl = rm[2];
+        if (!/display\s*:\s*none\b/i.test(decl)) continue;
+        const matchedParts = rawSel
+          .split(',')
+          .map(s => s.trim())
+          .filter(s => s && !s.includes('::') && PRIMARY_NAV_TARGET_RE.test(s));
+        if (matchedParts.length > 0) {
+          navHideHits.push(`${file} (@media ${mb.condition} -> ${matchedParts.join(', ')})`);
+        }
+      }
+    }
+  }
+  const navOk = navHideHits.length === 0 || hasMobileMenuFallback;
+  add(
+    'narrow-nav-visible',
+    '390px 窄屏导航防隐藏（禁裸 display:none）',
+    navOk,
+    'error',
+    navHideHits.length === 0
+      ? '所有窄屏媒体查询均未隐藏主导航'
+      : (hasMobileMenuFallback
+          ? `检测到窄屏折叠桌面导航并配有移动端菜单开关（${navHideHits[0]}）`
+          : `窄屏直接隐藏主导航且无折叠菜单兜底：${navHideHits.join('；')}`)
+  );
+
+  // 2. AI-slop purple/blue neon gradient anti-pattern check
+  const slopHits = [];
+  if (effectiveMode === 'manual') {
+    for (const { file, content } of allCss) {
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (/design-exception/i.test(line)) return;
+        if (/gradient\s*\(/i.test(line) && NEON_PURPLE_RE.test(line) && NEON_BLUE_CYAN_RE.test(line)) {
+          slopHits.push(`${file}:${idx + 1} (紫蓝霓虹渐变)`);
+        } else if (/box-shadow\s*:/i.test(line) && NEON_PURPLE_RE.test(line)) {
+          slopHits.push(`${file}:${idx + 1} (紫色荧光阴影)`);
+        }
+      });
+    }
+  }
+  add(
+    'no-ai-slop-gradient',
+    `反 AI 模板味视觉门禁（模式: ${effectiveMode}）`,
+    slopHits.length === 0,
+    'error',
+    slopHits.length
+      ? `检出 AI 模板味紫蓝霓虹样式：${slopHits.slice(0, 5).join('；')}`
+      : (effectiveMode === 'glass' ? '液态玻璃模式：未检出禁用样式' : '0 处紫蓝霓虹渐变或紫色荧光阴影')
+  );
+
+  // 3. Design tokens, dual theme & border-box
+  const hasRootTokens = /:root\s*\{[\s\S]*?--[a-z0-9_-]+\s*:/i.test(combinedCss);
+  const hasThemeSwitch = /\[data-[a-z-]*theme\s*=|prefers-color-scheme\s*:|\.dark\b|body\.theme-/i.test(combinedCss);
+  const hasBorderBox = /box-sizing\s*:\s*border-box/i.test(combinedCss);
+  const tokenIssues = [];
+  if (allCss.length > 0 && !hasRootTokens) tokenIssues.push('缺少 :root CSS 设计变量');
+  if (allCss.length > 0 && !hasThemeSwitch) tokenIssues.push('缺少深浅/多主题样式定义');
+  if (allCss.length > 0 && !hasBorderBox) tokenIssues.push('建议全局声明 box-sizing: border-box');
+  add(
+    'theme-tokens-and-parity',
+    '设计 Token、多主题支持与盒模型基线',
+    hasRootTokens && hasThemeSwitch,
+    'error',
+    tokenIssues.length ? tokenIssues.join('；') : `已核验 ${allCss.length} 份 CSS：:root Token、多主题与 border-box 齐全`
+  );
+
+  // 4. HTML A11y, viewport, favicon & QR non-lazy
+  const htmlIssues = [];
+  for (const { file, content } of allHtml) {
+    const vpMatch = /<meta\b[^>]*name=["']viewport["'][^>]*>/i.exec(content);
+    if (!vpMatch) {
+      htmlIssues.push(`${file}: 缺少 <meta name="viewport">`);
+    } else if (/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?\b/i.test(vpMatch[0])) {
+      htmlIssues.push(`${file}: viewport 禁止了双指缩放`);
+    }
+    const idCounts = new Map();
+    for (const m of content.matchAll(/\bid="([^"]+)"/g)) {
+      idCounts.set(m[1], (idCounts.get(m[1]) || 0) + 1);
+    }
+    const dups = [...idCounts.entries()].filter(([, n]) => n > 1).map(([id]) => id);
+    if (dups.length) htmlIssues.push(`${file}: 重复 DOM id (${dups.slice(0, 5).join(', ')})`);
+
+    if (/<img\b[^>]*?(?:wechat|qr|赞赏|公众号)[^>]*?loading=["']lazy["']|<img\b[^>]*?loading=["']lazy["'][^>]*?(?:wechat|qr|赞赏|公众号)/i.test(content)) {
+      htmlIssues.push(`${file}: 二维码 <img> 禁止使用 loading="lazy"`);
+    }
+    if (!/<link\b[^>]*rel=["'][^"']*icon[^"']*["']/i.test(content)) {
+      htmlIssues.push(`${file}: 缺少 favicon <link rel="icon">`);
+    }
+  }
+  add(
+    'html-a11y-and-qr',
+    'HTML 视口缩放、唯一 ID、Favicon 与二维码非懒加载',
+    htmlIssues.length === 0,
+    'error',
+    htmlIssues.length ? htmlIssues.join('；') : `已核验 ${allHtml.length} 份 HTML：视口/唯一 ID/Favicon/二维码均合规`
+  );
+
+  // 5. No DB/SQL/placeholder copy leak in HTML
+  const leakHits = [];
+  for (const { file, content } of allHtml) {
+    const visibleText = content
+      .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+      .replace(/<style\b[\s\S]*?<\/style>/gi, '');
+    const m = TECH_LEAK_RE.exec(visibleText);
+    if (m) leakHits.push(`${file} (${m[0]})`);
+  }
+  add(
+    'no-copy-tech-leak',
+    '页面文案零技术黑话与占位符泄漏',
+    leakHits.length === 0,
+    'error',
+    leakHits.length ? `检出疑似数据库字段/占位文案泄漏：${leakHits.join('；')}` : '0 处数据库字段或 Lorem ipsum 占位泄漏'
+  );
+
+  // 6. GPU backdrop-filter discipline
+  const blurHits = [];
+  for (const { file, content } of allCss) {
+    const cleaned = stripCssCommentsPreserveExceptions(content);
+    if (/(?:^|\n)\s*\*\s*\{[^}]*backdrop-filter\s*:/i.test(cleaned)) {
+      blurHits.push(`${file}: 禁止在通配符 * 中使用 backdrop-filter`);
+    }
+    for (const m of cleaned.matchAll(/backdrop-filter\s*:[^;]*blur\(\s*(\d+(?:\.\d+)?)px\s*\)/gi)) {
+      if (Number(m[1]) >= 60) {
+        blurHits.push(`${file}: backdrop-filter blur(${m[1]}px) 过大（建议 < 60px 保 60fps）`);
+      }
+    }
+  }
+  add(
+    'gpu-blur-discipline',
+    '60fps GPU 模糊渲染性能纪律',
+    blurHits.length === 0,
+    'error',
+    blurHits.length ? blurHits.join('；') : '无通配符 backdrop-filter 或超大半径模糊风险'
+  );
+
+  const errors = checks.filter(c => !c.ok && c.level === 'error').length;
+  const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
+  return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
+}
+
+function runNegativeSelfTest() {
+  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'fe-design-neg-'));
+  try {
+    fs.writeFileSync(
+      path.join(sandbox, 'index.html'),
+      [
+        '<!doctype html>',
+        '<html><head>',
+        '<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">',
+        '</head><body>',
+        '<header><nav class="nav-links"><a href="#a">A</a></nav></header>',
+        '<div id="dup">Lorem ipsum dolor</div><div id="dup">tb_user_daily_score.emotion_score</div>',
+        '<img src="assets/wechat-mp.png" loading="lazy">',
+        '</body></html>'
+      ].join('\n'),
+      'utf8'
+    );
+    fs.writeFileSync(
+      path.join(sandbox, 'site.css'),
+      [
+        '* { backdrop-filter: blur(80px); }',
+        '.hero { background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 0 24px #a855f7; }',
+        '@media (max-width: 900px) { .nav-links { display: none; } }'
+      ].join('\n'),
+      'utf8'
+    );
+
+    const rep = auditFrontendDesign(sandbox, 'manual');
+    const mustFail = [
+      'narrow-nav-visible',
+      'no-ai-slop-gradient',
+      'theme-tokens-and-parity',
+      'html-a11y-and-qr',
+      'no-copy-tech-leak',
+      'gpu-blur-discipline'
+    ];
+    const missed = mustFail.filter(id => {
+      const c = rep.checks.find(x => x.id === id);
+      return !c || c.ok !== false;
+    });
+    return {
+      ok: !rep.ok && missed.length === 0,
+      expectedFailures: mustFail,
+      caughtFailures: rep.checks.filter(c => !c.ok).map(c => c.id),
+      missed
+    };
+  } finally {
+    fs.rmSync(sandbox, { recursive: true, force: true });
+  }
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log('用法: node scripts/fe-design-audit.mjs [--root <项目目录> | --dir <前端目录>] [--mode auto|manual|glass] [--negative-test] [--json]');
+    return;
+  }
+
+  if (opts.negativeTest) {
+    const neg = runNegativeSelfTest();
+    if (opts.json) {
+      console.log(JSON.stringify(neg, null, 2));
+    } else {
+      console.log('\n=== fe-design-audit 负向自测 ===');
+      console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
+      console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
+      console.log(`结论: ${neg.ok ? 'PASS（6 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+    }
+    process.exit(neg.ok ? 0 : 1);
+  }
+
+  const targetDir = resolveTargetDir(opts);
+  if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
+    const msg = `目录不存在: ${targetDir}`;
+    if (opts.json) console.log(JSON.stringify({ ok: false, error: msg }));
+    else console.error(`[ERROR] ${msg}`);
+    process.exit(1);
+  }
+
+  const report = auditFrontendDesign(targetDir, opts.mode);
+  if (opts.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(`\n=== fe-design-discipline 前端视觉与窄屏静态审计 ===`);
+    console.log(`目标目录: ${report.targetDir}（模式: ${report.mode} · HTML ${report.htmlCount} · CSS ${report.cssCount}）\n`);
+    for (const c of report.checks) {
+      const mark = c.ok ? '[OK]' : (c.level === 'error' ? '[FAIL]' : '[WARN]');
+      console.log(`${mark} ${c.name}: ${c.detail}`);
+    }
+    console.log(`\n汇总: 错误 ${report.errors} · 告警 ${report.warnings} · 结论 ${report.ok ? 'PASS' : 'BLOCKED'}\n`);
+  }
+  process.exit(report.ok ? 0 : 1);
+}
+
+main();

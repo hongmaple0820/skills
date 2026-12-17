@@ -1,0 +1,54 @@
+---
+name: open-source-release-surface
+description: 鸿枫开源项目发布面标准化升级与合规审计指南（R1–R11 与开源规范 12 项）：覆盖双轨 Community License v2.0、三份 README 双官网分列、工程手册风零构建官网、社区命名与作者常量、路线图/更新日志三方一致与 Milestones 同步、品牌化交互 CLI、双语教程与 FAQ、站内文档阅读器与双源留言板、统计三方案、平台插件包 SSOT 文档及负向自测门禁。当需要新建开源项目、升级项目 README/官网/LICENSE/CLI 发布面或执行开源发版前合规审计时使用。
+license: MapleSky-Community-1.0
+compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
+metadata:
+  author: hongmaple0820
+  version: "1.0.0"
+  homepage: https://scale-os.hongmaple.top/
+  standard: agentskills.io/v1
+---
+
+# open-source-release-surface
+
+将开源项目的「协议、三份 README、零构建官网、CLI 交互、多宿主插件包文档与自动化门禁」一次做到可交付、防漂移、可验收的标准化发布面体系（整合 `open-source-upgrade-prompt.md` v2.2 R1–R11 与 `OPEN_SOURCE_GUIDELINES.md` v2.5 12 项规范）。
+
+## 1. 五步标准执行流
+
+1. **先读后写（禁臆造）**：通读目标仓 `LICENSE`、三份 `README*`、官网入口（`docs/index.html` / `site.js` / `site.css`）与 `git log --oneline -10`，确认四件事：① 官网是否零构建；② i18n 是内联词典还是 `locale/*.json`；③ 主题/语言 `localStorage` 键；④ JS 依赖的 DOM id 契约。
+2. **协议与入口统一（R1 / R2 / R4 / R5）**：升级双轨 `Community License v2.0` 并逐字节同步全部子包 `LICENSE`；同步三份 README 顶部三行信息块（严格分列「作者官网」与「项目官网」）；统一「社区 / Community」命名与作者常量。
+3. **官网与文档闭环（R3 / R6 / R8 / R10）**：以「工程手册 / 规格书」风格落地零构建官网，配备 8–12 张能力卡、路线图筛选与 GitHub Milestones 只读同步、双语教程与 FAQ、站内 Markdown 阅读器 `#doc/<slug>`、GitHub+Gitee 双源真实留言板 `#guestbook` 与三选一真实统计。
+4. **交互 CLI、插件包与门禁（R7 / R9 / R11）**：升级带品牌横幅的交互式 CLI（非 TTY / `--yes` / `--json` 纯 JSON）、`doctor` 运行时/ABI 诊断、插件包单一事实来源双语文档生成器，以及配**负向自测**的 `docs:health` / `site-release-sync` 门禁。
+5. **实跑验收与规范交付**：运行本 Skill 审计脚本 + 项目全量测试 + 四组合（浅/深 × 中/英）及 390px 窄屏截图检查；按 `feat(license)` / `docs(site)` / `docs` / `chore` 分组交付编号对照表。
+
+## 2. 按需加载参考文档（R1–R11 全细则）
+
+| 需求编号与主题 | 加载文档 |
+| :--- | :--- |
+| **R1 / R2 / R4 / R5**：双轨 Community License v2.0、三份 README 样板、社区命名与作者/二维码唯一常量 | `references/license-and-readme.md` |
+| **R3 / R6 / R8 / R10**：工程手册官网、路线图筛选与 Milestones 镜像、教程/FAQ、站内阅读器、双源留言板与统计三方案 | `references/site-and-docs.md` |
+| **R7 / R9 / R11**：品牌化交互 CLI、文档准确性与 `doctor` 门禁、插件包 SSOT 双语文档与交付验收清单 | `references/cli-plugins-and-gates.md` |
+
+## 3. 绝对硬边界（违反即失败）
+
+- 仅修改明确列出的文件；零新增依赖、零新增构建步骤，ESM 项目保持 ESM。
+- 中英 i18n 键树递归完全相等，无孤儿键、无缺键；临时截图与预览种子严禁留在 `docs/` 或仓库根。
+- 严禁误写作者名为 `huangmaple` / `黄枫`；严禁把作者官网当作项目官网；严禁写死或 `localStorage` 自增伪造访问量与留言。
+- 改完 CLI/构建源码必须重新编译并在 `dist/` 验证品牌横幅与新入口存在，避免用户拿到旧产物。
+
+## 4. 随包零依赖合规审计脚本
+
+对任意开源项目运行 `scripts/release-surface-audit.mjs`（支持 `--json` 与门禁 `--negative-test`）：
+
+```bash
+node scripts/release-surface-audit.mjs --root "<项目根目录>"
+node scripts/release-surface-audit.mjs --root "<项目根目录>" --json
+node scripts/release-surface-audit.mjs --negative-test
+```
+
+## 5. 上游权威源路径
+
+- 跨项目升级总模板（v2.2，R1–R11）：`E:\project\maple\open-source-upgrade-prompt.md`
+- 鸿枫开源规范 12 项（v2.5）：`E:\project\maple\magpie-plugin-pack\docs\OPEN_SOURCE_GUIDELINES.md`
+- 标杆参考实现：`E:\project\scale-engine`、`E:\project\maple\magpie-plugin-pack`、`E:\project\maple\dsh-plugin-pack`

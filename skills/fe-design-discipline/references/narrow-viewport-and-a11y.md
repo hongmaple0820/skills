@@ -1,0 +1,63 @@
+# 390px 窄屏导航防隐藏、四组合验收与反冗余文案纪律
+
+沉淀自 `E:\project\scale-engine\docs\site.css`、`E:\project\maple\open-source-upgrade-prompt.md`（§R3/§R5/§R6/§R8）与 `E:\project\scale-engine\standards\modules\ui-ux-discipline.md`。
+
+## 1. 窄屏 390px 导航防隐藏标准模式
+
+**反例（硬失败）**：
+```css
+/* ✗ 禁止：手机或 IDE 窄预览窗直接丢失全部导航入口 */
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+}
+```
+
+**标准正例 A（横向滚动第二行，零 JS 首选，源自 `scale-engine/docs/site.css`）**：
+```css
+@media (max-width: 900px) {
+  .header-inner { flex-wrap: wrap; row-gap: 0; }
+  .nav-links {
+    order: 4;
+    display: flex;
+    width: 100%;
+    margin-left: 0;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { white-space: nowrap; flex: 0 0 auto; }
+}
+```
+
+**标准正例 B（折叠菜单抽屉）**：若桌面导航栏确实需在窄屏折叠，HTML 必须同步提供语义化 `<button class="nav-toggle" aria-expanded="false" aria-controls="...">` 与窄屏可见的抽屉菜单，不可「只藏不补」。
+
+## 2. 四档视口 × 四组合视觉回归矩阵
+
+交付前在 Playwright 或真实浏览器逐档核验：
+
+| 视口宽度 | 核心验收点 |
+| :--- | :--- |
+| **1280px（标准桌面）** | 顶栏单行不折行、能力卡栅格均衡、代码终端块不撑出主容器 |
+| **820px（平板 / 窄分屏）** | 双栏切单栏过渡自然、导航切横向滚动或抽屉、无元素重叠 |
+| **600px（大屏手机）** | 指标条/教程步/路线图卡片自适应、弹窗全屏化无裁切 |
+| **390px（标准移动端）** | `document.documentElement.scrollWidth <= window.innerWidth`（**零横向溢出**）、顶部导航 `display !== 'none'` 且锚点可点、筛选工具栏与按钮无截断 |
+
+同时核查 **浅色×中文 / 浅色×英文 / 深色×中文 / 深色×英文** 四组合：
+- 重点排查英文长标题/长按钮换行溢出、中文字重清晰度、深浅切换后链接与次级文字对比度。
+
+## 3. 无障碍（A11y）、二维码与动效降级
+
+- **不依赖颜色单独表达状态**：路线图/筛选/FAQ/状态标签统一使用文本标记（`[DONE]`/`[WIP]`/`[PLAN]`、`+`/`−`）+ `aria-pressed` / `aria-live="polite"` / `role="progressbar"`。
+- **不封禁缩放**：`<meta name="viewport" content="width=device-width, initial-scale=1">` 严禁写 `user-scalable=no` 或 `maximum-scale=1`。
+- **二维码清晰可扫**：官网公众号/赞赏二维码**禁用 `loading="lazy"`**，配点击/Enter 放大灯箱（`aria-modal="true"`，Esc/点遮罩关闭）与 `data-fallback-src` / `onerror` 回退原图。
+- **减弱动效尊重**：提供 `@media (prefers-reduced-motion: reduce)` 关闭非必要过渡与平滑滚动。
+- **弹窗互斥与返回闭环**：多弹窗应用通过统一 overlay 管理器互斥打开，移动端支持返回键/遮罩关闭并恢复滚动与原 hash。
+
+## 4. 文案与交互纪律（`ui-ux-discipline`）
+
+1. **原型没有的文字一律不加**：禁止在输入框、Tab、表格下方堆砌大段灰色说明（`form-hint` / `tips`），规则说明收敛进问号 Tooltip。
+2. **禁止泄露技术实现给终端用户**：严禁出现 `tb_user_daily_score.emotion_score` 等表名字段名或 SQL 口径，用业务人话表达（如「月榜（现金）」「标记已发放」）。
+3. **术语全页一致**：按钮、弹窗标题、导出文件名与接口提示使用完全一致的对象名称。
+4. **合理默认态与四态齐全**：统计/列表页默认落到最近一期有数据期次；不可逆或资金变更操作强制二次确认；加载中禁用连点、空态说明原因、成功给具体数量、错误给下一步可执行动作。

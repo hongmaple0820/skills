@@ -1,0 +1,39 @@
+# R7 / R9 / R11：交互式 CLI、文档准确性门禁、插件包文档与交付清单
+
+沉淀自 `E:\project\maple\open-source-upgrade-prompt.md`（R7/R9/R11、第四步验收、第五步交付）与 `OPEN_SOURCE_GUIDELINES.md`（§10）。
+
+## 1. R7 品牌化交互式 CLI（npx 与全局 CLI 同等对待）
+
+- **品牌横幅**：TTY 下进入无参数入口、`setup` / `install` / `update` / `uninstall` 或 shell 脚本（统一转发至同一零依赖 Node CLI）时，必须输出产品名 + 版本、一句话价值、作者「鸿枫 / hongmaple」、作者官网、项目官网与协议。
+- **安装 / 更新 / 卸载契约**：
+  - **安装**：总步数编号（`[2/4]`）、默认项标记（`[x]` / `(默认)`）、回车直接采纳、执行前给计划摘要、执行后给结果总结与下一步命令；
+  - **更新**：TTY 先展示「当前 → 最新」与回滚/数据保留策略再确认；`--check-only` / `--auto` 保持纯 JSON；
+  - **卸载**：先列出移除项与**保留的个人数据路径**；清除数据须二次确认（非 TTY 必须显式 `--purge-data --yes`，缺 `--yes` 退出 1）；`--dry-run` 只预览不删除。
+- **非交互与可访问性契约**：
+  - 非 TTY 或传入 `--yes` / `--json` 时，**严禁输出横幅、动画或提问**，stdout 必须可直接 `JSON.parse`；提示走 stderr 或 TTY 分支；
+  - 支持 `NO_COLOR` / `TERM=dumb`（纯文本符号 `[x]` / `✓` / `!` / `✗`）；`Ctrl+C` 输出明确取消提示并以退出码 `130` 干净退出、不挂起进程。
+- **编译产物核验**：改完 `src/` 必须重新构建并在 `dist/` 中 `grep` 到品牌横幅与新入口，实跑无参数入口确认生效，杜绝「源码改了没编译、用户看到旧版」。
+
+## 2. R9 文档准确性、`doctor` 诊断与负向门禁
+
+- **命令与版本对齐源码**：`docs:health` 的 `cli-command-contract` 核验文档中所有命令均在 CLI 注册表真实存在，Node 要求与 `package.json#engines.node` 一致。
+- **三方版本一致**：`package.json#version`、`docs/releases.js#current`（含日期）、`CHANGELOG.md` 最新版本段（格式 `## <version> - YYYY-MM-DD`）三方完全一致；先校验最新版本段再找当前版本段，防漏报漂移。
+- **`doctor` 真实依赖诊断**：从 `package.json#engines.node` 读最低 Node 版本（禁写死）；捕获原生模块 `NODE_MODULE_VERSION <n>` 错误时与 `process.versions.modules` 比对，明确报告 ABI mismatch 并给 `npm rebuild <module>` 修复命令；配套低版本与 ABI 不匹配自动化测试。
+- **负向自测铁律**：故意把官网版本改旧、删项目官网标签、把命令改为未注册名、破坏 i18n 键树或写入错拼作者名时，门禁必须报错退出。
+
+## 3. R11 平台插件包自包含双语文档（SSOT）
+
+- **单一生成器**：将插件 README 与预览图生成抽成独立库模块（如 `packages/<pkg>/lib/plugin-docs.js`，导出 `buildPluginDocFiles(bundle)`），由 `adapters.js` / `exportHostBundles` / `release.mjs` 统一调用，禁止内联硬编码模板。
+- **目录源防覆盖**：存在 `catalog/source.json` 时，导出与发版必须用其覆盖旧模板输出，防止双语市场清单被冲回英文简版。
+- **双语与 8 大必写章节**：每个插件包及宿主导出目录（Claude Code / Codex / Antigravity / ZCode 等）均自带 `README.md` + `README.zh-CN.md`（顶部互切 + 语言匹配锚点 + 自动注入版本号）及 `assets/preview-{en,zh}.svg`（无实拍图时须明示示意图）。固定 8 节：插件阐述 / 工具与界面 / 快速上手 / 多平台安装 / 配置与数据 / 自检排查 / 国际化 / 社区（含作者、双官网、协议与温和 Star 引导）。
+- **元数据与打包契约**：各 `plugin.json` / `package.json` 含 `author` / `homepage` / `repository` / `license`；npm 子包 `files` 必含 `README.md`、`README.zh-CN.md`、`assets`；`prepublishOnly` 顺序为「先 build/sync，再 `docs:health`」；打包后用 `npm pack --dry-run` / `unzip -l` 验收文件入包与体积上限。
+
+## 4. 交付前总验收与交付格式
+
+1. **自动化门禁全绿**：`node --check`、i18n `zh == en`、`release-surface-audit.mjs` + `--negative-test`、项目 `docs:health` / `site-check` / `npm test`、主+子包 `LICENSE` SHA-256 一致、全库 `grep` 旧条款/旧命名（`Noncommercial` / `非商用免费` / `License & Support`）为 0。
+2. **视觉四组合截图验收**：浅色×中 / 浅色×英 / 深色×中 / 深色×英，并在 `1280 / 820 / 600 / 390px` 确认导航可见、无横向溢出、二维码灯箱可清晰放大。
+3. **交付输出四要素**：
+   - 需求 `R1–R11` → 文件 → 行号 → 改动对照表；
+   - 按 `feat(license)` / `docs(site)` / `docs` / `chore` 拆 3–5 个单行英文 subject 的 conventional commit；
+   - 推送后 `curl` 站点 `HTTP 200` + grep 新版特征字符串 + CI/Pages 状态 `success`；
+   - 若 Star 增长慢，从「发现路径 / 一句话价值 / 场景截图 / 分发渠道」四个维度给出可落地的诊断建议。

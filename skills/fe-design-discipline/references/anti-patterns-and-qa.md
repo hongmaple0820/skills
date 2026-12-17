@@ -1,0 +1,27 @@
+# 去 AI 模板味反模式清单与 Playwright 视觉验收门禁
+
+沉淀自 `E:\project\maple\open-source-upgrade-prompt.md`（§R3 / 第四步验收）与 `E:\project\maple\MapleSky`、`scale-engine` 实战踩坑。
+
+## 1. 高频 AI 模板味与前端反模式对照表
+
+| 反模式 | 典型症状 | 正确替代方案 |
+| :--- | :--- | :--- |
+| **紫蓝霓虹渐变风** | 白色或深黑底上滥用 `#7c3aed → #3b82f6` / `#667eea → #764ba2` 炫光渐变与紫色发光 `box-shadow` | 工程手册风单强调色（墨青/森林绿）或液态玻璃烟熏深底高对比度 |
+| **敷衍三栏特性卡** | 官网只放 3 张笼统口号卡，正文空洞、无真实命令与截图 | 能力区按主题覆盖 README 核心能力（8–12 张），每张含一句价值 + 真实命令/能力点 |
+| **窄屏一刀切隐藏导航** | `@media (max-width: 900px) { .nav-links { display: none } }` 且无替代菜单 | 窄屏换行到第二行 `overflow-x: auto` 横向滚动，或配完整语义化折叠抽屉 |
+| **多层嵌套模糊卡顿** | 外层 modal + 内层 card + badge 同时挂 `backdrop-filter: blur(30px)` 或 `* { backdrop-filter }` | 仅外层壳使用单层 `backdrop-filter`，内层用纯半透明渐变模拟玻璃层次 |
+| **二维码缩略图 + 懒加载** | 120px 缩略图 + `loading="lazy"` 导致灯箱或离线预览出现白框、手机扫不出 | 禁用 `loading="lazy"` + 点击放大灯箱原尺寸 + `raw.githubusercontent.com` 兜底 |
+| **纯颜色区分状态** | 仅靠红/绿圆点区分筛选选中或任务状态 | 文本符号 `[DONE]`/`[WIP]`/`[PLAN]` + `aria-pressed` + 可见边框/底色 |
+| **冗余说明与技术黑话** | 表单下铺满灰色 `form-hint` 或直接写库表字段 `tb_xxx.col` | 原型无字不加，规则入 Tooltip，文案统一业务人话 |
+| **伪造数据与残留 Loading** | 统计数字写死、localStorage 自增、或接口失败卡死骨架屏 | 实测真实数据、失败优雅降级为中性 `—` 或静默隐藏组件 |
+
+## 2. Playwright 四档视口自动化验收要点
+
+在静态门禁（`scripts/fe-design-audit.mjs`）之外，发版前跑一次无头浏览器冒烟，至少断言以下 6 条：
+
+1. **零控制台报错与零 4xx/5xx 资源**：监听 `pageerror`、`console.error` 与 `response.status() >= 400`。
+2. **四档宽度零横向溢出**：在 `1280`、`820`、`600`、`390` px 下逐一校验 `document.documentElement.scrollWidth <= window.innerWidth`。
+3. **390px 顶部导航可见可达**：断言导航容器 `getComputedStyle(nav).display !== 'none'` 且至少一个主锚点在视口内可点击（或移动端菜单按钮可见且点击后展开导航）。
+4. **四组合视觉快照**：切换 `light/dark` × `zh/en`，保存截图到仓库外临时目录（如 `.tmp-shots/`，验收完删除，**严禁留在 `docs/`**）抽查长标题换行、卡片对齐与对比度。
+5. **二维码与灯箱实测**：确认二维码 `complete && naturalWidth > 0`，点击可打开灯箱且 `Esc` 正常关闭。
+6. **深浅/窄屏弹窗交互**：打开阅读器、搜索框或设置面板，验证 `Esc` / 遮罩关闭与滚动恢复正常。

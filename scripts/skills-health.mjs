@@ -1,0 +1,516 @@
+#!/usr/bin/env node
+/**
+ * 个人 Agent Skills 仓库健康门禁与索引同步脚本（零依赖 ESM，Node >= 18）
+ *
+ * 用法：
+ *   node scripts/skills-health.mjs                  # 运行全量健康门禁（文本输出）
+ *   node scripts/skills-health.mjs --json           # 运行全量健康门禁（纯 JSON 输出）
+ *   node scripts/skills-health.mjs --sync-index     # 从 skills-catalog.json 确定性生成 SKILLS_INDEX.md
+ *   node scripts/skills-health.mjs --negative-test  # 注入脏样本执行门禁负向自测（验证门禁真能拦住）
+ *   node scripts/skills-health.mjs --root <dir>     # 指定目标仓库目录（默认当前脚本所属仓库根）
+ */
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DEFAULT_ROOT = path.resolve(__dirname, '..');
+
+const MAX_AGENTS_MD_TOKENS = 1500;
+const MAX_SKILL_MD_LINES = 160;
+const MAX_SKILL_MD_TOKENS = 2000;
+const BAD_AUTHOR_RE = /huangmaple|黄枫/i;
+const SECRET_LITERAL_RE = /\b(?:sk-[A-Za-z0-9]{16,}|lmh_ak_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{20,})\b/;
+const SKIP_SCAN_DIRS = new Set(['.git', '.cursor', '.pytest_cache', '.tmp', 'node_modules', 'src', 'tests', 'data', 'docs', 'templates', 'config', 'scripts']);
+
+function parseArgs(argv) {
+  const opts = {
+    root: DEFAULT_ROOT,
+    json: false,
+    syncIndex: false,
+    negativeTest: false,
+    help: false
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '-h' || a === '--help') opts.help = true;
+    else if (a === '--json') opts.json = true;
+    else if (a === '--sync-index') opts.syncIndex = true;
+    else if (a === '--negative-test') opts.negativeTest = true;
+    else if (a === '--root' && argv[i + 1]) opts.root = path.resolve(argv[++i]);
+    else if (a.startsWith('--root=')) opts.root = path.resolve(a.slice('--root='.length));
+  }
+  return opts;
+}
+
+function readText(filePath) {
+  try { return fs.readFileSync(filePath, 'utf8'); } catch { return null; }
+}
+
+function estimateTokens(text) {
+  let cjk = 0;
+  let other = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) || 0;
+    if ((code >= 0x4e00 && code <= 0x9fff) || (code >= 0x3000 && code <= 0x303f) || (code >= 0xff00 && code <= 0xffef)) {
+      cjk += 1;
+    } else {
+      other += 1;
+    }
+  }
+  return Math.ceil(cjk * 0.7 + other / 4);
+}
+
+function parseFrontmatter(raw) {
+  const clean = raw.replace(/^\uFEFF/, '');
+  const m = clean.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!m) return null;
+  const meta = {};
+  let section = '';
+  for (const line of m[1].split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    const nested = line.match(/^\s{2,}([a-zA-Z0-9_-]+):\s*(.*)$/);
+    if (nested && section) {
+      let val = nested[2].trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      meta[`${section}.${nested[1]}`] = val;
+      continue;
+    }
+    const top = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+    if (top) {
+      const k = top[1];
+      let val = top[2].trim();
+      if (!val) {
+        section = k;
+      } else {
+        section = '';
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
+        meta[k] = val;
+      }
+    }
+  }
+  return meta;
+}
+
+function listFilesRelative(baseDir, subDir) {
+  const full = path.join(baseDir, subDir);
+  if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) return [];
+  return fs.readdirSync(full, { withFileTypes: true })
+    .filter(e => e.isFile())
+    .map(e => `${subDir}/${e.name}`)
+    .sort();
+}
+
+export function renderSkillsIndex(root, catalog) {
+  const skills = Array.isArray(catalog.skills) ? catalog.skills : [];
+  const planned = Array.isArray(catalog.plannedSkills) ? catalog.plannedSkills : [];
+  const m = catalog.maintainer || {};
+
+  const lines = [
+    '<!-- AUTO-GENERATED from skills-catalog.json via scripts/skills-health.mjs --sync-index. Do NOT edit manually. -->',
+    '',
+    '# 个人 Agent Skills 索引（SKILLS_INDEX）',
+    '',
+    `- **维护者**：${m.name || '鸿枫 / hongmaple'}（GitHub: \`${m.github || 'hongmaple0820'}\` · 官网: ${m.website || 'https://scale-os.hongmaple.top/'}）`,
+    `- **单一事实来源**：\`skills-catalog.json\`（本文件由 \`node scripts/skills-health.mjs --sync-index\` 确定性生成，受门禁逐字节校验）`,
+    `- **全局联接目录**：\`${catalog.globalLinkTargetDir || '~/.agents/skills'}\`（通过 \`node scripts/link-skills.mjs\` 同步，供 Local MCP Hub、Claude Code、Codex、Antigravity 自动发现）`,
+    '',
+    '---',
+    '',
+    `## 1. 已上线 Skills（${skills.length} 个）`,
+    '',
+    '| Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |',
+    '| :--- | :--- | :--- | :--- | :--- | :--- |'
+  ];
+
+  for (const s of skills) {
+    const skillDir = path.join(root, 'skills', s.id);
+    const refs = listFilesRelative(skillDir, 'references');
+    const scripts = listFilesRelative(skillDir, 'scripts');
+    const assetsDesc = `refs: ${refs.length} / scripts: ${scripts.length}`;
+    lines.push(
+      `| [\`${s.id}\`](./skills/${s.id}/SKILL.md) | \`v${s.version}\` | \`${s.category}\` | ${s.title} | ${assetsDesc} | ${s.linkGlobal ? '✓ 已启用' : '仅仓内'} |`
+    );
+  }
+
+  lines.push('', '### 技能明细与文档清单', '');
+  for (const s of skills) {
+    const skillDir = path.join(root, 'skills', s.id);
+    const refs = listFilesRelative(skillDir, 'references');
+    const scripts = listFilesRelative(skillDir, 'scripts');
+    lines.push(`#### \`${s.id}\`（v${s.version}）`);
+    lines.push(`- **定位**：${s.summary}`);
+    if (Array.isArray(s.tags) && s.tags.length) {
+      lines.push(`- **标签**：${s.tags.map(t => `\`${t}\``).join(' · ')}`);
+    }
+    if (refs.length) {
+      lines.push(`- **参考文档**：${refs.map(r => `[\`${r}\`](./skills/${s.id}/${r})`).join('、')}`);
+    }
+    if (scripts.length) {
+      lines.push(`- **配套脚本**：${scripts.map(sc => `[\`${sc}\`](./skills/${s.id}/${sc})`).join('、')}`);
+    }
+    if (Array.isArray(s.sources) && s.sources.length) {
+      lines.push(`- **上游权威源**：${s.sources.map(src => `\`${src}\``).join('、')}`);
+    }
+    lines.push('');
+  }
+
+  if (planned.length) {
+    lines.push('---', '', `## 2. 规划沉淀队列（${planned.length} 个候选）`, '');
+    lines.push('| 候选 Skill ID | 分类 | 主题 | 计划沉淀内容 |');
+    lines.push('| :--- | :--- | :--- | :--- |');
+    for (const p of planned) {
+      lines.push(`| \`${p.id}\` | \`${p.category}\` | ${p.title} | ${p.summary} |`);
+    }
+    lines.push('');
+  }
+
+  lines.push(
+    '---',
+    '',
+    '## 3. 维护与迭代常用命令',
+    '',
+    '```powershell',
+    '# 1. 脚手架创建新 Skill（自动登记 skills-catalog.json 并同步本索引）',
+    'node scripts/new-skill.mjs <skill-name> --title "<中文标题>" --desc "<用途说明>" --category "<分类>" --link-global',
+    '',
+    '# 2. 同步本索引文档（修改 skills-catalog.json 或增删 references/scripts 后运行）',
+    'node scripts/skills-health.mjs --sync-index',
+    '',
+    '# 3. 运行全量健康门禁 + 负向自测',
+    'node scripts/skills-health.mjs',
+    'node scripts/skills-health.mjs --negative-test',
+    '',
+    '# 4. 核查 / 同步 ~/.agents/skills 全局目录联接',
+    'node scripts/link-skills.mjs --check',
+    'node scripts/link-skills.mjs',
+    '```',
+    ''
+  );
+
+  return lines.join('\n');
+}
+
+function checkNodeSyntax(filePath) {
+  try {
+    execFileSync(process.execPath, ['--check', filePath], { stdio: ['ignore', 'pipe', 'pipe'] });
+    return { ok: true, error: '' };
+  } catch (err) {
+    const msg = (err?.stderr?.toString?.() || err?.message || String(err)).trim();
+    return { ok: false, error: msg.split(/\r?\n/)[0] };
+  }
+}
+
+export function runHealthChecks(root) {
+  const checks = [];
+  const add = (id, name, ok, level, detail) => checks.push({ id, name, ok, level, detail });
+
+  // 1. Catalog JSON validity
+  const catalogPath = path.join(root, 'skills-catalog.json');
+  const catalogRaw = readText(catalogPath);
+  if (!catalogRaw) {
+    add('catalog-exists', 'skills-catalog.json 存在与解析', false, 'error', '缺少 skills-catalog.json');
+    return { root, ok: false, errors: 1, warnings: 0, checks };
+  }
+
+  let catalog;
+  try {
+    catalog = JSON.parse(catalogRaw);
+  } catch (err) {
+    add('catalog-exists', 'skills-catalog.json 存在与解析', false, 'error', `JSON 解析失败：${err.message}`);
+    return { root, ok: false, errors: 1, warnings: 0, checks };
+  }
+
+  const skills = Array.isArray(catalog.skills) ? catalog.skills : [];
+  const seenIds = new Set();
+  const dupIds = [];
+  for (const s of skills) {
+    if (seenIds.has(s.id)) dupIds.push(s.id);
+    seenIds.add(s.id);
+  }
+  add(
+    'catalog-schema',
+    'skills-catalog.json 结构与 ID 唯一性',
+    skills.length > 0 && dupIds.length === 0,
+    'error',
+    dupIds.length ? `重复 ID：${dupIds.join(', ')}` : `已登记 ${skills.length} 个 Skill，ID 全部唯一`
+  );
+
+  // 2. Scan skills/ for unregistered <dir>/SKILL.md
+  const skillsRoot = path.join(root, 'skills');
+  const unregistered = [];
+  if (fs.existsSync(skillsRoot) && fs.statSync(skillsRoot).isDirectory()) {
+    for (const e of fs.readdirSync(skillsRoot, { withFileTypes: true })) {
+      if (!e.isDirectory() || SKIP_SCAN_DIRS.has(e.name) || e.name.startsWith('.')) continue;
+      if (fs.existsSync(path.join(skillsRoot, e.name, 'SKILL.md')) && !seenIds.has(e.name)) {
+        unregistered.push(e.name);
+      }
+    }
+  }
+  add(
+    'no-unregistered-skills',
+    '未登记 Skill 目录扫描',
+    unregistered.length === 0,
+    'error',
+    unregistered.length ? `存在未写入 skills-catalog.json 的技能目录：${unregistered.join(', ')}` : 'skills/ 下所有 Skill 目录均已登记'
+  );
+
+  // 3. AGENTS.md context budget
+  const agentsPath = path.join(root, 'AGENTS.md');
+  const agentsRaw = readText(agentsPath);
+  if (agentsRaw !== null) {
+    const tok = estimateTokens(agentsRaw);
+    add(
+      'agents-context-budget',
+      `AGENTS.md 常驻上下文预算 (<=${MAX_AGENTS_MD_TOKENS} tokens)`,
+      tok <= MAX_AGENTS_MD_TOKENS,
+      'error',
+      `AGENTS.md ≈ ${tok} tokens`
+    );
+  } else {
+    add('agents-context-budget', `AGENTS.md 常驻上下文预算 (<=${MAX_AGENTS_MD_TOKENS} tokens)`, true, 'info', '无 AGENTS.md（跳过）');
+  }
+
+  // 4. Per-skill validation
+  const fmErrors = [];
+  const budgetErrors = [];
+  const linkErrors = [];
+  const syntaxErrors = [];
+  const complianceErrors = [];
+
+  const repoScriptsDir = path.join(root, 'scripts');
+  if (fs.existsSync(repoScriptsDir)) {
+    for (const e of fs.readdirSync(repoScriptsDir, { withFileTypes: true })) {
+      if (e.isFile() && /\.(?:m?js)$/i.test(e.name)) {
+        const res = checkNodeSyntax(path.join(repoScriptsDir, e.name));
+        if (!res.ok) syntaxErrors.push(`scripts/${e.name}: ${res.error}`);
+      }
+    }
+  }
+
+  for (const s of skills) {
+    const dir = path.join(root, 'skills', s.id);
+    const mdPath = path.join(dir, 'SKILL.md');
+    const raw = readText(mdPath);
+    if (!raw) {
+      fmErrors.push(`${s.id}: 缺少 SKILL.md`);
+      continue;
+    }
+
+    const fm = parseFrontmatter(raw);
+    if (!fm) {
+      fmErrors.push(`${s.id}: SKILL.md 缺少合法 YAML Frontmatter`);
+    } else {
+      if (fm.name !== s.id) fmErrors.push(`${s.id}: frontmatter.name (${fm.name || '空'}) !== catalog.id (${s.id})`);
+      if (!fm.description) fmErrors.push(`${s.id}: frontmatter.description 为空`);
+      if (!fm.license) fmErrors.push(`${s.id}: frontmatter.license 缺失`);
+      if (fm['metadata.version'] !== s.version) {
+        fmErrors.push(`${s.id}: frontmatter.metadata.version (${fm['metadata.version'] || '空'}) !== catalog.version (${s.version})`);
+      }
+      if (fm['metadata.author'] !== (catalog.maintainer?.github || 'hongmaple0820')) {
+        fmErrors.push(`${s.id}: frontmatter.metadata.author 异常 (${fm['metadata.author'] || '空'})`);
+      }
+    }
+
+    const lineCount = raw.split(/\r?\n/).length;
+    const tokCount = estimateTokens(raw);
+    if (lineCount > MAX_SKILL_MD_LINES || tokCount > MAX_SKILL_MD_TOKENS) {
+      budgetErrors.push(`${s.id}/SKILL.md (${lineCount} 行, ≈${tokCount} tok，上限 ${MAX_SKILL_MD_LINES} 行 / ${MAX_SKILL_MD_TOKENS} tok)`);
+    }
+
+    // Check referenced relative files & orphan bundled files (matches backticks and fenced command lines)
+    const citedPaths = new Set();
+    for (const m of raw.matchAll(/(?:`|\s|\()((?:references|scripts)\/[A-Za-z0-9._/-]+\.[A-Za-z0-9]+)(?:`|\s|\)|$)/g)) {
+      citedPaths.add(m[1]);
+    }
+    for (const rel of citedPaths) {
+      if (!fs.existsSync(path.join(dir, rel))) {
+        linkErrors.push(`${s.id}: SKILL.md 引用了不存在的文件 ${rel}`);
+      }
+    }
+    const actualRefs = listFilesRelative(dir, 'references');
+    const actualScripts = listFilesRelative(dir, 'scripts');
+    for (const rel of [...actualRefs, ...actualScripts]) {
+      if (!citedPaths.has(rel)) {
+        linkErrors.push(`${s.id}: 存在未被 SKILL.md 引用的孤儿文件 ${rel}`);
+      }
+    }
+
+    // Syntax check bundled JS/MJS scripts
+    for (const rel of actualScripts) {
+      if (/\.(?:m?js)$/i.test(rel)) {
+        const res = checkNodeSyntax(path.join(dir, rel));
+        if (!res.ok) syntaxErrors.push(`${s.id}/${rel}: ${res.error}`);
+      }
+    }
+
+    // Compliance & secret scan across SKILL.md + references/* + scripts/*
+    for (const rel of ['SKILL.md', ...actualRefs, ...actualScripts]) {
+      const content = readText(path.join(dir, rel)) || '';
+      if (BAD_AUTHOR_RE.test(content)) {
+        // Allow explicit prohibition mentions inside rules/audit code
+        const nonRuleLines = content
+          .split(/\r?\n/)
+          .filter(ln => BAD_AUTHOR_RE.test(ln) && !/严禁|禁写|禁|forbid|BAD_AUTHOR_RE|typo|错拼/i.test(ln));
+        if (nonRuleLines.length > 0) {
+          complianceErrors.push(`${s.id}/${rel}: 疑似错误作者署名 (${nonRuleLines[0].trim().slice(0, 60)})`);
+        }
+      }
+      if (SECRET_LITERAL_RE.test(content)) {
+        complianceErrors.push(`${s.id}/${rel}: 疑似包含明文凭据字面量`);
+      }
+    }
+  }
+
+  add('skill-frontmatter', 'Skill Frontmatter 与版本号一致性', fmErrors.length === 0, 'error', fmErrors.length ? fmErrors.join('；') : `${skills.length} 个 Skill Frontmatter 全部合法同步`);
+  add('skill-budget', `SKILL.md 上下文预算 (<=${MAX_SKILL_MD_LINES} 行 / <=${MAX_SKILL_MD_TOKENS} tok)`, budgetErrors.length === 0, 'error', budgetErrors.length ? budgetErrors.join('；') : '全部 SKILL.md 精炼合规');
+  add('skill-links', 'references/* 与 scripts/* 引用完整性（零断链/零孤儿）', linkErrors.length === 0, 'error', linkErrors.length ? linkErrors.join('；') : '全部随包文档与脚本双向对齐');
+  add('script-syntax', '随包与仓库治理脚本语法校验 (node --check)', syntaxErrors.length === 0, 'error', syntaxErrors.length ? syntaxErrors.join('；') : '全部 JS/MJS 脚本语法通过');
+  add('compliance-secrets', '作者署名合规与零明文凭据扫描', complianceErrors.length === 0, 'error', complianceErrors.length ? complianceErrors.join('；') : '0 处错拼、0 处明文凭据泄漏');
+
+  // 5. SKILLS_INDEX.md byte-exact SSOT parity
+  const indexPath = path.join(root, 'SKILLS_INDEX.md');
+  const expectedIndex = renderSkillsIndex(root, catalog);
+  const actualIndex = readText(indexPath);
+  const indexFresh = actualIndex !== null && actualIndex.replace(/\r\n/g, '\n') === expectedIndex;
+  add(
+    'index-ssot-sync',
+    'SKILLS_INDEX.md 与 skills-catalog.json 逐字节一致性',
+    indexFresh,
+    'error',
+    indexFresh ? 'SKILLS_INDEX.md 为最新确定性生成产物' : 'SKILLS_INDEX.md 缺失或已过期（请运行 node scripts/skills-health.mjs --sync-index）'
+  );
+
+  const errors = checks.filter(c => !c.ok && c.level === 'error').length;
+  const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
+  return { root, ok: errors === 0, errors, warnings, checks };
+}
+
+function runNegativeSelfTest() {
+  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'maple-skills-neg-'));
+  try {
+    fs.mkdirSync(path.join(sandbox, 'skills', 'bad-skill', 'references'), { recursive: true });
+    fs.mkdirSync(path.join(sandbox, 'skills', 'unregistered-skill'), { recursive: true });
+
+    fs.writeFileSync(
+      path.join(sandbox, 'skills-catalog.json'),
+      JSON.stringify({
+        schemaVersion: '1.0.0',
+        maintainer: { name: '鸿枫 / hongmaple', github: 'hongmaple0820', website: 'https://scale-os.hongmaple.top/' },
+        skills: [
+          { id: 'bad-skill', version: '2.0.0', status: 'active', category: 'test', title: 'Bad', summary: 'Bad', tags: [], linkGlobal: false }
+        ]
+      }, null, 2),
+      'utf8'
+    );
+
+    // Deliberately inject: wrong version, missing ref link, orphan ref, author typo, fake secret literal
+    fs.writeFileSync(
+      path.join(sandbox, 'skills', 'bad-skill', 'SKILL.md'),
+      [
+        '---',
+        'name: bad-skill',
+        'description: test negative gate',
+        'license: MapleSky-Community-1.0',
+        'metadata:',
+        '  author: hongmaple0820',
+        '  version: "1.0.0"',
+        '  standard: agentskills.io/v1',
+        '---',
+        '# Bad Skill',
+        'Author: huangmaple',
+        'Token: sk-1234567890abcdefghijklmnop',
+        'Read `references/missing.md`.'
+      ].join('\n'),
+      'utf8'
+    );
+    fs.writeFileSync(path.join(sandbox, 'skills', 'bad-skill', 'references', 'orphan.md'), '# Orphan\n', 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'skills', 'unregistered-skill', 'SKILL.md'), '---\nname: unregistered-skill\n---\n', 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'SKILLS_INDEX.md'), '# Stale Index\n', 'utf8');
+
+    const rep = runHealthChecks(sandbox);
+    const mustFailIds = [
+      'no-unregistered-skills',
+      'skill-frontmatter',
+      'skill-links',
+      'compliance-secrets',
+      'index-ssot-sync'
+    ];
+    const missed = mustFailIds.filter(id => {
+      const c = rep.checks.find(x => x.id === id);
+      return !c || c.ok !== false;
+    });
+    return {
+      ok: !rep.ok && missed.length === 0,
+      expectedFailures: mustFailIds,
+      caughtFailures: rep.checks.filter(c => !c.ok).map(c => c.id),
+      missed
+    };
+  } finally {
+    fs.rmSync(sandbox, { recursive: true, force: true });
+  }
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log('用法: node scripts/skills-health.mjs [--sync-index] [--negative-test] [--json] [--root <dir>]');
+    return;
+  }
+
+  if (opts.negativeTest) {
+    const neg = runNegativeSelfTest();
+    if (opts.json) {
+      console.log(JSON.stringify(neg, null, 2));
+    } else {
+      console.log(`\n=== skills-health 负向自测 ===`);
+      console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
+      console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
+      console.log(`结论: ${neg.ok ? 'PASS（全部脏样本均被准确阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+    }
+    process.exit(neg.ok ? 0 : 1);
+  }
+
+  if (opts.syncIndex) {
+    const catalogPath = path.join(opts.root, 'skills-catalog.json');
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+    const nextContent = renderSkillsIndex(opts.root, catalog);
+    const indexPath = path.join(opts.root, 'SKILLS_INDEX.md');
+    const prev = readText(indexPath);
+    const changed = prev === null || prev.replace(/\r\n/g, '\n') !== nextContent;
+    if (changed) {
+      fs.writeFileSync(indexPath, nextContent, 'utf8');
+    }
+    if (opts.json) {
+      console.log(JSON.stringify({ ok: true, path: indexPath, changed }));
+    } else {
+      console.log(`${changed ? '✓ 已更新' : '✓ 已是最新'} ${indexPath}`);
+    }
+    return;
+  }
+
+  const report = runHealthChecks(opts.root);
+  if (opts.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(`\n=== 个人 Skills 仓库健康门禁 ===\n仓库目录: ${report.root}\n`);
+    for (const c of report.checks) {
+      const mark = c.ok ? '[OK]' : (c.level === 'error' ? '[FAIL]' : '[WARN]');
+      console.log(`${mark} ${c.name}: ${c.detail}`);
+    }
+    console.log(`\n汇总: 错误 ${report.errors} · 告警 ${report.warnings} · 结论 ${report.ok ? 'PASS' : 'BLOCKED'}\n`);
+  }
+  process.exit(report.ok ? 0 : 1);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main();
+}

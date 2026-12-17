@@ -1,0 +1,316 @@
+#!/usr/bin/env node
+/**
+ * open-source-release-surface 只读合规审计脚本（零 npm 依赖 ESM，Node >= 18）
+ * 覆盖开源发布面 R1–R11 核心机检项，并内置 --negative-test 负向自测：
+ *   1. R1 双轨协议：根 LICENSE 含 Community License v2.0 / PolyForm Perimeter、无旧 Noncommercial 残留、
+ *      与 packages/<pkg>/LICENSE 及 plugins/<pkg>/LICENSE 逐字节 SHA-256 一致、package.json#license 为 SEE LICENSE IN LICENSE
+ *   2. R2 / R5 三份 README 与双官网：检查 README.md / .github/README.md / .github/README.zh-CN.md、
+ *      顶部 30 行含作者官网 (https://scale-os.hongmaple.top/) 与独立项目官网、零作者错拼
+ *   3. R4 社区命名与旧条款清理：扫描废弃称呼（License & Support / Author & Sponsorship / 许可与支持 / 非商用免费）
+ *   4. R6 / R9 版本三方一致与文件完备：ROADMAP.md & CHANGELOG.md 存在；package.json#version == CHANGELOG 最新段 == docs/releases.js#current
+ *   5. R3 / R5 / R10 官网静态核查（当 docs/index.html 存在时）：无重复 DOM id、二维码图禁用 loading="lazy"、核心锚点存在
+ *   6. 工作区干净度与 docs/ 临时截图残留检查
+ *
+ * 用法：
+ *   node scripts/release-surface-audit.mjs --root <项目根目录> [--json]
+ *   node scripts/release-surface-audit.mjs --negative-test [--json]
+ */
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const AUTHOR_WEBSITE = 'https://scale-os.hongmaple.top/';
+const BAD_AUTHOR_RE = /huangmaple|黄枫/i;
+const ALLOW_MENTION_RE = /严禁|禁写|禁止|不要写|不得出现|错误作者|错拼|不再使用|废弃|历史|已过时|v1\.x|forbid|typo|BAD_AUTHOR/i;
+const LEGACY_TERMS_RE = /\bLicense\s*&\s*Support\b|\bAuthor\s*&\s*Sponsorship\b|许可与支持|作者与打赏支持|非商用免费|\bPolyForm\s+Noncommercial\b/i;
+
+function parseArgs(argv) {
+  const opts = { root: process.cwd(), json: false, negativeTest: false, help: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '-h' || a === '--help') opts.help = true;
+    else if (a === '--json') opts.json = true;
+    else if (a === '--negative-test') opts.negativeTest = true;
+    else if (a === '--root' && argv[i + 1]) opts.root = path.resolve(argv[++i]);
+    else if (a.startsWith('--root=')) opts.root = path.resolve(a.slice('--root='.length));
+  }
+  return opts;
+}
+
+function readText(filePath) {
+  try { return fs.readFileSync(filePath, 'utf8'); } catch { return null; }
+}
+
+function sha256File(filePath) {
+  try { return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex'); } catch { return null; }
+}
+
+function findOffendingLines(text, re) {
+  if (!text || !re.test(text)) return [];
+  return text
+    .split(/\r?\n/)
+    .map((line, idx) => ({ line, num: idx + 1 }))
+    .filter(({ line }) => re.test(line) && !ALLOW_MENTION_RE.test(line));
+}
+
+export function runReleaseSurfaceAudit(root) {
+  const checks = [];
+  const add = (id, name, ok, level, detail) => checks.push({ id, name, ok, level, detail });
+
+  const pkgPath = path.join(root, 'package.json');
+  const pkgRaw = readText(pkgPath);
+  let pkg = null;
+  if (pkgRaw) {
+    try { pkg = JSON.parse(pkgRaw); } catch {}
+  }
+
+  // 1. R1 Dual-track LICENSE + subpackage SHA-256 parity + package.json#license
+  const licPath = path.join(root, 'LICENSE');
+  const licRaw = readText(licPath);
+  if (!licRaw) {
+    add('r1-license', 'R1 双轨协议与子包 LICENSE 一致性', false, 'error', '仓库根目录缺少 LICENSE');
+  } else {
+    const hasV2 = /Community License v2\.0/i.test(licRaw) || /PolyForm Perimeter/i.test(licRaw);
+    const hasLegacyLic = /PolyForm\s+Noncommercial/i.test(licRaw);
+    const rootHash = sha256File(licPath);
+    const subMismatches = [];
+    let subCount = 0;
+    for (const parent of ['packages', 'plugins']) {
+      const pDir = path.join(root, parent);
+      if (!fs.existsSync(pDir) || !fs.statSync(pDir).isDirectory()) continue;
+      for (const e of fs.readdirSync(pDir, { withFileTypes: true })) {
+        if (!e.isDirectory()) continue;
+        const subLic = path.join(pDir, e.name, 'LICENSE');
+        if (!fs.existsSync(subLic)) continue;
+        subCount += 1;
+        if (sha256File(subLic) !== rootHash) subMismatches.push(`${parent}/${e.name}/LICENSE`);
+      }
+    }
+    const pkgLicOk = !pkg || pkg.license === 'SEE LICENSE IN LICENSE';
+    const issues = [];
+    if (!hasV2) issues.push('未检出 Community License v2.0 / PolyForm Perimeter 基准');
+    if (hasLegacyLic) issues.push('仍含旧 PolyForm Noncommercial 条款');
+    if (subMismatches.length) issues.push(`子包 LICENSE 哈希不一致: ${subMismatches.join(', ')}`);
+    if (!pkgLicOk) issues.push(`package.json#license=${pkg?.license || '空'} (应为 SEE LICENSE IN LICENSE)`);
+    add(
+      'r1-license',
+      'R1 双轨协议与子包 LICENSE 一致性',
+      issues.length === 0,
+      'error',
+      issues.length ? issues.join('；') : `Community License v2.0 合规 · package.json#license 正确 · 已核验 ${subCount} 个子包 LICENSE`
+    );
+  }
+
+  // 2. R2 / R5 Three READMEs, Author Website vs Project Website separation & author spelling
+  const readmeTargets = ['README.md', '.github/README.md', '.github/README.zh-CN.md'];
+  const presentReadmes = readmeTargets.filter(rel => fs.existsSync(path.join(root, rel)));
+  const missingReadmes = readmeTargets.filter(rel => !fs.existsSync(path.join(root, rel)));
+  const readmeIssues = [];
+  for (const rel of presentReadmes) {
+    const raw = readText(path.join(root, rel)) || '';
+    const head35 = raw.split(/\r?\n/).slice(0, 35).join('\n');
+    if (!head35.includes(AUTHOR_WEBSITE) && !head35.includes('scale-os.hongmaple.top')) {
+      readmeIssues.push(`${rel} 顶部未含作者官网 (${AUTHOR_WEBSITE})`);
+    }
+    const hasProjectLabel = /项目官网|Project Website|官网|Website/i.test(head35);
+    if (!hasProjectLabel) {
+      readmeIssues.push(`${rel} 顶部缺少项目官网标注`);
+    }
+    const badAuthor = findOffendingLines(raw, BAD_AUTHOR_RE);
+    if (badAuthor.length) {
+      readmeIssues.push(`${rel}:${badAuthor[0].num} 存在作者名错拼`);
+    }
+  }
+  const r2Ok = missingReadmes.length === 0 && readmeIssues.length === 0;
+  add(
+    'r2-readme-family',
+    'R2/R5 三份 README、双官网分列与作者署名',
+    r2Ok,
+    missingReadmes.length === 3 ? 'error' : (readmeIssues.length ? 'error' : 'warn'),
+    r2Ok
+      ? `3 份 README 齐全，顶部作者官网/项目官网分列且无错拼`
+      : [...(missingReadmes.length ? [`缺少: ${missingReadmes.join(', ')}`] : []), ...readmeIssues].join('；')
+  );
+
+  // 3. R4 Legacy naming / terms scan
+  const scanRelFiles = ['README.md', 'README.zh-CN.md', '.github/README.md', '.github/README.zh-CN.md', 'docs/index.html', 'docs/site.js'];
+  const legacyHits = [];
+  for (const rel of scanRelFiles) {
+    const txt = readText(path.join(root, rel));
+    const hits = findOffendingLines(txt, LEGACY_TERMS_RE);
+    if (hits.length) legacyHits.push(`${rel}:${hits[0].num}`);
+  }
+  add(
+    'r4-community-naming',
+    'R4 社区命名与旧条款关键词清零',
+    legacyHits.length === 0,
+    'error',
+    legacyHits.length ? `残留旧命名/旧条款：${legacyHits.join(', ')}` : '核心 README 与官网零旧命名/旧条款残留'
+  );
+
+  // 4. R6 / R9 ROADMAP.md, CHANGELOG.md & 3-way version sync
+  const hasRoadmap = fs.existsSync(path.join(root, 'ROADMAP.md'));
+  const clRaw = readText(path.join(root, 'CHANGELOG.md'));
+  const releasesJs = readText(path.join(root, 'docs', 'releases.js'));
+  const pkgVer = pkg?.version ? String(pkg.version).trim() : '';
+  const clVerMatch = clRaw ? /^##\s+\[?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]?(?:\s|$)/m.exec(clRaw) : null;
+  const clVer = clVerMatch ? clVerMatch[1] : '';
+  const relJsMatch = releasesJs ? /\bcurrent\s*:\s*['"]v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)['"]/.exec(releasesJs) : null;
+  const relJsVer = relJsMatch ? relJsMatch[1] : '';
+
+  const verIssues = [];
+  if (!hasRoadmap) verIssues.push('缺少 ROADMAP.md');
+  if (!clRaw) verIssues.push('缺少 CHANGELOG.md');
+  if (pkgVer && clVer && pkgVer !== clVer) verIssues.push(`package.json (v${pkgVer}) !== CHANGELOG.md (v${clVer})`);
+  if (pkgVer && relJsVer && pkgVer !== relJsVer) verIssues.push(`package.json (v${pkgVer}) !== docs/releases.js#current (v${relJsVer})`);
+  add(
+    'r6-r9-version-sync',
+    'R6/R9 路线图/日志完备与版本三方一致',
+    verIssues.length === 0,
+    'error',
+    verIssues.length
+      ? verIssues.join('；')
+      : `ROADMAP.md & CHANGELOG.md 齐全 · 版本一致 v${pkgVer || clVer || 'N/A'}${relJsVer ? ' (含 docs/releases.js)' : ''}`
+  );
+
+  // 5. R3 / R5 / R10 Static website checks (docs/index.html)
+  const siteHtmlPath = path.join(root, 'docs', 'index.html');
+  const siteHtml = readText(siteHtmlPath);
+  if (siteHtml) {
+    const idCounts = new Map();
+    for (const m of siteHtml.matchAll(/\bid="([^"]+)"/g)) {
+      idCounts.set(m[1], (idCounts.get(m[1]) || 0) + 1);
+    }
+    const dupIds = [...idCounts.entries()].filter(([, n]) => n > 1).map(([id]) => id);
+    const lazyQr = /<img\b[^>]*?(?:wechat|qr|赞赏|公众号)[^>]*?loading=["']lazy["']|<img\b[^>]*?loading=["']lazy["'][^>]*?(?:wechat|qr|赞赏|公众号)/i.test(siteHtml);
+    const expectedAnchors = ['roadmap', 'changelog', 'faq', 'community'];
+    const missingAnchors = expectedAnchors.filter(a => !new RegExp(`id=["']${a}["']|href=["']#${a}["']`, 'i').test(siteHtml));
+    const siteIssues = [];
+    if (dupIds.length) siteIssues.push(`重复 DOM id: ${dupIds.slice(0, 5).join(', ')}`);
+    if (lazyQr) siteIssues.push('二维码 <img> 不得使用 loading="lazy"');
+    if (missingAnchors.length) siteIssues.push(`缺少关键锚点: ${missingAnchors.map(a => `#${a}`).join(', ')}`);
+    add(
+      'r3-r10-docs-site',
+      'R3/R5/R10 官网 DOM 契约、二维码与核心锚点',
+      siteIssues.length === 0,
+      dupIds.length || lazyQr ? 'error' : 'warn',
+      siteIssues.length ? siteIssues.join('；') : `docs/index.html 无重复 id、二维码未懒加载、4 个核心锚点齐全`
+    );
+  } else {
+    add('r3-r10-docs-site', 'R3/R5/R10 官网 DOM 契约、二维码与核心锚点', true, 'info', '无 docs/index.html（跳过）');
+  }
+
+  // 6. Temporary screenshot / seed residue inside docs/
+  const docsDir = path.join(root, 'docs');
+  const docsResidue = [];
+  if (fs.existsSync(docsDir) && fs.statSync(docsDir).isDirectory()) {
+    for (const e of fs.readdirSync(docsDir, { withFileTypes: true })) {
+      if (e.isFile() && /^(_tmp|_verify|_debug|shot-|screenshot-)/i.test(e.name)) {
+        docsResidue.push(`docs/${e.name}`);
+      }
+    }
+  }
+  add(
+    'docs-residue',
+    '发布目录 docs/ 临时文件零残留',
+    docsResidue.length === 0,
+    'error',
+    docsResidue.length ? `docs/ 存在临时文件残留: ${docsResidue.join(', ')}` : 'docs/ 无临时截图或调试文件残留'
+  );
+
+  const errors = checks.filter(c => !c.ok && c.level === 'error').length;
+  const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
+  return { root, ok: errors === 0, errors, warnings, checks };
+}
+
+function runNegativeSelfTest() {
+  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'oss-surface-neg-'));
+  try {
+    fs.mkdirSync(path.join(sandbox, '.github'), { recursive: true });
+    fs.mkdirSync(path.join(sandbox, 'packages', 'sub'), { recursive: true });
+    fs.mkdirSync(path.join(sandbox, 'docs'), { recursive: true });
+
+    fs.writeFileSync(path.join(sandbox, 'package.json'), JSON.stringify({ name: 'demo', version: '2.0.0', license: 'MIT' }), 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'LICENSE'), 'PolyForm Noncommercial 1.0.0\n', 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'packages', 'sub', 'LICENSE'), 'Different License\n', 'utf8');
+    const badAuthor = 'huang' + 'maple'; // typo fixture for negative test
+    fs.writeFileSync(path.join(sandbox, 'README.md'), `# Demo\nAuthor: ${badAuthor}\n## License & Support\n`, 'utf8');
+    fs.writeFileSync(path.join(sandbox, '.github', 'README.md'), '# Demo\n', 'utf8');
+    fs.writeFileSync(path.join(sandbox, '.github', 'README.zh-CN.md'), '# Demo\n', 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'CHANGELOG.md'), '# Changelog\n\n## 1.0.0 - 2026-01-01\n', 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'docs', 'releases.js'), 'export const RELEASES = { current: "1.5.0" };\n', 'utf8');
+    fs.writeFileSync(
+      path.join(sandbox, 'docs', 'index.html'),
+      '<div id="dup"></div><div id="dup"></div><img src="assets/wechat-mp.png" loading="lazy">',
+      'utf8'
+    );
+    fs.writeFileSync(path.join(sandbox, 'docs', '_tmp_preview.png'), 'x', 'utf8');
+
+    const rep = runReleaseSurfaceAudit(sandbox);
+    const mustFail = [
+      'r1-license',
+      'r2-readme-family',
+      'r4-community-naming',
+      'r6-r9-version-sync',
+      'r3-r10-docs-site',
+      'docs-residue'
+    ];
+    const missed = mustFail.filter(id => {
+      const item = rep.checks.find(c => c.id === id);
+      return !item || item.ok !== false;
+    });
+    return {
+      ok: !rep.ok && missed.length === 0,
+      expectedFailures: mustFail,
+      caughtFailures: rep.checks.filter(c => !c.ok).map(c => c.id),
+      missed
+    };
+  } finally {
+    fs.rmSync(sandbox, { recursive: true, force: true });
+  }
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log('用法: node scripts/release-surface-audit.mjs [--root <项目根目录>] [--negative-test] [--json]');
+    return;
+  }
+
+  if (opts.negativeTest) {
+    const neg = runNegativeSelfTest();
+    if (opts.json) {
+      console.log(JSON.stringify(neg, null, 2));
+    } else {
+      console.log('\n=== release-surface-audit 负向自测 ===');
+      console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
+      console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
+      console.log(`结论: ${neg.ok ? 'PASS（6 类脏样本全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+    }
+    process.exit(neg.ok ? 0 : 1);
+  }
+
+  if (!fs.existsSync(opts.root) || !fs.statSync(opts.root).isDirectory()) {
+    const msg = `目录不存在: ${opts.root}`;
+    if (opts.json) console.log(JSON.stringify({ ok: false, error: msg }));
+    else console.error(`[ERROR] ${msg}`);
+    process.exit(1);
+  }
+
+  const report = runReleaseSurfaceAudit(opts.root);
+  if (opts.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(`\n=== open-source-release-surface 只读合规审计 ===\n目标目录: ${report.root}\n`);
+    for (const c of report.checks) {
+      const mark = c.ok ? '[OK]' : (c.level === 'error' ? '[FAIL]' : '[WARN]');
+      console.log(`${mark} ${c.name}: ${c.detail}`);
+    }
+    console.log(`\n汇总: 错误 ${report.errors} · 告警 ${report.warnings} · 结论 ${report.ok ? 'PASS' : 'BLOCKED'}\n`);
+  }
+  process.exit(report.ok ? 0 : 1);
+}
+
+main();
