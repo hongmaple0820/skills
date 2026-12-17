@@ -29,6 +29,9 @@ metadata:
 | **R1 / R2 / R4 / R5**：双轨 Community License v2.0、三份 README 样板、社区命名与作者/二维码唯一常量 | `references/license-and-readme.md` |
 | **R3 / R6 / R8 / R10**：工程手册官网、路线图筛选与 Milestones 镜像、教程/FAQ、站内阅读器、双源留言板与统计三方案 | `references/site-and-docs.md` |
 | **R7 / R9 / R11**：品牌化交互 CLI、文档准确性与 `doctor` 门禁、插件包 SSOT 双语文档与交付验收清单 | `references/cli-plugins-and-gates.md` |
+| **通用升级提示词模板（v2.2）**：可直接替换占位符投喂 Agent 执行 R1–R11 发布面升级 | `templates/upgrade-prompt.md` |
+
+> 需要一次性对整个开源项目执行 R1–R11 发布面改造或逐条对照验收时，加载 `templates/upgrade-prompt.md`。
 
 ## 3. 绝对硬边界（违反即失败）
 
@@ -49,6 +52,6 @@ node scripts/release-surface-audit.mjs --negative-test
 
 ## 5. 上游权威源路径
 
-- 跨项目升级总模板（v2.2，R1–R11）：`skills/open-source-release-surface/SKILL.md`
+- 跨项目升级总模板（v2.2，R1–R11）：`templates/upgrade-prompt.md`
 - 鸿枫开源规范 12 项（v2.5）：`<magpie-plugin-pack>/docs/OPEN_SOURCE_GUIDELINES.md`
 - 标杆参考实现：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`、`https://github.com/hongmaple0820/dsh-plugin-pack`

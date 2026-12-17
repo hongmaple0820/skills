@@ -14,7 +14,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.0.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 1 | ✓ 已启用 |
 | [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.0.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 3 / scripts: 1 | ✓ 已启用 |
-| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.0.0` | `release` | 开源发布面 R1–R11 升级与门禁审计 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.0.0` | `release` | 开源发布面 R1–R11 升级与门禁审计 | refs: 3 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.0.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v1.0.0` | `design` | 去 AI 模板味前端设计与窄屏验收 | refs: 3 / scripts: 1 | ✓ 已启用 |
 
@@ -39,6 +39,7 @@
 - **标签**：`open-source` · `release-surface` · `license` · `readme` · `docs-site` · `cli` · `i18n` · `qa`
 - **参考文档**：[`references/cli-plugins-and-gates.md`](./skills/open-source-release-surface/references/cli-plugins-and-gates.md)、[`references/license-and-readme.md`](./skills/open-source-release-surface/references/license-and-readme.md)、[`references/site-and-docs.md`](./skills/open-source-release-surface/references/site-and-docs.md)
 - **配套脚本**：[`scripts/release-surface-audit.mjs`](./skills/open-source-release-surface/scripts/release-surface-audit.mjs)
+- **随包模板**：[`templates/upgrade-prompt.md`](./skills/open-source-release-surface/templates/upgrade-prompt.md)
 - **上游权威源**：`https://github.com/hongmaple0820/magpie-plugin-pack`、`https://github.com/hongmaple0820/dsh-plugin-pack`、`https://github.com/hongmaple0820/scale-engine`
 
 #### `multi-provider-architect`（v1.0.0）

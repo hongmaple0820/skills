@@ -157,7 +157,8 @@ export function renderSkillsIndex(root, catalog) {
     const skillDir = path.join(root, 'skills', s.id);
     const refs = listFilesRelative(skillDir, 'references');
     const scripts = listFilesRelative(skillDir, 'scripts');
-    const assetsDesc = `refs: ${refs.length} / scripts: ${scripts.length}`;
+    const templates = listFilesRelative(skillDir, 'templates');
+    const assetsDesc = `refs: ${refs.length} / scripts: ${scripts.length}${templates.length ? ` / templates: ${templates.length}` : ''}`;
     lines.push(
       `| [\`${s.id}\`](./skills/${s.id}/SKILL.md) | \`v${s.version}\` | \`${s.category}\` | ${s.title} | ${assetsDesc} | ${s.linkGlobal ? '✓ 已启用' : '仅仓内'} |`
     );
@@ -168,6 +169,7 @@ export function renderSkillsIndex(root, catalog) {
     const skillDir = path.join(root, 'skills', s.id);
     const refs = listFilesRelative(skillDir, 'references');
     const scripts = listFilesRelative(skillDir, 'scripts');
+    const templates = listFilesRelative(skillDir, 'templates');
     lines.push(`#### \`${s.id}\`（v${s.version}）`);
     lines.push(`- **定位**：${s.summary}`);
     if (Array.isArray(s.tags) && s.tags.length) {
@@ -178,6 +180,9 @@ export function renderSkillsIndex(root, catalog) {
     }
     if (scripts.length) {
       lines.push(`- **配套脚本**：${scripts.map(sc => `[\`${sc}\`](./skills/${s.id}/${sc})`).join('、')}`);
+    }
+    if (templates.length) {
+      lines.push(`- **随包模板**：${templates.map(tp => `[\`${tp}\`](./skills/${s.id}/${tp})`).join('、')}`);
     }
     if (Array.isArray(s.sources) && s.sources.length) {
       lines.push(`- **上游权威源**：${s.sources.map(src => `\`${src}\``).join('、')}`);
@@ -360,7 +365,7 @@ export function runHealthChecks(root) {
 
     // Check referenced relative files & orphan bundled files (matches backticks and fenced command lines)
     const citedPaths = new Set();
-    for (const m of raw.matchAll(/(?:`|\s|\()((?:references|scripts)\/[A-Za-z0-9._/-]+\.[A-Za-z0-9]+)(?:`|\s|\)|$)/g)) {
+    for (const m of raw.matchAll(/(?:`|\s|\()((?:references|scripts|templates)\/[A-Za-z0-9._/-]+\.[A-Za-z0-9]+)(?:`|\s|\)|$)/g)) {
       citedPaths.add(m[1]);
     }
     for (const rel of citedPaths) {
@@ -371,7 +376,8 @@ export function runHealthChecks(root) {
     }
     const actualRefs = listFilesRelative(dir, 'references');
     const actualScripts = listFilesRelative(dir, 'scripts');
-    for (const rel of [...actualRefs, ...actualScripts]) {
+    const actualTemplates = listFilesRelative(dir, 'templates');
+    for (const rel of [...actualRefs, ...actualScripts, ...actualTemplates]) {
       if (!citedPaths.has(rel)) {
         linkErrors.push(`${s.id}: 存在未被 SKILL.md 引用的孤儿文件 ${rel}`);
       }
@@ -385,14 +391,14 @@ export function runHealthChecks(root) {
       }
     }
 
-    // Compliance & secret scan across SKILL.md + references/* + scripts/*
-    for (const rel of ['SKILL.md', ...actualRefs, ...actualScripts]) {
+    // Compliance & secret scan across SKILL.md + references/* + scripts/* + templates/*
+    for (const rel of ['SKILL.md', ...actualRefs, ...actualScripts, ...actualTemplates]) {
       const content = readText(path.join(dir, rel)) || '';
       if (BAD_AUTHOR_RE.test(content)) {
         // Allow explicit prohibition mentions inside rules/audit code
         const nonRuleLines = content
           .split(/\r?\n/)
-          .filter(ln => BAD_AUTHOR_RE.test(ln) && !/严禁|禁写|禁|forbid|BAD_AUTHOR_RE|typo|错拼/i.test(ln));
+          .filter(ln => BAD_AUTHOR_RE.test(ln) && !/严禁|禁写|禁|不得出现|错误作者|forbid|BAD_AUTHOR_RE|typo|错拼/i.test(ln));
         if (nonRuleLines.length > 0) {
           complianceErrors.push(`${s.id}/${rel}: 疑似错误作者署名 (${nonRuleLines[0].trim().slice(0, 60)})`);
         }
@@ -405,7 +411,7 @@ export function runHealthChecks(root) {
 
   add('skill-frontmatter', 'Skill Frontmatter 与版本号一致性', fmErrors.length === 0, 'error', fmErrors.length ? fmErrors.join('；') : `${skills.length} 个 Skill Frontmatter 全部合法同步`);
   add('skill-budget', `SKILL.md 上下文预算 (<=${MAX_SKILL_MD_LINES} 行 / <=${MAX_SKILL_MD_TOKENS} tok)`, budgetErrors.length === 0, 'error', budgetErrors.length ? budgetErrors.join('；') : '全部 SKILL.md 精炼合规');
-  add('skill-links', 'references/* 与 scripts/* 引用完整性（零断链/零孤儿）', linkErrors.length === 0, 'error', linkErrors.length ? linkErrors.join('；') : '全部随包文档与脚本双向对齐');
+  add('skill-links', 'references/*、scripts/* 与 templates/* 引用完整性（零断链/零孤儿）', linkErrors.length === 0, 'error', linkErrors.length ? linkErrors.join('；') : '全部随包文档、脚本与模板双向对齐');
   add('script-syntax', '随包与仓库治理脚本语法校验 (node --check)', syntaxErrors.length === 0, 'error', syntaxErrors.length ? syntaxErrors.join('；') : '全部 JS/MJS 脚本语法通过');
   add('compliance-secrets', '作者署名合规与零明文凭据扫描', complianceErrors.length === 0, 'error', complianceErrors.length ? complianceErrors.join('；') : '0 处错拼、0 处明文凭据泄漏');
 

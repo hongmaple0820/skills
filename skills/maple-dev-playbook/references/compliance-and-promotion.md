@@ -17,8 +17,10 @@
 
 1. **源码隐藏与分发解耦**：
    - 源码 100% 私有（私有主仓 + Private CI 仓），清除公开网页与 README 中指向私有仓的 404 链接及 Star History 图。
-   - **方案 A（推荐）**：利用私有仓免费 CI（`macos-latest` 注意 10× 额度折算）编译 `.dmg`/`.ipa`，安装包落 `.gitignore` 忽略的 `public/downloads/` 走边缘静态托管直链（单文件 `< 25 MiB`，超限平滑切 R2 对象存储）。
-   - **方案 B（商业标准）**：私有源码仓 + 零源码的 Public 纯产物仓（Fine-grained Token 跨仓发 Release）。
+   - **方案 A（推荐）**：私有源码仓 + 安装包落 `.gitignore` 忽略的 `public/downloads/` 走边缘静态托管直链（单文件 `< 25 MiB`，超限平滑切 R2 对象存储，10 GB 免费存储 + 免费出口）。
+   - **方案 B（商业标准）**：私有源码仓 + 零源码的 Public 纯产物仓（Fine-grained Token 跨仓发 Release，适合需公开 Release 页或超大安装包）。
+   - **方案 C（零 GitHub 残留）**：产物迁至静态托管后删除云端源码仓，失去免费云端 macOS 编译额度，适合自备全套构建机团队。
+   - **转私有后必查**：可见性确认为 Private、`public/downloads/` 已忽略且无 HTML 错误页伪装下载（`curl -I` 核对 200 与非 `text/html`）、README/前端无私有仓 404 外链与 Star 图表、未公证 macOS 安装包保留放行指引。
 2. **安全与供应链门禁**：
    - 本地管理后台与 Dashboard 默认仅监听 `127.0.0.1`，开启远程监听必须显式声明并加鉴权；
    - 发版前跑 `npm audit --omit=dev --audit-level=high` 与许可证审计，阻断高危漏洞、未审 Copyleft 传染及本机路径/凭据泄漏；高危命令与凭据字面量走 Shield 预拦截与审计日志。
@@ -30,10 +32,10 @@
 1. **零跳出官网转化阵地**：
    - 首屏 1 句话价值 + 8–12 张核心能力卡 + 3 步可复制快速上手 + 6–10 条 `<details>` 双语 FAQ + 站内文档阅读器 `#doc/<slug>` + 真实双源留言板 `#guestbook`。
    - 公众号二维码禁用 `loading="lazy"`，配点击灯箱放大与 `raw.githubusercontent.com` 原图 fallback。
-2. **市场清单与温和 Star 引导**：`catalog/source.json` 自动同步多宿主市场元数据与双语展示页（`catalog/LISTING.md` / `LISTING.en.md`）；开源仓文末附本项目真实 Star History，引导语克制有理。
+2. **市场清单与温和 Star 引导**：`catalog/source.json` 自动同步多宿主市场元数据与双语展示页（`catalog/LISTING.md` / `LISTING.en.md`）；开源仓文末附本项目真实 Star History，引导语克制有理；无真实截图时生成的双语 SVG 示意图（`assets/preview-{en,zh}.svg`）必须明示为示意图，不得冒充实拍。
 3. **2K 高质感产品宣传片 SOP（详见 `skills/promo-video-2k/SKILL.md`）**：
-   - 禁 Playwright 低码率 `record_video`，改用 CDP `Page.startScreencast`（JPEG Q96）+ HiDPI 2K（`1920×1080 @ 4/3 → 2560×1440`）+ RTX 4060 `h264_nvenc`（CQ 15 / 16–24 Mbps）；
+   - 禁 Playwright 低码率 `record_video`，改用 CDP `Page.startScreencast`（JPEG Q96）+ HiDPI 2K（`1920×1080 @ 4/3 → 2560×1440`）+ GPU `h264_nvenc`（CQ 15 / 16–24 Mbps）；
    - 先 `networkidle` 预热缓存并抓首帧基准，杜绝第 0 秒白屏；
    - 字幕与 TTS 双轨分离（字幕阿拉伯数字，TTS 自然中文读法），所有产品数据从 UTF-8 源码/实时 DOM 核实，绝不凭 GBK 终端猜字；
    - 避开新闻腔 `YunyangNeural`，选 `XiaoxiaoNeural` / `YunxiNeural` + EQ/压缩母带 + BGM Sidechain 闪避（`-14 LUFS`），复用产品原色板 HUD、片尾 3 秒无字幕大号网址与二维码，过 24 宫格与黑帧/音量质检门禁。
-4. **图文案例与自媒体联动**：长文与实证案例随仓沉淀（如 `<scale-engine>/docs/promote-article-v3.md`、`docs/case-studies/`），联动排版与发布工作流同步公众号「鸿枫技术栈」、B 站与 X。
+4. **图文案例、自媒体联动与发后核验**：长文与实证案例随仓沉淀（如 `<scale-engine>/docs/promote-article-v3.md`、`docs/case-studies/`），联动排版与发布工作流同步公众号「鸿枫技术栈」、B 站与 X；推送后执行 `curl` 200 + 新版特征串 grep、确认 0 处私有仓 404 链接、二维码可扫且统计降级正常。
