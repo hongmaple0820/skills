@@ -1,0 +1,5 @@
+{
+  "script": "scripts/provider-config-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": ["provider-registry", "capability-tiers", "external-write-guard", "secret-isolation", "capability-intersection"]
+}

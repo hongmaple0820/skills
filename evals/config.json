@@ -1,0 +1,5 @@
+{
+  "triggerThreshold": 0.35,
+  "minRecall": 0.8,
+  "maxFalsePositives": 0
+}

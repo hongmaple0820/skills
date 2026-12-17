@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Automate Windows or macOS desktop GUI controls using accessibility trees and Set-of-Mark IDs",
+    "Write Playwright E2E suites with execution-based post-state verification instead of waitForTimeout",
+    "需要做跨系统电脑控制与浏览器端到端自动化测试，防止盲点坐标",
+    "Debug flaky UI tests and audit E2E scripts for runtime pageerror traps",
+    "Check cross-OS computer-use grounding and post-state assertions in browser tests"
+  ],
+  "should_not_trigger": [
+    "Review CSS design tokens for liquid-glass aesthetics and 390px navigation",
+    "Record a 2K QHD promo video with NVENC encoding and BGM sidechain ducking",
+    "Design L1 L2 L3 capability tiers for multi-provider LLM routing"
+  ]
+}

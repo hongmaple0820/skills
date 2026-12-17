@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Design L1 L2 L3 capability tiers and honest fallback chain intersections for our LLM gateway",
+    "Build a resilient multi-provider memory backend with single-source failure isolation",
+    "需要设计多供应商路由容错、降级链能力交集校验和跨进程烟测",
+    "Audit provider fallback configs for plaintext secrets and async media state machines",
+    "Implement cross-process provider rehearsals and isolate weather aggregators"
+  ],
+  "should_not_trigger": [
+    "Record a 2K promo video with Chrome CDP screencast",
+    "Sync open-source READMEs and Community License v2.0",
+    "Write Playwright E2E tests with post-state assertions"
+  ]
+}

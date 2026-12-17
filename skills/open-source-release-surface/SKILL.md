@@ -1,6 +1,6 @@
 ---
 name: open-source-release-surface
-description: 鸿枫开源项目发布面标准化升级与合规审计指南（R1–R11 与开源规范 12 项）：覆盖双轨 Community License v2.0、三份 README 双官网分列、工程手册风零构建官网、社区命名与作者常量、路线图/更新日志三方一致与 Milestones 同步、品牌化交互 CLI、双语教程与 FAQ、站内文档阅读器与双源留言板、统计三方案、平台插件包 SSOT 文档及负向自测门禁。当需要新建开源项目、升级项目 README/官网/LICENSE/CLI 发布面或执行开源发版前合规审计时使用。
+description: Standardizes open-source release surfaces (R1-R11) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, and plugin docs. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步及合规审计。
 license: MapleSky-Community-1.0
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:

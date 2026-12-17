@@ -1,0 +1,3 @@
+{
+  "skipReason": "promo-qa-check.mjs 依赖真实 MP4 视频流与 ffmpeg/ffprobe 二进制，无纯静态输入模式"
+}

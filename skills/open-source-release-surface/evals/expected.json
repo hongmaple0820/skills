@@ -1,0 +1,5 @@
+{
+  "script": "scripts/release-surface-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": ["r1-license", "r2-readme-family", "r4-community-naming", "r6-r9-version-sync"]
+}

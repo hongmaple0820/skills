@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Upgrade our open-source LICENSE to dual-track Community License v2.0 and sync READMEs",
+    "Build a zero-build docs portal with roadmap sync, guestbook, and plugin docs audit",
+    "帮我升级开源项目发布面 R1 到 R11，同步三份 README 和更新日志",
+    "发版前需要做开源合规审计，检查双轨授权和官网锚点",
+    "Run pre-release compliance audit for changelog sync and interactive CLI banners"
+  ],
+  "should_not_trigger": [
+    "Audit CSS tokens and 390px narrow-viewport responsive layout",
+    "Automate Windows desktop UI clicks using UIA accessibility trees",
+    "Design L1 L2 L3 capability tiers for memory providers"
+  ]
+}

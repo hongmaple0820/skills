@@ -1,0 +1,5 @@
+* { backdrop-filter: blur(80px); }
+.hero { background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 0 24px #a855f7; }
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+}

@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "routing": {
+    "mode": "external-first",
+    "defaultOrder": ["primary-llm", "ghost-provider"],
+    "allowExternalWrite": false
+  },
+  "providers": [
+    {
+      "id": "primary-llm",
+      "kind": "custom-http",
+      "tier": "L3",
+      "enabled": true,
+      "endpoint": "https://api.example.com/v1",
+      "apiKey": "demo-inline-plaintext-key",
+      "writeMode": "enabled",
+      "contextWindow": 128000,
+      "capabilities": ["chat", "vision"]
+    },
+    {
+      "id": "primary-llm",
+      "kind": "custom-http",
+      "tier": "L3",
+      "enabled": true,
+      "endpoint": "https://backup.example.com/v1",
+      "writeMode": "disabled",
+      "contextWindow": 32000,
+      "capabilities": ["chat"]
+    },
+    {
+      "id": "backup-llm",
+      "kind": "custom-http",
+      "tier": "L3",
+      "enabled": true,
+      "endpoint": "https://backup2.example.com/v1",
+      "writeMode": "disabled",
+      "contextWindow": 32000,
+      "capabilities": ["chat"]
+    }
+  ],
+  "fallbackChains": [
+    {
+      "id": "main-chat",
+      "members": ["primary-llm", "backup-llm"],
+      "declaredCapabilities": ["chat", "vision"]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: fe-design-discipline
-description: 去 AI 模板味前端视觉设计与窄屏/多主题验收指南：沉淀工程手册风（纸质细网格+单强调色）与 iOS 26 液态玻璃三层材质体系、390px/600px/820px/1280px 窄屏导航防隐藏与零溢出规范、浅深色×中英四组合视觉回归、反冗余文案与四态交互纪律及零依赖静态反模式审计脚本。当设计或评审官网、Web 应用、Dashboard、响应式布局、深浅主题对比度或窄屏移动端适配时使用。
+description: Anti-template frontend design system and responsive audit covering engineering-manual and liquid-glass aesthetics, 390px narrow-viewport navigation, light/dark bilingual parity, and GPU blur limits. Use when designing or reviewing landing pages, dashboards, CSS tokens, mobile navigation, or running UI anti-pattern checks. 适用于前端视觉去 AI 模板味、窄屏 390px 导航适配、双主题对比度与响应式界面验收。
 license: MapleSky-Community-1.0
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:

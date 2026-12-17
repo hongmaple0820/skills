@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 已上线 Skills（5 个）
+## 1. 已上线 Skills（7 个）
 
 | Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -17,25 +17,27 @@
 | [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.0.0` | `release` | 开源发布面 R1–R11 升级与门禁审计 | refs: 3 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.0.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v1.0.0` | `design` | 去 AI 模板味前端设计与窄屏验收 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.0.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
+| [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 2 / scripts: 1 | ✓ 已启用 |
 
 ### 技能明细与文档清单
 
 #### `maple-dev-playbook`（v2.0.0）
-- **定位**：覆盖立项调研、素材许可分层、多供应商容错、产品与方案权衡、多语言规范、临时产物治理、多端构建、五通道发版、数据统计观测、开源/闭源合规与 2K 宣传片推广闭环。
+- **定位**：End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。
 - **标签**：`engineering` · `playbook` · `multi-platform` · `release` · `multi-provider` · `compliance` · `i18n` · `promo-video`
 - **参考文档**：[`references/compliance-and-promotion.md`](./skills/maple-dev-playbook/references/compliance-and-promotion.md)、[`references/engineering-standards.md`](./skills/maple-dev-playbook/references/engineering-standards.md)、[`references/project-catalog.md`](./skills/maple-dev-playbook/references/project-catalog.md)、[`references/release-and-multiplatform.md`](./skills/maple-dev-playbook/references/release-and-multiplatform.md)、[`references/sourcing-and-architecture.md`](./skills/maple-dev-playbook/references/sourcing-and-architecture.md)
 - **配套脚本**：[`scripts/workspace-audit.mjs`](./skills/maple-dev-playbook/scripts/workspace-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
 #### `promo-video-2k`（v1.0.0）
-- **定位**：Web 与跨端产品 2K QHD 高质感宣传片工业化制作指南：基于 Chrome CDP Page.startScreencast Q96 录屏、RTX h264_nvenc 高码率编码、字幕/TTS 双轨分离与人声母带链、同源色板 HUD 排版、以及 24 宫格与黑屏/白屏/响度自动质检门禁。当需要为网页、桌面或 WebGL 产品制作演示视频、发版宣传片、重录模糊录屏或优化配音与成片质检时使用。
+- **定位**：2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, and automated QA gates. Use when recording high-resolution product demos, fixing blurry screen captures, tuning voiceover loudness, or running promo video quality checks. 适用于制作 2K 产品宣传片、高码率录屏、配音与字幕双轨合成及成片画质与响度质检。
 - **标签**：`promo-video` · `2k-cdp` · `nvenc` · `tts` · `qa`
 - **参考文档**：[`references/capture-and-encoding.md`](./skills/promo-video-2k/references/capture-and-encoding.md)、[`references/narration-and-audio.md`](./skills/promo-video-2k/references/narration-and-audio.md)、[`references/visuals-and-qa-gate.md`](./skills/promo-video-2k/references/visuals-and-qa-gate.md)
 - **配套脚本**：[`scripts/promo-qa-check.mjs`](./skills/promo-video-2k/scripts/promo-qa-check.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/skills`
 
 #### `open-source-release-surface`（v1.0.0）
-- **定位**：鸿枫开源项目发布面标准化升级与合规审计指南（R1–R11 与开源规范 12 项）：覆盖双轨 Community License v2.0、三份 README 双官网分列、工程手册风零构建官网、社区命名与作者常量、路线图/更新日志三方一致与 Milestones 同步、品牌化交互 CLI、双语教程与 FAQ、站内文档阅读器与双源留言板、统计三方案、平台插件包 SSOT 文档及负向自测门禁。当需要新建开源项目、升级项目 README/官网/LICENSE/CLI 发布面或执行开源发版前合规审计时使用。
+- **定位**：Standardizes open-source release surfaces (R1-R11) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, and plugin docs. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步及合规审计。
 - **标签**：`open-source` · `release-surface` · `license` · `readme` · `docs-site` · `cli` · `i18n` · `qa`
 - **参考文档**：[`references/cli-plugins-and-gates.md`](./skills/open-source-release-surface/references/cli-plugins-and-gates.md)、[`references/license-and-readme.md`](./skills/open-source-release-surface/references/license-and-readme.md)、[`references/site-and-docs.md`](./skills/open-source-release-surface/references/site-and-docs.md)
 - **配套脚本**：[`scripts/release-surface-audit.mjs`](./skills/open-source-release-surface/scripts/release-surface-audit.mjs)
@@ -43,18 +45,32 @@
 - **上游权威源**：`https://github.com/hongmaple0820/magpie-plugin-pack`、`https://github.com/hongmaple0820/dsh-plugin-pack`、`https://github.com/hongmaple0820/scale-engine`
 
 #### `multi-provider-architect`（v1.0.0）
-- **定位**：多供应商统一抽象、Capability Tier L1/L2/L3 能力阶梯、虚拟降级链能力交集诚实原则、单源失败隔离与零静默降级、高成本媒体异步状态机以及 provider-rehearsal 跨进程烟测设计指南。当设计或改造大模型网关、记忆后端、气象/媒体多源聚合、高成本异步任务或供应商健康检查与容错路由时使用。
+- **定位**：Designs resilient multi-provider architectures with L1/L2/L3 capability tiers, honest fallback chain intersections, single-source failure isolation, async media state machines, and cross-process rehearsals. Use when building LLM gateways, memory backends, weather/media aggregators, or auditing provider fallback configs. 适用于多供应商路由容错、能力分级、降级链交集校验、凭据隔离与跨进程烟测。
 - **标签**：`multi-provider` · `capability-tier` · `fallback` · `resilience` · `rehearsal` · `arbitration`
 - **参考文档**：[`references/capability-tiers-and-abstraction.md`](./skills/multi-provider-architect/references/capability-tiers-and-abstraction.md)、[`references/provider-rehearsal-and-gates.md`](./skills/multi-provider-architect/references/provider-rehearsal-and-gates.md)、[`references/resilience-media-and-secrets.md`](./skills/multi-provider-architect/references/resilience-media-and-secrets.md)
 - **配套脚本**：[`scripts/provider-config-audit.mjs`](./skills/multi-provider-architect/scripts/provider-config-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
 #### `fe-design-discipline`（v1.0.0）
-- **定位**：去 AI 模板味前端视觉设计与窄屏/多主题验收指南：沉淀工程手册风（纸质细网格+单强调色）与 iOS 26 液态玻璃三层材质体系、390px/600px/820px/1280px 窄屏导航防隐藏与零溢出规范、浅深色×中英四组合视觉回归、反冗余文案与四态交互纪律及零依赖静态反模式审计脚本。当设计或评审官网、Web 应用、Dashboard、响应式布局、深浅主题对比度或窄屏移动端适配时使用。
+- **定位**：Anti-template frontend design system and responsive audit covering engineering-manual and liquid-glass aesthetics, 390px narrow-viewport navigation, light/dark bilingual parity, and GPU blur limits. Use when designing or reviewing landing pages, dashboards, CSS tokens, mobile navigation, or running UI anti-pattern checks. 适用于前端视觉去 AI 模板味、窄屏 390px 导航适配、双主题对比度与响应式界面验收。
 - **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `a11y` · `qa`
 - **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
 - **配套脚本**：[`scripts/fe-design-audit.mjs`](./skills/fe-design-discipline/scripts/fe-design-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
+
+#### `computer-use-and-e2e`（v1.0.0）
+- **定位**：Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, and execution-based post-state verification. Use when automating Windows/macOS/Web GUIs, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts. 适用于跨系统电脑控制、浏览器与桌面端到端自动化测试、UI 视觉定位与稳定性门禁审计。
+- **标签**：`computer-use` · `e2e` · `playwright` · `grounding` · `osworld` · `qa`
+- **参考文档**：[`references/e2e-verification-patterns.md`](./skills/computer-use-and-e2e/references/e2e-verification-patterns.md)、[`references/perception-and-grounding.md`](./skills/computer-use-and-e2e/references/perception-and-grounding.md)
+- **配套脚本**：[`scripts/e2e-aci-audit.mjs`](./skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs)
+- **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
+
+#### `agentic-workflow-and-swarm`（v1.0.0）
+- **定位**：High-velocity agentic engineering workflow integrating ACI hierarchical code search, 3-tier cognitive-procedural memory, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, optimizing prompts or context budgets, designing memory pipelines, or auditing repo AGENTS.md rules. 适用于多智能体协作编排、ACI 代码检索定位、三层记忆演进、提示词工程优化与仓库工程治理审计。
+- **标签**：`aci` · `memory` · `prompt-engineering` · `swarm` · `cortex` · `governance`
+- **参考文档**：[`references/aci-search-and-memory.md`](./skills/agentic-workflow-and-swarm/references/aci-search-and-memory.md)、[`references/prompt-and-swarm-governance.md`](./skills/agentic-workflow-and-swarm/references/prompt-and-swarm-governance.md)
+- **配套脚本**：[`scripts/workflow-contract-audit.mjs`](./skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs)
+- **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/memloom`、`https://github.com/hongmaple0820/skills`
 
 ---
 

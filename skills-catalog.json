@@ -15,7 +15,7 @@
       "status": "active",
       "category": "engineering",
       "title": "跨项目端到端工程开发与发版指南",
-      "summary": "覆盖立项调研、素材许可分层、多供应商容错、产品与方案权衡、多语言规范、临时产物治理、多端构建、五通道发版、数据统计观测、开源/闭源合规与 2K 宣传片推广闭环。",
+      "summary": "End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。",
       "tags": [
         "engineering",
         "playbook",
@@ -38,7 +38,7 @@
       "status": "active",
       "category": "media",
       "title": "2K 产品宣传片自动化制作工坊",
-      "summary": "Web 与跨端产品 2K QHD 高质感宣传片工业化制作指南：基于 Chrome CDP Page.startScreencast Q96 录屏、RTX h264_nvenc 高码率编码、字幕/TTS 双轨分离与人声母带链、同源色板 HUD 排版、以及 24 宫格与黑屏/白屏/响度自动质检门禁。当需要为网页、桌面或 WebGL 产品制作演示视频、发版宣传片、重录模糊录屏或优化配音与成片质检时使用。",
+      "summary": "2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, and automated QA gates. Use when recording high-resolution product demos, fixing blurry screen captures, tuning voiceover loudness, or running promo video quality checks. 适用于制作 2K 产品宣传片、高码率录屏、配音与字幕双轨合成及成片画质与响度质检。",
       "tags": [
         "promo-video",
         "2k-cdp",
@@ -57,7 +57,7 @@
       "status": "active",
       "category": "release",
       "title": "开源发布面 R1–R11 升级与门禁审计",
-      "summary": "鸿枫开源项目发布面标准化升级与合规审计指南（R1–R11 与开源规范 12 项）：覆盖双轨 Community License v2.0、三份 README 双官网分列、工程手册风零构建官网、社区命名与作者常量、路线图/更新日志三方一致与 Milestones 同步、品牌化交互 CLI、双语教程与 FAQ、站内文档阅读器与双源留言板、统计三方案、平台插件包 SSOT 文档及负向自测门禁。当需要新建开源项目、升级项目 README/官网/LICENSE/CLI 发布面或执行开源发版前合规审计时使用。",
+      "summary": "Standardizes open-source release surfaces (R1-R11) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, and plugin docs. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步及合规审计。",
       "tags": [
         "open-source",
         "release-surface",
@@ -81,7 +81,7 @@
       "status": "active",
       "category": "architecture",
       "title": "多供应商容错与能力分级设计器",
-      "summary": "多供应商统一抽象、Capability Tier L1/L2/L3 能力阶梯、虚拟降级链能力交集诚实原则、单源失败隔离与零静默降级、高成本媒体异步状态机以及 provider-rehearsal 跨进程烟测设计指南。当设计或改造大模型网关、记忆后端、气象/媒体多源聚合、高成本异步任务或供应商健康检查与容错路由时使用。",
+      "summary": "Designs resilient multi-provider architectures with L1/L2/L3 capability tiers, honest fallback chain intersections, single-source failure isolation, async media state machines, and cross-process rehearsals. Use when building LLM gateways, memory backends, weather/media aggregators, or auditing provider fallback configs. 适用于多供应商路由容错、能力分级、降级链交集校验、凭据隔离与跨进程烟测。",
       "tags": [
         "multi-provider",
         "capability-tier",
@@ -102,7 +102,7 @@
       "status": "active",
       "category": "design",
       "title": "去 AI 模板味前端设计与窄屏验收",
-      "summary": "去 AI 模板味前端视觉设计与窄屏/多主题验收指南：沉淀工程手册风（纸质细网格+单强调色）与 iOS 26 液态玻璃三层材质体系、390px/600px/820px/1280px 窄屏导航防隐藏与零溢出规范、浅深色×中英四组合视觉回归、反冗余文案与四态交互纪律及零依赖静态反模式审计脚本。当设计或评审官网、Web 应用、Dashboard、响应式布局、深浅主题对比度或窄屏移动端适配时使用。",
+      "summary": "Anti-template frontend design system and responsive audit covering engineering-manual and liquid-glass aesthetics, 390px narrow-viewport navigation, light/dark bilingual parity, and GPU blur limits. Use when designing or reviewing landing pages, dashboards, CSS tokens, mobile navigation, or running UI anti-pattern checks. 适用于前端视觉去 AI 模板味、窄屏 390px 导航适配、双主题对比度与响应式界面验收。",
       "tags": [
         "frontend",
         "design-system",
@@ -116,6 +116,49 @@
       "sources": [
         "https://github.com/hongmaple0820/scale-engine",
         "https://github.com/hongmaple0820/magpie-plugin-pack"
+      ]
+    },
+    {
+      "id": "computer-use-and-e2e",
+      "version": "1.0.0",
+      "status": "active",
+      "category": "testing",
+      "title": "跨系统电脑控制与端到端自动化验收",
+      "summary": "Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, and execution-based post-state verification. Use when automating Windows/macOS/Web GUIs, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts. 适用于跨系统电脑控制、浏览器与桌面端到端自动化测试、UI 视觉定位与稳定性门禁审计。",
+      "tags": [
+        "computer-use",
+        "e2e",
+        "playwright",
+        "grounding",
+        "osworld",
+        "qa"
+      ],
+      "linkGlobal": true,
+      "sources": [
+        "https://github.com/hongmaple0820/scale-engine",
+        "https://github.com/hongmaple0820/skills"
+      ]
+    },
+    {
+      "id": "agentic-workflow-and-swarm",
+      "version": "1.0.0",
+      "status": "active",
+      "category": "workflow",
+      "title": "百倍效能智能体工作流与多 Agent 治理",
+      "summary": "High-velocity agentic engineering workflow integrating ACI hierarchical code search, 3-tier cognitive-procedural memory, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, optimizing prompts or context budgets, designing memory pipelines, or auditing repo AGENTS.md rules. 适用于多智能体协作编排、ACI 代码检索定位、三层记忆演进、提示词工程优化与仓库工程治理审计。",
+      "tags": [
+        "aci",
+        "memory",
+        "prompt-engineering",
+        "swarm",
+        "cortex",
+        "governance"
+      ],
+      "linkGlobal": true,
+      "sources": [
+        "https://github.com/hongmaple0820/scale-engine",
+        "https://github.com/hongmaple0820/memloom",
+        "https://github.com/hongmaple0820/skills"
       ]
     }
   ],

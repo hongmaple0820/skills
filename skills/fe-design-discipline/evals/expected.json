@@ -1,0 +1,5 @@
+{
+  "script": "scripts/fe-design-audit.mjs",
+  "args": ["--root", "{fixture}", "--mode", "manual", "--json"],
+  "mustReport": ["narrow-nav-visible", "no-ai-slop-gradient", "html-a11y-and-qr", "gpu-blur-discipline"]
+}

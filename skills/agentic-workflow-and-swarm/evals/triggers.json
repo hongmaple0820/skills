@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Orchestrate multi-agent swarms with lane boundaries and compiled prompt primitives",
+    "Optimize AGENTS.md context budgets and design a 3-tier cognitive-procedural memory pipeline",
+    "需要提升多智能体协作效率，做 ACI 代码检索定位与三层记忆演进",
+    "Audit repo AGENTS.md rules and prompt engineering primitives for swarm governance",
+    "Use ACI hierarchical code search and promote verified instincts into executable skills"
+  ],
+  "should_not_trigger": [
+    "Automate Windows desktop clicks and Playwright E2E post-state assertions",
+    "Upgrade open-source Community License v2.0 and docs portal guestbook",
+    "Audit CSS tokens for 390px narrow-viewport mobile navigation"
+  ]
+}

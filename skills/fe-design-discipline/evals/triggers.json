@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Review our landing page CSS tokens for anti-template design and light dark parity",
+    "Fix 390px narrow-viewport mobile navigation and GPU backdrop blur limits",
+    "帮我做前端视觉去 AI 模板味评审，检查窄屏 390px 导航和双主题对比度",
+    "Design an engineering-manual or liquid-glass dashboard UI without purple neon slop",
+    "Run UI anti-pattern checks on our HTML and CSS stylesheets"
+  ],
+  "should_not_trigger": [
+    "Write Playwright E2E tests to verify form submission and console errors",
+    "Record a 2K QHD product promo video with TTS narration",
+    "Audit repo AGENTS.md token budget and multi-agent swarm contracts"
+  ]
+}

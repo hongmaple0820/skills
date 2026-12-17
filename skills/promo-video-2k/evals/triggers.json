@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Record a 2K QHD product promo video using Chrome CDP screencast and GPU NVENC encoding",
+    "Fix blurry Playwright screen captures and tune voiceover TTS loudness to -14 LUFS",
+    "需要制作高质感 2K 产品宣传片，把画面字幕和配音 TTS 双轨合成",
+    "对导出的产品演示视频做黑屏、白屏和响度自动质检",
+    "Add HUD overlays and run promo video QA checks on the rendered MP4"
+  ],
+  "should_not_trigger": [
+    "Write a Playwright E2E test suite for login form post-state assertions",
+    "Upgrade our repo open-source LICENSE to Community License v2.0",
+    "Optimize our AGENTS.md context budget and multi-agent swarm lanes"
+  ]
+}

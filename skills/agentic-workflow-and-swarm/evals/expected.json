@@ -1,0 +1,5 @@
+{
+  "script": "scripts/workflow-contract-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": ["always-on-budget", "verification-gate-command", "redline-boundaries", "no-dead-doc-refs"]
+}

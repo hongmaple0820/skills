@@ -1,6 +1,6 @@
 ---
 name: promo-video-2k
-description: Web 与跨端产品 2K QHD 高质感宣传片工业化制作指南：基于 Chrome CDP Page.startScreencast Q96 录屏、RTX h264_nvenc 高码率编码、字幕/TTS 双轨分离与人声母带链、同源色板 HUD 排版、以及 24 宫格与黑屏/白屏/响度自动质检门禁。当需要为网页、桌面或 WebGL 产品制作演示视频、发版宣传片、重录模糊录屏或优化配音与成片质检时使用。
+description: 2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, and automated QA gates. Use when recording high-resolution product demos, fixing blurry screen captures, tuning voiceover loudness, or running promo video quality checks. 适用于制作 2K 产品宣传片、高码率录屏、配音与字幕双轨合成及成片画质与响度质检。
 license: MapleSky-Community-1.0
 compatibility: Node.js 18+（QA 脚本零 npm 依赖）与 Python 3.12 + Playwright + Pillow + FFmpeg（录制与合成流水线）
 metadata:

@@ -1,0 +1,5 @@
+{
+  "script": "scripts/workspace-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": ["version-sync", "index-injection", "root-residue"]
+}

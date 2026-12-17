@@ -1,6 +1,6 @@
 ---
 name: maple-dev-playbook
-description: 鸿枫（hongmaple）跨项目端到端工程开发、调研选型、多供应商容错、多语言规范、临时产物治理、多端构建、双通道发版、数据观测、开源/闭源合规与产品推广全流程指南。在任意工程项目执行立项调研、方案权衡、开发门禁、多端打包、发版上线或推广宣传时使用。
+description: End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。
 license: MapleSky-Community-1.0
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:

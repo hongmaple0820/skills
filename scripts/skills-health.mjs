@@ -15,6 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { evaluateTriggerSuite } from './lib/trigger-score.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,6 +24,8 @@ const DEFAULT_ROOT = path.resolve(__dirname, '..');
 const MAX_AGENTS_MD_TOKENS = 1500;
 const MAX_SKILL_MD_LINES = 160;
 const MAX_SKILL_MD_TOKENS = 2000;
+const MAX_DESCRIPTION_CHARS = 1024;
+const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BAD_AUTHOR_RE = /huangmaple|黄枫/i;
 const SECRET_LITERAL_RE = /\b(?:sk-[A-Za-z0-9]{16,}|lmh_ak_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{20,})\b/;
 const LOCAL_PATH_LEAK_RES = [
@@ -325,13 +328,15 @@ export function runHealthChecks(root) {
 
   const repoScriptsDir = path.join(root, 'scripts');
   if (fs.existsSync(repoScriptsDir)) {
-    for (const e of fs.readdirSync(repoScriptsDir, { withFileTypes: true })) {
-      if (e.isFile() && /\.(?:m?js)$/i.test(e.name)) {
-        const res = checkNodeSyntax(path.join(repoScriptsDir, e.name));
-        if (!res.ok) syntaxErrors.push(`scripts/${e.name}: ${res.error}`);
+    for (const f of walkFilesRecursive(repoScriptsDir, 'scripts')) {
+      if (/\.(?:m?js)$/i.test(f.rel)) {
+        const res = checkNodeSyntax(f.full);
+        if (!res.ok) syntaxErrors.push(`${f.rel}: ${res.error}`);
       }
     }
   }
+
+  const evalSkills = [];
 
   for (const s of skills) {
     const dir = path.join(root, 'skills', s.id);
@@ -347,7 +352,14 @@ export function runHealthChecks(root) {
       fmErrors.push(`${s.id}: SKILL.md 缺少合法 YAML Frontmatter`);
     } else {
       if (fm.name !== s.id) fmErrors.push(`${s.id}: frontmatter.name (${fm.name || '空'}) !== catalog.id (${s.id})`);
+      if (!SKILL_NAME_RE.test(fm.name || '')) fmErrors.push(`${s.id}: frontmatter.name 须为小写 kebab-case`);
       if (!fm.description) fmErrors.push(`${s.id}: frontmatter.description 为空`);
+      else if (fm.description.length > MAX_DESCRIPTION_CHARS) {
+        fmErrors.push(`${s.id}: frontmatter.description 超出 ${MAX_DESCRIPTION_CHARS} 字符 (${fm.description.length})`);
+      }
+      if (s.summary && fm.description && fm.description !== s.summary) {
+        fmErrors.push(`${s.id}: frontmatter.description 与 catalog.summary 不一致`);
+      }
       if (!fm.license) fmErrors.push(`${s.id}: frontmatter.license 缺失`);
       if (fm['metadata.version'] !== s.version) {
         fmErrors.push(`${s.id}: frontmatter.metadata.version (${fm['metadata.version'] || '空'}) !== catalog.version (${s.version})`);
@@ -356,6 +368,7 @@ export function runHealthChecks(root) {
         fmErrors.push(`${s.id}: frontmatter.metadata.author 异常 (${fm['metadata.author'] || '空'})`);
       }
     }
+    evalSkills.push({ id: s.id, name: fm?.name || s.id, description: fm?.description || '' });
 
     const lineCount = raw.split(/\r?\n/).length;
     const tokCount = estimateTokens(raw);
@@ -466,6 +479,103 @@ export function runHealthChecks(root) {
     leakHits.length ? `检出本机路径或私有标识：${leakHits.slice(0, 6).join('；')}` : `已扫描 ${leakCandidates.length} 个可公开文件，0 处本机路径或私有标识泄漏`
   );
 
+  // 4.6 Trigger Eval
+  let evalConfig = { triggerThreshold: 0.35, minRecall: 0.8 };
+  const evalConfigRaw = readText(path.join(root, 'evals', 'config.json'));
+  if (evalConfigRaw) {
+    try { evalConfig = { ...evalConfig, ...JSON.parse(evalConfigRaw) }; } catch {}
+  }
+  const suiteById = {};
+  for (const s of skills) {
+    const trigRaw = readText(path.join(root, 'skills', s.id, 'evals', 'triggers.json'));
+    if (trigRaw) {
+      try { suiteById[s.id] = JSON.parse(trigRaw); } catch {}
+    }
+  }
+  const trigRep = evaluateTriggerSuite(evalSkills, suiteById, evalConfig.triggerThreshold, evalConfig.minRecall);
+  const trigFailures = trigRep.perSkill.filter(x => !x.ok).map(x => (
+    x.error ? `${x.id}(${x.error})` : `${x.id}(recall=${x.recall}, fp=${x.falsePositives})`
+  ));
+  const trigSummary = trigRep.perSkill.map(x => `${x.id}:${x.matched ?? 0}/${x.shouldCount ?? 0}(fp=${x.falsePositives ?? 0})`).join(' · ');
+  add(
+    'trigger-eval',
+    `触发 Eval 词法门禁 (T=${trigRep.threshold}, recall>=${trigRep.minRecall}, fp=0)`,
+    trigRep.ok,
+    'error',
+    trigFailures.length ? `未达标：${trigFailures.join('；')}` : trigSummary
+  );
+
+  // 4.7 Behavior Eval (bad fixtures + expected.json)
+  const behaviorErrors = [];
+  const behaviorSkipped = [];
+  let behaviorPassedCount = 0;
+  for (const s of skills) {
+    const dir = path.join(root, 'skills', s.id);
+    const expPath = path.join(dir, 'evals', 'expected.json');
+    const expRaw = readText(expPath);
+    if (!expRaw) {
+      behaviorSkipped.push(`${s.id} (缺少 evals/expected.json)`);
+      continue;
+    }
+    let exp;
+    try {
+      exp = JSON.parse(expRaw);
+    } catch (err) {
+      behaviorErrors.push(`${s.id}: expected.json 解析失败 (${err.message})`);
+      continue;
+    }
+    if (exp.skipReason) {
+      behaviorSkipped.push(`${s.id} (${exp.skipReason})`);
+      continue;
+    }
+    const scriptFull = path.join(dir, exp.script || '');
+    const fixtureDir = path.join(dir, 'evals', 'fixtures', 'bad');
+    if (!fs.existsSync(scriptFull) || !fs.existsSync(fixtureDir)) {
+      behaviorErrors.push(`${s.id}: 缺少脚本 (${exp.script}) 或坏样本目录 evals/fixtures/bad`);
+      continue;
+    }
+    const cliArgs = (Array.isArray(exp.args) ? exp.args : []).map(a => a === '{fixture}' ? fixtureDir : a);
+    let stdoutText = '';
+    try {
+      stdoutText = execFileSync(process.execPath, [scriptFull, ...cliArgs], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (err) {
+      stdoutText = err?.stdout ? err.stdout.toString('utf8') : '';
+    }
+    let parsedReport = null;
+    try {
+      parsedReport = JSON.parse(stdoutText);
+    } catch {
+      behaviorErrors.push(`${s.id}: 行为 eval 未输出合法 JSON (${stdoutText.slice(0, 80)})`);
+      continue;
+    }
+    const checksMap = new Map((parsedReport.checks || []).map(c => [c.id, c]));
+    const missedRules = (exp.mustReport || []).filter(ruleId => {
+      const item = checksMap.get(ruleId);
+      return !item || item.ok !== false;
+    });
+    if (missedRules.length > 0) {
+      behaviorErrors.push(`${s.id}: 未能拦截预期规则 [${missedRules.join(', ')}]`);
+    } else {
+      behaviorPassedCount += 1;
+    }
+  }
+  add(
+    'behavior-eval',
+    '行为 Eval（坏样本规则精准拦截）',
+    behaviorErrors.length === 0,
+    'error',
+    behaviorErrors.length ? behaviorErrors.join('；') : `${behaviorPassedCount} 个静态审计 Skill 全部精准拦截坏样本`
+  );
+  if (behaviorSkipped.length > 0) {
+    add(
+      'behavior-eval-skipped',
+      '行为 Eval 显式跳过项（非静默告警）',
+      false,
+      'warn',
+      `以下 Skill 无法纯静态执行行为 eval：${behaviorSkipped.join('；')}`
+    );
+  }
+
   // 5. SKILLS_INDEX.md byte-exact SSOT parity
   const indexPath = path.join(root, 'SKILLS_INDEX.md');
   const expectedIndex = renderSkillsIndex(root, catalog);
@@ -488,6 +598,7 @@ function runNegativeSelfTest() {
   const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'maple-skills-neg-'));
   try {
     fs.mkdirSync(path.join(sandbox, 'skills', 'bad-skill', 'references'), { recursive: true });
+    fs.mkdirSync(path.join(sandbox, 'skills', 'bad-skill', 'evals'), { recursive: true });
     fs.mkdirSync(path.join(sandbox, 'skills', 'unregistered-skill'), { recursive: true });
 
     fs.writeFileSync(
@@ -502,13 +613,13 @@ function runNegativeSelfTest() {
       'utf8'
     );
 
-    // Deliberately inject: wrong version, missing ref link, orphan ref, author typo, fake secret literal, local drive path
+    // Deliberately inject: wrong version, mismatched/empty description, missing ref link, orphan ref, author typo, fake secret literal, local drive path
     fs.writeFileSync(
       path.join(sandbox, 'skills', 'bad-skill', 'SKILL.md'),
       [
         '---',
         'name: bad-skill',
-        'description: test negative gate',
+        'description: x',
         'license: MapleSky-Community-1.0',
         'metadata:',
         '  author: hongmaple0820',
@@ -523,6 +634,24 @@ function runNegativeSelfTest() {
       ].join('\n'),
       'utf8'
     );
+    fs.writeFileSync(
+      path.join(sandbox, 'skills', 'bad-skill', 'evals', 'triggers.json'),
+      JSON.stringify({
+        should_trigger: [
+          'Audit workspace hygiene before deployment',
+          'Check repository version sync and changelog',
+          'Run release surface compliance checks',
+          'Verify CSS narrow viewport layout',
+          'Orchestrate multi-agent swarm workflows'
+        ],
+        should_not_trigger: [
+          'Unrelated cooking recipe query',
+          'Weather forecast tomorrow',
+          'Music playlist recommendation'
+        ]
+      }, null, 2),
+      'utf8'
+    );
     fs.writeFileSync(path.join(sandbox, 'skills', 'bad-skill', 'references', 'orphan.md'), '# Orphan\n', 'utf8');
     fs.writeFileSync(path.join(sandbox, 'skills', 'unregistered-skill', 'SKILL.md'), '---\nname: unregistered-skill\n---\n', 'utf8');
     fs.writeFileSync(path.join(sandbox, 'SKILLS_INDEX.md'), '# Stale Index\n', 'utf8');
@@ -534,6 +663,7 @@ function runNegativeSelfTest() {
       'skill-links',
       'compliance-secrets',
       'local-path-leak',
+      'trigger-eval',
       'index-ssot-sync'
     ];
     const missed = mustFailIds.filter(id => {

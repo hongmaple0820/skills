@@ -1,0 +1,5 @@
+{
+  "script": "scripts/e2e-aci-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": ["no-hard-sleep", "no-blind-coords", "post-state-assertions", "runtime-error-trap"]
+}

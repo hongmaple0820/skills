@@ -1,6 +1,6 @@
 ---
 name: multi-provider-architect
-description: 多供应商统一抽象、Capability Tier L1/L2/L3 能力阶梯、虚拟降级链能力交集诚实原则、单源失败隔离与零静默降级、高成本媒体异步状态机以及 provider-rehearsal 跨进程烟测设计指南。当设计或改造大模型网关、记忆后端、气象/媒体多源聚合、高成本异步任务或供应商健康检查与容错路由时使用。
+description: Designs resilient multi-provider architectures with L1/L2/L3 capability tiers, honest fallback chain intersections, single-source failure isolation, async media state machines, and cross-process rehearsals. Use when building LLM gateways, memory backends, weather/media aggregators, or auditing provider fallback configs. 适用于多供应商路由容错、能力分级、降级链交集校验、凭据隔离与跨进程烟测。
 license: MapleSky-Community-1.0
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
