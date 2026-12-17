@@ -1,0 +1,16 @@
+{
+  "name": "maple-skills",
+  "displayName": "Maple Skills",
+  "version": "1.1.0",
+  "description": "Curated 7-skill engineering suite by hongmaple: end-to-end dev playbook, computer-use & E2E testing, agentic workflow & swarm governance, frontend design discipline, multi-provider architecture, open-source release surface, and 2K promo video production.",
+  "author": {
+    "name": "鸿枫 (hongmaple)",
+    "url": "https://scale-os.hongmaple.top/"
+  },
+  "homepage": "https://github.com/hongmaple0820/skills",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hongmaple0820/skills.git"
+  },
+  "license": "MapleSky-Community-1.0"
+}

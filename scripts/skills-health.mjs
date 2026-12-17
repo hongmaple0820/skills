@@ -479,6 +479,30 @@ export function runHealthChecks(root) {
     leakHits.length ? `检出本机路径或私有标识：${leakHits.slice(0, 6).join('；')}` : `已扫描 ${leakCandidates.length} 个可公开文件，0 处本机路径或私有标识泄漏`
   );
 
+  // 4.55 Plugin manifest validity & UTF-8 no BOM
+  const pluginIssues = [];
+  for (const rel of ['plugin.json', '.claude-plugin/plugin.json']) {
+    const pFull = path.join(root, rel);
+    if (!fs.existsSync(pFull)) continue;
+    const rawBuf = fs.readFileSync(pFull);
+    if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
+      pluginIssues.push(`${rel}: 含 UTF-8 BOM`);
+    }
+    try {
+      const pj = JSON.parse(rawBuf.toString('utf8'));
+      if (!pj.name || !pj.version) pluginIssues.push(`${rel}: 缺少 name 或 version`);
+    } catch (err) {
+      pluginIssues.push(`${rel}: JSON 解析失败 (${err.message})`);
+    }
+  }
+  add(
+    'plugin-manifests',
+    '插件清单 JSON 合法性与 UTF-8 无 BOM 校验',
+    pluginIssues.length === 0,
+    'error',
+    pluginIssues.length ? pluginIssues.join('；') : 'plugin.json 与 .claude-plugin/plugin.json 合法且无 BOM'
+  );
+
   // 4.6 Trigger Eval
   let evalConfig = { triggerThreshold: 0.35, minRecall: 0.8 };
   const evalConfigRaw = readText(path.join(root, 'evals', 'config.json'));
