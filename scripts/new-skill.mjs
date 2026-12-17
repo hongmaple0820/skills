@@ -136,7 +136,7 @@ function main() {
     '',
     '## 2. 权威参考路径',
     '',
-    '- `E:\\project\\maple\\DEV-PLAYBOOK.md`',
+    '- `skills/maple-dev-playbook/SKILL.md`',
     ''
   ].join('\n');
 

@@ -14,19 +14,21 @@
 
 ## 2. 发版三条铁律与五种通道对照
 
+> 若同目录存在 `release-and-multiplatform.local.md`（本机私有扩展，已 `.gitignore`），执行本地通道发布与绑定核查时请一并加载。
+
 ### 三条铁律
-1. **链接与身份不变**：平台只认 `.wbapp_<appId>.genie` + `.workbuddy/applications.yaml` 的 `appId` 或固定 Cloudflare Pages 项目名；换机只改 `localDir`，绝不动 `appId` 或新建项目名绕错。
+1. **链接与身份不变**：平台只认既有绑定元数据与固定托管项目名；换机只改本地目录映射，绝不动绑定标识或新建项目名绕错。
 2. **门禁前置、先预演后实发**：必过「语法/类型/全量测试 → `docs:health` + 负向自测 → 版本三方一致（`package.json == docs/releases.js#current == CHANGELOG.md` 最新段与日期） → `npm audit --omit=dev --audit-level=high` → `npm pack` 泄露检查 → `--dry-run`」。
-3. **双通道顺序与回滚预案**：先通道 A（WorkBuddy，发后核对 `shareLink` 且确认 `index.html` 无 `data-page-node-id` 注入，有则 `git checkout -- index.html`），再通道 B（Cloudflare Pages）；故障时 A 通道按稳定提交覆盖原 `appId`，B 通道用 `wrangler pages deployment rollback`。
+3. **双通道顺序与回滚预案**：先通道 A（托管预览，发后核对分享链接并确认 `index.html` 无平台注入属性 `data-page-node-id`，有则 `git checkout -- index.html`），再通道 B（Cloudflare Pages）；故障时 A 通道按稳定提交覆盖原绑定，B 通道用 `wrangler pages deployment rollback`。
 
 ### 五种发版通道
 
-| 通道形态 | 适用项目 | 核心入口与自动化特性 |
+| 通道形态 | 适用类型 | 核心入口与自动化特性 |
 | :--- | :--- | :--- |
-| **A. npm + GitHub/Gitee + Pages** | `scale-engine`、`magpie-plugin-pack`、`dsh-plugin-pack`、`memloom` | `release.cmd/ps1/sh` / `local-release.ps1`；显式 `--registry=https://registry.npmjs.org/`；自动同步 Gitee Release + `post-publish-smoke.mjs` |
-| **B. 双通道静态 / 边缘托管** | `MapleSky`、`ai-game-box` | `npm run build && npm run preflight` → 通道 A（`serve-dist.mjs` 监听 `$PORT` 强制重建 `dist/`）→ `deploy-cf-pages.mjs`（自动继承 Windows 系统代理 + `NODE_USE_ENV_PROXY=1` 复用连接池 + `HEAD /robots.txt` 预热 + 并发 8，26 项约 1.7s 验收） |
-| **C. 闭源云端编译 + 站内直链** | `MapleSky`（方案 A） | 本地编 Win/Android → 推私有仓 Tag 编 macOS `.dmg` → `gh release download` 校验 SHA-256 → 落 `public/downloads/`（单文件 `< 25 MiB`，超限切 R2）→ `deploy:cf` |
-| **D. 自建服务器部署** | `maple-strike`、`ai-social-media` | 遵循项目 `DEPLOY.md` + `verify.mjs` |
+| **A. npm + GitHub/Gitee + Pages** | 开源 CLI / SDK / 插件包 | `release.cmd/ps1/sh` / `local-release.ps1`；显式 `--registry=https://registry.npmjs.org/`；自动同步 Gitee Release + `post-publish-smoke.mjs` |
+| **B. 双通道静态 / 边缘托管** | 静态站 / SPA 前端 | `npm run build && npm run preflight` → 通道 A（`serve-dist.mjs` 监听 `$PORT` 强制重建 `dist/`）→ `deploy-cf-pages.mjs`（自动继承系统代理 + `NODE_USE_ENV_PROXY=1` 复用连接池 + `HEAD /robots.txt` 预热 + 并发 8 验收） |
+| **C. 闭源云端编译 + 站内直链** | 跨端闭源桌面/移动应用 | 本地编 Win/Android → 推私有仓 Tag 编 macOS `.dmg` → `gh release download` 校验 SHA-256 → 落 `public/downloads/`（单文件 `< 25 MiB`，超限切 R2）→ `deploy:cf` |
+| **D. 自建服务器部署** | 独立 Node/Python 服务 | 遵循项目 `DEPLOY.md` + `verify.mjs` |
 | **E. 本地测试 / 生产隔离灰度** | 推理 / 语音控制台等本地服务 | 独立测试端口部署验证，生产端口默认不动 |
 
 ## 3. 数据统计三方案与运行时可观测性

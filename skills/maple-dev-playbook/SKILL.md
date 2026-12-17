@@ -1,6 +1,6 @@
 ---
 name: maple-dev-playbook
-description: 鸿枫（hongmaple）跨项目端到端工程开发、调研选型、多供应商容错、多语言规范、临时产物治理、多端构建、双通道发版、数据观测、开源/闭源合规与产品推广全流程指南。在 E:\project\ 下任一项目（scale-engine、MapleSky、magpie-plugin-pack、dsh-plugin-pack、memloom、maple-os、ai-game-box、ai-social-media、ai-game-vault-promo、local-mcp-hub 等）执行立项调研、方案权衡、开发门禁、多端打包、发版上线或推广宣传时使用。
+description: 鸿枫（hongmaple）跨项目端到端工程开发、调研选型、多供应商容错、多语言规范、临时产物治理、多端构建、双通道发版、数据观测、开源/闭源合规与产品推广全流程指南。在任意工程项目执行立项调研、方案权衡、开发门禁、多端打包、发版上线或推广宣传时使用。
 license: MapleSky-Community-1.0
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
@@ -26,6 +26,8 @@ metadata:
 
 ## 2. 按任务意图按需加载参考文档
 
+> 若存在 `references/project-catalog.local.md` 或 `references/release-and-multiplatform.local.md`（gitignored 本机私有扩展），执行本地跨项目任务时请一并加载。
+
 | 当前任务 | 加载文档 |
 | :--- | :--- |
 | 查全部项目根目录、权威文档索引、作者与社区唯一常量 | `references/project-catalog.md` |
@@ -36,7 +38,7 @@ metadata:
 
 ## 3. 跨项目硬红线（违反即阻断）
 
-- **链接与身份不变**：严禁删改通道 A 绑定记录（`.wbapp_<appId>.genie`、`.workbuddy/applications.yaml` 的 `appId`）与通道 B 固定项目名。
+- **链接与身份不变**：严禁删改发布平台绑定记录、固定项目名与宿主标识（如存在 `references/release-and-multiplatform.local.md`，以其中本机通道约束为准）。
 - **安全与权限边界**：严禁提交 `.env`、`secrets/`、Token、Cookie 与本机隐私路径；本地管理端默认仅绑 `127.0.0.1`；未经用户明确确认不擅自 `git push`、打标签或发正式包。
 - **品牌与命名一致**：作者统一署名「鸿枫 / hongmaple」，严禁误写为 `huangmaple` / `黄枫`；作者官网与项目官网必须分列；「协议 + 作者 + 知识库 + 更多产品 + 赞赏 + 社群」统一命名「社区 / Community」。
 
@@ -48,4 +50,4 @@ metadata:
    ```
 2. 执行项目自有门禁（`npm run preflight` / `docs:health` + 负向自测 / `check-site-sync` / `npm test`）。
 3. 清理 `_tmp_*` / `_verify_*` / `_probe_*` / `_diag*` / `vite*.timestamp-*` / `*.bak-*` 残留，核验 `git status --short` 仅含预期改动。
-4. 将当日实质改动与实测结果追加至目标仓 `.workbuddy/memory/YYYY-MM-DD.md`。
+4. 清理 `_tmp_*` / `_verify_*` / `_probe_*` / `_diag*` / `vite*.timestamp-*` / `*.bak-*` 残留，核验 `git status --short` 仅含预期改动。

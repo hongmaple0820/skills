@@ -12,7 +12,7 @@ metadata:
 
 # multi-provider-architect
 
-面向大模型网关、记忆后端、代码图谱、气象/媒体数据流与高成本外部服务的**多供应商架构与容错治理指南**，沉淀自 `E:\project\scale-engine`、`E:\project\maple\MapleSky` 与 `E:\project\maple\magpie-plugin-pack`。
+面向大模型网关、记忆后端、代码图谱、气象/媒体数据流与高成本外部服务的**多供应商架构与容错治理指南**，沉淀自 `<scale-engine>`、多端实时数据应用与 `<magpie-plugin-pack>`。
 
 ## 1. 六条多供应商架构铁律
 
@@ -43,8 +43,8 @@ node scripts/provider-config-audit.mjs --negative-test
 
 ## 4. 上游权威参考路径
 
-- 记忆路由与多源抽象：`E:\project\scale-engine\src\memory\MemoryProviders.ts`、`docs\MEMORY_FABRIC.md`
-- 能力阶梯与自检修复：`E:\project\scale-engine\src\dashboard\CapabilityOverview.ts`、`src\setup\SetupVerification.ts`
-- 高成本媒体异步治理：`E:\project\scale-engine\docs\guides\MEDIA_ACTIONS.md`、`docs\TOOL_ORCHESTRATION.md`
-- 跨进程真实烟测：`E:\project\scale-engine\scripts\workflow\provider-rehearsal.mjs`
-- 多源仲裁与同源代理：`E:\project\maple\magpie-plugin-pack\plugins\magpie-hud\lib\usage\arbitrate.mjs`、`E:\project\maple\MapleSky\scripts\live-feeds-handler.mjs`
+- 记忆路由与多源抽象：`<scale-engine>/src/memory/MemoryProviders.ts`、`docs/MEMORY_FABRIC.md`
+- 能力阶梯与自检修复：`<scale-engine>/src/dashboard/CapabilityOverview.ts`、`src/setup/SetupVerification.ts`
+- 高成本媒体异步治理：`<scale-engine>/docs/guides/MEDIA_ACTIONS.md`、`docs/TOOL_ORCHESTRATION.md`
+- 跨进程真实烟测：`<scale-engine>/scripts/workflow/provider-rehearsal.mjs`
+- 多源仲裁与同源代理：`<magpie-plugin-pack>/plugins/magpie-hud/lib/usage/arbitrate.mjs`、`<project-root>/scripts/live-feeds-handler.mjs`

@@ -3,7 +3,7 @@
  * maple-dev-playbook 只读项目巡检脚本 v2.0（零依赖 ESM，Node >= 18）
  * 检查项（10 项）：
  *   1. 核心文件与发布文档存在性
- *   2. 通道 A 绑定记录（.wbapp_*.genie 与 .workbuddy/applications.yaml）一致性
+ *   2. 平台绑定记录一致性（可选通过 workspace-audit.local.json 或 --local-config 注入规则）
  *   3. 版本号同步（package.json 与 CHANGELOG.md 最新版本段）
  *   4. 根目录临时脚本、时间戳与备份残留扫描（_tmp_ / _verify_ / _probe_ / _diag / _cdp_ / vite*.timestamp / .vitest / .bak-）
  *   5. index.html 平台注入残留检查（data-page-node-id 必须为 0）
@@ -14,13 +14,17 @@
  *  10. Git 工作区干净度统计（只读）
  *
  * 用法：
- *   node workspace-audit.mjs --root <项目根目录> [--json]
+ *   node workspace-audit.mjs --root <项目根目录> [--local-config <local.json>] [--json]
  */
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const CF_MAX_BYTES = 25 * 1024 * 1024;
 const CONTEXT_BUDGET_MAX_TOKENS = 1500;
@@ -37,15 +41,29 @@ const RESIDUE_DIR_NAMES = new Set(['.vitest']);
 const BAD_AUTHOR_RE = /huangmaple|黄枫/i;
 
 function parseArgs(argv) {
-  const opts = { root: process.cwd(), json: false, help: false };
+  const opts = { root: process.cwd(), localConfig: '', json: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') opts.help = true;
     else if (a === '--json') opts.json = true;
     else if (a === '--root' && argv[i + 1]) opts.root = path.resolve(argv[++i]);
     else if (a.startsWith('--root=')) opts.root = path.resolve(a.slice('--root='.length));
+    else if (a === '--local-config' && argv[i + 1]) opts.localConfig = path.resolve(argv[++i]);
+    else if (a.startsWith('--local-config=')) opts.localConfig = path.resolve(a.slice('--local-config='.length));
   }
   return opts;
+}
+
+function loadLocalBindingChecks(localConfigPath) {
+  const defaultLocal = path.join(__dirname, 'workspace-audit.local.json');
+  const cfgPath = localConfigPath || (fs.existsSync(defaultLocal) ? defaultLocal : '');
+  if (!cfgPath || !fs.existsSync(cfgPath)) return [];
+  try {
+    const parsed = JSON.parse(readText(cfgPath) || '{}');
+    return Array.isArray(parsed.bindingChecks) ? parsed.bindingChecks : [];
+  } catch {
+    return [];
+  }
 }
 
 function readText(filePath) {
@@ -80,7 +98,7 @@ function estimateTokens(text) {
   return Math.ceil(cjk * 0.7 + other / 4);
 }
 
-function runAudit(root) {
+function runAudit(root, localConfigPath = '') {
   const checks = [];
   const add = (id, name, ok, level, detail) => checks.push({ id, name, ok, level, detail });
   const entries = fs.readdirSync(root, { withFileTypes: true });
@@ -98,33 +116,43 @@ function runAudit(root) {
     `package.json=${hasPkg ? '有' : '无'} · README.md=${hasReadme ? '有' : '缺'} · 发布文档=${releaseDocs.length ? releaseDocs.join(', ') : '未检出'}`
   );
 
-  // 2. 通道 A 绑定记录一致性
-  const genies = entries.filter(e => e.isFile() && /^\.wbapp_.+\.genie$/i.test(e.name)).map(e => e.name);
-  const appsYamlPath = path.join(root, '.workbuddy', 'applications.yaml');
-  const hasAppsYaml = fs.existsSync(appsYamlPath);
-  if (genies.length || hasAppsYaml) {
-    if (genies.length !== 1 || !hasAppsYaml) {
-      add(
-        'channel-a-binding',
-        '通道 A 绑定记录完整性',
-        false,
-        'error',
-        `发现 .genie=${genies.length} 个（${genies.join(', ') || '无'}），applications.yaml=${hasAppsYaml ? '存在' : '缺失'}`
-      );
-    } else {
-      const appId = readYamlScalar(readText(path.join(root, genies[0])), 'appId');
-      const locator = readYamlScalar(readText(appsYamlPath), 'locator');
-      const ok = Boolean(appId && locator && appId === locator);
-      add(
-        'channel-a-binding',
-        '通道 A 绑定记录完整性',
-        ok,
-        'error',
-        ok ? `${genies[0]} 与 applications.yaml 一致 (${appId})` : `appId (${appId || '空'}) 与 locator (${locator || '空'}) 不一致`
-      );
-    }
+  // 2. 平台绑定记录一致性（从可选 *.local.json 加载本地平台规则）
+  const bindingRules = loadLocalBindingChecks(localConfigPath);
+  if (bindingRules.length === 0) {
+    add('platform-binding', '平台绑定记录完整性', true, 'info', '未配置本地平台绑定规则（可选 workspace-audit.local.json，跳过）');
   } else {
-    add('channel-a-binding', '通道 A 绑定记录完整性', true, 'info', '非 WorkBuddy 托管项目（跳过）');
+    for (const rule of bindingRules) {
+      const fileRe = new RegExp(rule.filePattern, 'i');
+      const matched = entries.filter(e => e.isFile() && fileRe.test(e.name)).map(e => e.name);
+      const yamlFull = path.join(root, rule.yamlPath);
+      const hasYaml = fs.existsSync(yamlFull);
+      const checkId = rule.id || 'platform-binding';
+      const checkName = rule.name || '平台绑定记录完整性';
+      if (matched.length || hasYaml) {
+        if (matched.length !== 1 || !hasYaml) {
+          add(
+            checkId,
+            checkName,
+            false,
+            'error',
+            `发现绑定文件=${matched.length} 个（${matched.join(', ') || '无'}），${rule.yamlPath}=${hasYaml ? '存在' : '缺失'}`
+          );
+        } else {
+          const primary = readYamlScalar(readText(path.join(root, matched[0])), rule.primaryKey);
+          const secondary = readYamlScalar(readText(yamlFull), rule.secondaryKey);
+          const ok = Boolean(primary && secondary && primary === secondary);
+          add(
+            checkId,
+            checkName,
+            ok,
+            'error',
+            ok ? `${matched[0]} 与 ${rule.yamlPath} 一致 (${primary})` : `${rule.primaryKey} (${primary || '空'}) 与 ${rule.secondaryKey} (${secondary || '空'}) 不一致`
+          );
+        }
+      } else {
+        add(checkId, checkName, true, 'info', '非当前平台托管项目（跳过）');
+      }
+    }
   }
 
   // 3. 版本一致性（package.json vs CHANGELOG.md）
@@ -311,7 +339,7 @@ function runAudit(root) {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('用法: node workspace-audit.mjs --root <项目根目录> [--json]');
+    console.log('用法: node workspace-audit.mjs --root <项目根目录> [--local-config <local.json>] [--json]');
     return;
   }
   if (!fs.existsSync(opts.root) || !fs.statSync(opts.root).isDirectory()) {
@@ -321,7 +349,7 @@ function main() {
     process.exit(1);
   }
 
-  const report = runAudit(opts.root);
+  const report = runAudit(opts.root, opts.localConfig);
   if (opts.json) {
     console.log(JSON.stringify(report, null, 2));
   } else {

@@ -1,6 +1,6 @@
 # AGENTS.md — 鸿枫个人 Skills 仓库协作与治理指南
 
-本仓库（`E:\project\maple\skills`）包含两套互不干扰的资产：
+本仓库包含两套互不干扰的资产：
 1. **Python Skills Platform v2.0**（既有核心：`src/`、`templates/`、`data/`、`tests/`、`scripts/*.py`）——保持向后兼容，维护 Agent Skills 时**禁止改动既有 Python 代码与测试**。
 2. **个人可复用 Agent Skills 注册库**（`skills/<skill-name>/SKILL.md` + `skills-catalog.json` + `SKILLS_INDEX.md` + `scripts/*.mjs`）——遵循 `agentskills.io/v1`，面向全项目群持续沉淀与迭代。
 

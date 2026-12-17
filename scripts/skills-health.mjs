@@ -25,7 +25,14 @@ const MAX_SKILL_MD_LINES = 160;
 const MAX_SKILL_MD_TOKENS = 2000;
 const BAD_AUTHOR_RE = /huangmaple|黄枫/i;
 const SECRET_LITERAL_RE = /\b(?:sk-[A-Za-z0-9]{16,}|lmh_ak_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{20,})\b/;
-const SKIP_SCAN_DIRS = new Set(['.git', '.cursor', '.pytest_cache', '.tmp', 'node_modules', 'src', 'tests', 'data', 'docs', 'templates', 'config', 'scripts']);
+const LOCAL_PATH_LEAK_RES = [
+  { name: 'local-drive-path', re: /[A-Za-z]:[\\\/](?:project|Users)\b/i },
+  { name: 'wbapp-marker', re: /\.wbapp_/ },
+  { name: 'genie-marker', re: /\.genie\b/ },
+  { name: 'appid-literal', re: /appId\s*[:=]\s*['"]?[A-Za-z0-9_-]{6,}/ }
+];
+const LOCAL_OVERLAY_RE = /\.local\.[^./\\]+$/i;
+const SKIP_SCAN_DIRS = new Set(['.git', '.cursor', '.pytest_cache', '.tmp', 'node_modules', 'src', 'tests', 'data', 'docs', 'templates', 'config', 'scripts', 'dist']);
 
 function parseArgs(argv) {
   const opts = {
@@ -104,9 +111,24 @@ function listFilesRelative(baseDir, subDir) {
   const full = path.join(baseDir, subDir);
   if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) return [];
   return fs.readdirSync(full, { withFileTypes: true })
-    .filter(e => e.isFile())
+    .filter(e => e.isFile() && !LOCAL_OVERLAY_RE.test(e.name))
     .map(e => `${subDir}/${e.name}`)
     .sort();
+}
+
+function walkFilesRecursive(baseDir, relPrefix = '', out = []) {
+  if (!fs.existsSync(baseDir) || !fs.statSync(baseDir).isDirectory()) return out;
+  for (const e of fs.readdirSync(baseDir, { withFileTypes: true })) {
+    const rel = relPrefix ? `${relPrefix}/${e.name}` : e.name;
+    const full = path.join(baseDir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === '.git' || e.name === 'node_modules') continue;
+      walkFilesRecursive(full, rel, out);
+    } else if (e.isFile()) {
+      out.push({ rel, full });
+    }
+  }
+  return out;
 }
 
 export function renderSkillsIndex(root, catalog) {
@@ -232,16 +254,26 @@ export function runHealthChecks(root) {
   const skills = Array.isArray(catalog.skills) ? catalog.skills : [];
   const seenIds = new Set();
   const dupIds = [];
+  const badSources = [];
   for (const s of skills) {
     if (seenIds.has(s.id)) dupIds.push(s.id);
     seenIds.add(s.id);
+    if (s.sources !== undefined) {
+      if (!Array.isArray(s.sources) || s.sources.some(src => typeof src !== 'string' || /[A-Za-z]:[\\\/](?:project|Users)\b/i.test(src))) {
+        badSources.push(s.id);
+      }
+    }
   }
+  const schemaIssues = [];
+  if (skills.length === 0) schemaIssues.push('skills 为空');
+  if (dupIds.length) schemaIssues.push(`重复 ID：${dupIds.join(', ')}`);
+  if (badSources.length) schemaIssues.push(`sources 含非法类型或本机路径：${badSources.join(', ')}`);
   add(
     'catalog-schema',
     'skills-catalog.json 结构与 ID 唯一性',
-    skills.length > 0 && dupIds.length === 0,
+    schemaIssues.length === 0,
     'error',
-    dupIds.length ? `重复 ID：${dupIds.join(', ')}` : `已登记 ${skills.length} 个 Skill，ID 全部唯一`
+    schemaIssues.length ? schemaIssues.join('；') : `已登记 ${skills.length} 个 Skill，ID 全部唯一`
   );
 
   // 2. Scan skills/ for unregistered <dir>/SKILL.md
@@ -332,6 +364,7 @@ export function runHealthChecks(root) {
       citedPaths.add(m[1]);
     }
     for (const rel of citedPaths) {
+      if (LOCAL_OVERLAY_RE.test(rel)) continue;
       if (!fs.existsSync(path.join(dir, rel))) {
         linkErrors.push(`${s.id}: SKILL.md 引用了不存在的文件 ${rel}`);
       }
@@ -376,6 +409,57 @@ export function runHealthChecks(root) {
   add('script-syntax', '随包与仓库治理脚本语法校验 (node --check)', syntaxErrors.length === 0, 'error', syntaxErrors.length ? syntaxErrors.join('；') : '全部 JS/MJS 脚本语法通过');
   add('compliance-secrets', '作者署名合规与零明文凭据扫描', complianceErrors.length === 0, 'error', complianceErrors.length ? complianceErrors.join('；') : '0 处错拼、0 处明文凭据泄漏');
 
+  // 4.5 Local path & private marker zero-leak scan
+  const leakCandidates = [];
+  if (fs.existsSync(skillsRoot)) {
+    for (const f of walkFilesRecursive(skillsRoot, 'skills')) {
+      if (LOCAL_OVERLAY_RE.test(f.rel)) continue;
+      if (/^skills\/[^/]+\/evals\/fixtures\//.test(f.rel)) continue;
+      if (/\.(?:md|mjs|js|json|ya?ml|txt)$/i.test(f.rel)) leakCandidates.push(f);
+    }
+  }
+  if (fs.existsSync(repoScriptsDir)) {
+    for (const f of walkFilesRecursive(repoScriptsDir, 'scripts')) {
+      if (/\.(?:m?js)$/i.test(f.rel)) leakCandidates.push(f);
+    }
+  }
+  for (const rootFile of ['README.md', 'AGENTS.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'plugin.json']) {
+    const full = path.join(root, rootFile);
+    if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+      leakCandidates.push({ rel: rootFile, full });
+    }
+  }
+  const claudePluginDir = path.join(root, '.claude-plugin');
+  if (fs.existsSync(claudePluginDir)) {
+    for (const f of walkFilesRecursive(claudePluginDir, '.claude-plugin')) {
+      leakCandidates.push(f);
+    }
+  }
+
+  const leakHits = [];
+  for (const item of leakCandidates) {
+    const content = readText(item.full) || '';
+    const lines = content.split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      if (item.rel === 'scripts/skills-health.mjs' && /LOCAL_PATH_LEAK_RES|negativeTest|secret-app|runNegativeSelfTest|re:\s*\//.test(ln)) {
+        return;
+      }
+      for (const pat of LOCAL_PATH_LEAK_RES) {
+        if (pat.re.test(ln)) {
+          leakHits.push(`${item.rel}:${idx + 1} (${pat.name})`);
+          break;
+        }
+      }
+    });
+  }
+  add(
+    'local-path-leak',
+    '本机路径与私有标识零泄漏扫描',
+    leakHits.length === 0,
+    'error',
+    leakHits.length ? `检出本机路径或私有标识：${leakHits.slice(0, 6).join('；')}` : `已扫描 ${leakCandidates.length} 个可公开文件，0 处本机路径或私有标识泄漏`
+  );
+
   // 5. SKILLS_INDEX.md byte-exact SSOT parity
   const indexPath = path.join(root, 'SKILLS_INDEX.md');
   const expectedIndex = renderSkillsIndex(root, catalog);
@@ -412,7 +496,7 @@ function runNegativeSelfTest() {
       'utf8'
     );
 
-    // Deliberately inject: wrong version, missing ref link, orphan ref, author typo, fake secret literal
+    // Deliberately inject: wrong version, missing ref link, orphan ref, author typo, fake secret literal, local drive path
     fs.writeFileSync(
       path.join(sandbox, 'skills', 'bad-skill', 'SKILL.md'),
       [
@@ -428,6 +512,7 @@ function runNegativeSelfTest() {
         '# Bad Skill',
         'Author: huangmaple',
         'Token: sk-1234567890abcdefghijklmnop',
+        'LocalPath: E:\\project\\secret-app',
         'Read `references/missing.md`.'
       ].join('\n'),
       'utf8'
@@ -442,6 +527,7 @@ function runNegativeSelfTest() {
       'skill-frontmatter',
       'skill-links',
       'compliance-secrets',
+      'local-path-leak',
       'index-ssot-sync'
     ];
     const missed = mustFailIds.filter(id => {

@@ -17,6 +17,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 function parseArgs(argv) {
   const opts = {
@@ -27,6 +31,7 @@ function parseArgs(argv) {
     height: 1440,
     ffmpeg: process.env.FFMPEG_BIN || '',
     ffprobe: process.env.FFPROBE_BIN || '',
+    localConfig: '',
     json: false,
     help: false
   };
@@ -42,8 +47,29 @@ function parseArgs(argv) {
     else if (a === '--height' && argv[i + 1]) opts.height = Number(argv[++i]);
     else if (a === '--ffmpeg' && argv[i + 1]) opts.ffmpeg = argv[++i];
     else if (a === '--ffprobe' && argv[i + 1]) opts.ffprobe = argv[++i];
+    else if (a === '--local-config' && argv[i + 1]) opts.localConfig = path.resolve(argv[++i]);
+    else if (a.startsWith('--local-config=')) opts.localConfig = path.resolve(a.slice('--local-config='.length));
   }
   return opts;
+}
+
+function loadLocalFallbacks(localConfigPath, home) {
+  const defaultLocal = path.join(__dirname, 'promo-qa-check.local.json');
+  const cfgPath = localConfigPath || (fs.existsSync(defaultLocal) ? defaultLocal : '');
+  if (!cfgPath || !fs.existsSync(cfgPath)) return { ffmpegFallbacks: [], ffprobeFallbacks: [] };
+  try {
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    const resolveList = (arr) => (Array.isArray(arr) ? arr : [])
+      .map(p => String(p || '').trim())
+      .filter(Boolean)
+      .map(p => (path.isAbsolute(p) ? p : (home ? path.join(home, p) : path.resolve(p))));
+    return {
+      ffmpegFallbacks: resolveList(parsed.ffmpegFallbacks),
+      ffprobeFallbacks: resolveList(parsed.ffprobeFallbacks)
+    };
+  } catch {
+    return { ffmpegFallbacks: [], ffprobeFallbacks: [] };
+  }
 }
 
 function findBinary(explicit, name, fallbacks) {
@@ -75,15 +101,9 @@ function main() {
   }
 
   const home = process.env.USERPROFILE || process.env.HOME || '';
-  const ffmpeg = findBinary(opts.ffmpeg, 'ffmpeg', [
-    path.join(home, 'tools', 'ffmpeg-new', 'node_modules', 'ffmpeg-static', 'ffmpeg.exe'),
-    path.join(home, '.dsh-wallpaper-engine', 'ffmpeg', 'ffmpeg.exe'),
-    path.join(home, '.workbuddy', 'bin', 'ffmpeg.exe')
-  ]);
-  const ffprobe = findBinary(opts.ffprobe, 'ffprobe', [
-    path.join(home, '.dsh-wallpaper-engine', 'ffmpeg', 'ffprobe.exe'),
-    path.join(home, '.workbuddy', 'bin', 'ffprobe.exe')
-  ]);
+  const fallbacks = loadLocalFallbacks(opts.localConfig, home);
+  const ffmpeg = findBinary(opts.ffmpeg, 'ffmpeg', fallbacks.ffmpegFallbacks);
+  const ffprobe = findBinary(opts.ffprobe, 'ffprobe', fallbacks.ffprobeFallbacks);
   if (!ffmpeg || !ffprobe) {
     fail(`未找到 ffmpeg/ffprobe（ffmpeg=${ffmpeg || '缺失'}, ffprobe=${ffprobe || '缺失'}），可通过 --ffmpeg / --ffprobe 或环境变量指定`, opts.json);
   }

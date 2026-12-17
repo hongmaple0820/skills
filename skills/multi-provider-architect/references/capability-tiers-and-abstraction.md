@@ -1,6 +1,6 @@
 # 统一抽象、Capability Tier L1/L2/L3、能力交集诚实原则与多源仲裁
 
-沉淀自 `E:\project\scale-engine\src\memory\MemoryProviders.ts`、`src\dashboard\CapabilityOverview.ts`、`docs\MEMORY_FABRIC.md` 与 `E:\project\maple\magpie-plugin-pack\plugins\magpie-hud\lib\usage\arbitrate.mjs`。
+沉淀自 `<scale-engine>/src/memory/MemoryProviders.ts`、`src/dashboard/CapabilityOverview.ts`、`docs/MEMORY_FABRIC.md` 与 `<magpie-plugin-pack>/plugins/magpie-hud/lib/usage/arbitrate.mjs`。
 
 ## 1. 统一 Provider 抽象与安全路由模型
 

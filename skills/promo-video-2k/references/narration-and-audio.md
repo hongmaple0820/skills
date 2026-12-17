@@ -1,6 +1,6 @@
 # 事实核查、双轨文案、TTS 选声与音频母带链
 
-沉淀自 `E:\project\ai-game-vault-promo\studio\01_narration_v2.py`、`03_soundtrack_v2.py`、`04_compose_and_qa_v2.py` 与 `EXPERIENCE.md` §2–§3。
+沉淀自 `<promo-project>/studio/01_narration_v2.py`、`03_soundtrack_v2.py`、`04_compose_and_qa_v2.py` 与 `EXPERIENCE.md` §2–§3。
 
 ## 1. 上线前事实与编码核查铁律
 

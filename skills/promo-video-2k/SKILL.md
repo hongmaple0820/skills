@@ -12,7 +12,7 @@ metadata:
 
 # promo-video-2k
 
-Web / WebGL / 跨端产品 **2K QHD（2560×1440）宣传片与演示视频** 工业化制作规范，沉淀自 `E:\project\ai-game-vault-promo`（v1 踩坑 → v2 2K 精修实战）。
+Web / WebGL / 跨端产品 **2K QHD（2560×1440）宣传片与演示视频** 工业化制作规范，沉淀自实战 2K 宣传片流水线（v1 踩坑 → v2 2K 精修）。
 
 ## 1. 四阶段工业化制作流
 
@@ -49,6 +49,6 @@ node scripts/promo-qa-check.mjs --video "<成片.mp4>" --min-duration 60 --min-b
 
 ## 5. 上游实战参考路径
 
-- 完整复盘手册：`E:\project\ai-game-vault-promo\EXPERIENCE.md`
-- v2 交付报告：`E:\project\ai-game-vault-promo\output\DELIVERY_REPORT_V2.md`
-- 端到端参考流水线：`E:\project\ai-game-vault-promo\studio\run_pipeline_v2.py`（`01_narration_v2.py` → `04_compose_and_qa_v2.py`）
+- 完整复盘手册：`<promo-project>/EXPERIENCE.md`
+- v2 交付报告：`<promo-project>/output/DELIVERY_REPORT_V2.md`
+- 端到端参考流水线：`<promo-project>/studio/run_pipeline_v2.py`（`01_narration_v2.py` → `04_compose_and_qa_v2.py`）

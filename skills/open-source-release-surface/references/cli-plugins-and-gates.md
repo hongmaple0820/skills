@@ -1,6 +1,6 @@
 # R7 / R9 / R11：交互式 CLI、文档准确性门禁、插件包文档与交付清单
 
-沉淀自 `E:\project\maple\open-source-upgrade-prompt.md`（R7/R9/R11、第四步验收、第五步交付）与 `OPEN_SOURCE_GUIDELINES.md`（§10）。
+沉淀自开源升级总模板（R7/R9/R11、第四步验收、第五步交付）与 `OPEN_SOURCE_GUIDELINES.md`（§10）。
 
 ## 1. R7 品牌化交互式 CLI（npx 与全局 CLI 同等对待）
 

@@ -1,6 +1,6 @@
 # R1 / R2 / R4 / R5：双轨协议、三份 README、社区命名与作者常量
 
-沉淀自 `E:\project\maple\open-source-upgrade-prompt.md`（R1/R2/R4/R5）与 `E:\project\maple\magpie-plugin-pack\docs\OPEN_SOURCE_GUIDELINES.md`（§1–§8）。
+沉淀自开源升级总模板（R1/R2/R4/R5）与 `<magpie-plugin-pack>/docs/OPEN_SOURCE_GUIDELINES.md`（§1–§8）。
 
 ## 1. R1 双轨许可协议（`<项目名> Community License v2.0`）
 

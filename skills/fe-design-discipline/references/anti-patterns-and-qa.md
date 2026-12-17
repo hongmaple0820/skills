@@ -1,6 +1,6 @@
 # 去 AI 模板味反模式清单与 Playwright 视觉验收门禁
 
-沉淀自 `E:\project\maple\open-source-upgrade-prompt.md`（§R3 / 第四步验收）与 `E:\project\maple\MapleSky`、`scale-engine` 实战踩坑。
+沉淀自开源发布面规范（§R3 / 第四步验收）与多端实战踩坑（`<scale-engine>` 等项目）。
 
 ## 1. 高频 AI 模板味与前端反模式对照表
 

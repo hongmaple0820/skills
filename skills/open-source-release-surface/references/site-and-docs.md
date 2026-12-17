@@ -1,6 +1,6 @@
 # R3 / R6 / R8 / R10：工程手册官网、路线图、教程 FAQ、站内阅读器与统计
 
-沉淀自 `E:\project\maple\open-source-upgrade-prompt.md`（R3/R6/R8/R10）与 `OPEN_SOURCE_GUIDELINES.md`（§9/§11/§12）。
+沉淀自开源升级总模板（R3/R6/R8/R10）与 `OPEN_SOURCE_GUIDELINES.md`（§9/§11/§12）。
 
 ## 1. R3 零构建工程手册风官网
 

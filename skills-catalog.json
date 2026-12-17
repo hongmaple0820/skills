@@ -28,10 +28,8 @@
       ],
       "linkGlobal": true,
       "sources": [
-        "E:\\project\\maple\\DEV-PLAYBOOK.md",
-        "E:\\project\\maple\\development-playbook.md",
-        "E:\\project\\maple\\open-source-upgrade-prompt.md",
-        "E:\\project\\scale-engine\\docs\\guides\\END_TO_END_PROJECT_PLAYBOOK.md"
+        "https://github.com/hongmaple0820/scale-engine",
+        "https://github.com/hongmaple0820/skills"
       ]
     },
     {
@@ -50,9 +48,7 @@
       ],
       "linkGlobal": true,
       "sources": [
-        "E:\\project\\ai-game-vault-promo\\EXPERIENCE.md",
-        "E:\\project\\ai-game-vault-promo\\output\\DELIVERY_REPORT_V2.md",
-        "E:\\project\\ai-game-vault-promo\\studio\\run_pipeline_v2.py"
+        "https://github.com/hongmaple0820/skills"
       ]
     },
     {
@@ -74,8 +70,9 @@
       ],
       "linkGlobal": true,
       "sources": [
-        "E:\\project\\maple\\open-source-upgrade-prompt.md",
-        "E:\\project\\maple\\magpie-plugin-pack\\docs\\OPEN_SOURCE_GUIDELINES.md"
+        "https://github.com/hongmaple0820/magpie-plugin-pack",
+        "https://github.com/hongmaple0820/dsh-plugin-pack",
+        "https://github.com/hongmaple0820/scale-engine"
       ]
     },
     {
@@ -95,11 +92,8 @@
       ],
       "linkGlobal": true,
       "sources": [
-        "E:\\project\\scale-engine\\src\\memory\\MemoryProviders.ts",
-        "E:\\project\\scale-engine\\src\\dashboard\\CapabilityOverview.ts",
-        "E:\\project\\scale-engine\\docs\\MEMORY_FABRIC.md",
-        "E:\\project\\scale-engine\\docs\\guides\\MEDIA_ACTIONS.md",
-        "E:\\project\\scale-engine\\scripts\\workflow\\provider-rehearsal.mjs"
+        "https://github.com/hongmaple0820/scale-engine",
+        "https://github.com/hongmaple0820/magpie-plugin-pack"
       ]
     },
     {
@@ -120,11 +114,8 @@
       ],
       "linkGlobal": true,
       "sources": [
-        "E:\\project\\scale-engine\\docs\\site.css",
-        "E:\\project\\scale-engine\\standards\\modules\\ui-ux-discipline.md",
-        "E:\\project\\scale-engine\\assets\\brand\\BRAND_GUIDELINES.md",
-        "E:\\project\\maple\\magpie-plugin-pack\\docs\\site.css",
-        "E:\\project\\maple\\MapleSky\\src\\styles\\ios-glass.css"
+        "https://github.com/hongmaple0820/scale-engine",
+        "https://github.com/hongmaple0820/magpie-plugin-pack"
       ]
     }
   ],

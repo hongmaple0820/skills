@@ -1,6 +1,6 @@
 # 零静默降级、高成本异步状态机与凭据安全隔离
 
-沉淀自 `E:\project\scale-engine\src\setup\SetupVerification.ts`、`docs\guides\MEDIA_ACTIONS.md`、`docs\TOOL_ORCHESTRATION.md` 与 `docs\MEMORY_FABRIC.md`。
+沉淀自 `<scale-engine>/src/setup/SetupVerification.ts`、`docs/guides/MEDIA_ACTIONS.md`、`docs/TOOL_ORCHESTRATION.md` 与 `docs/MEMORY_FABRIC.md`。
 
 ## 1. 拒绝静默降级（Zero Silent Degradation）
 

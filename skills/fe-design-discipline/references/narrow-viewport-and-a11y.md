@@ -1,6 +1,6 @@
 # 390px 窄屏导航防隐藏、四组合验收与反冗余文案纪律
 
-沉淀自 `E:\project\scale-engine\docs\site.css`、`E:\project\maple\open-source-upgrade-prompt.md`（§R3/§R5/§R6/§R8）与 `E:\project\scale-engine\standards\modules\ui-ux-discipline.md`。
+沉淀自 `<scale-engine>/docs/site.css`、开源发布面规范（§R3/§R5/§R6/§R8）与 `<scale-engine>/standards/modules/ui-ux-discipline.md`。
 
 ## 1. 窄屏 390px 导航防隐藏标准模式
 

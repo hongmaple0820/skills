@@ -1,33 +1,26 @@
 # 项目台账、权威文档路径索引与作者常量
 
 > 冲突裁决原则：全局总手册只沉淀跨项目通用规则；当与单仓内 `AGENTS.md` / `DEPLOY.md` / `RELEASE.md` / `LICENSE` 冲突时，以项目内文档为准，并同步回写总手册。
+> 若同目录存在 `project-catalog.local.md`（本机私有台账，已加入 `.gitignore`），执行本地跨项目或闭源项目任务时请一并加载。
 
-## 1. 跨项目总纲与母规范路径
+## 1. 跨项目总纲与公开参考源
 
-| 文档 | 绝对路径 | 核心定位 |
+| 文档 / 仓库 | 公开位置 | 核心定位 |
 | :--- | :--- | :--- |
-| 跨项目开发全流程手册（精简总纲） | `E:\project\maple\DEV-PLAYBOOK.md` | 跨项目主干 SOP、双通道发版与速查表 |
-| 跨项目开发全流程手册（扩展版） | `E:\project\maple\development-playbook.md` | 插件生态、门禁细则与待清理体检 |
-| 开源发布面升级总规范（v2.2，R1–R11） | `E:\project\maple\open-source-upgrade-prompt.md` | 双轨协议、三份 README、官网、CLI 与门禁 |
-| 端到端研发与运营标准手册 | `E:\project\scale-engine\docs\guides\END_TO_END_PROJECT_PLAYBOOK.md` | 纠错倒金字塔、调研台账、多供应商、Spike/Arena/ADR、多端与可观测性 |
-| 个人 Skills 仓库总索引 | `E:\project\maple\skills\SKILLS_INDEX.md` | 本仓库全部可复用 Agent Skills 清单与维护入口 |
+| 个人 Skills 仓库总索引 | `SKILLS_INDEX.md`（`https://github.com/hongmaple0820/skills`） | 全部可复用 Agent Skills 清单与维护入口 |
+| 跨项目全流程主技能 | `skills/maple-dev-playbook/SKILL.md` | 跨项目主干 SOP、双通道发版与速查表 |
+| 开源发布面升级规范（R1–R11） | `skills/open-source-release-surface/SKILL.md` | 双轨协议、三份 README、官网、CLI 与门禁 |
+| 端到端研发与运营标准手册 | `<scale-engine>/docs/guides/END_TO_END_PROJECT_PLAYBOOK.md` | 纠错倒金字塔、调研台账、多供应商、Spike/Arena/ADR、多端与可观测性 |
 
-## 2. 项目目录与权威文档台账
+## 2. 公开开源项目目录与权威文档台账
 
-| 维度 / 项目 | 项目根目录 | 核心权威文档（相对项目根） |
+| 维度 / 项目 | 仓库占位 / 公开地址 | 核心权威文档（相对项目根） |
 | :--- | :--- | :--- |
-| **工程治理 OS (`scale-engine`)** | `E:\project\scale-engine` | `docs/guides/END_TO_END_PROJECT_PLAYBOOK.md`、`standards/constitution.md`、`docs/EXTERNAL_REFERENCES.md`、`docs/06-DECISIONS.md`、`SCALE_POLICY.md`、`docs/CONTEXT_BUDGET.md`、`docs/SCENARIO_MATRIX.md` |
-| **双插件 + 原生 HUD (`magpie-plugin-pack`)** | `E:\project\maple\magpie-plugin-pack` | `docs/OPEN_SOURCE_GUIDELINES.md`（开源 12 项 v2.5）、`docs/RELEASE.md`、`docs/magpie-hud-v9-reference-benchmark.md`、`docs/magpie-hud-v9-master-plan.md`、`AGENTS.md`、`.agents/rules/never.md` |
-| **跨宿主插件套件 (`dsh-plugin-pack`)** | `E:\project\maple\dsh-plugin-pack` | `docs/RELEASE.md`、`docs/SPEC.md`、`docs/TUTORIALS.md`、`docs/FAQ.md`、`catalog/source.json` |
-| **多端闭源应用 (`MapleSky`)** | `E:\project\maple\MapleSky` | `docs/DEPLOY.md`、`docs/CLOSED-SOURCE-RELEASE.md`、`migrations/0001_site_stats.sql`、`scripts/preflight.mjs`、`CHANGELOG.md`、`ROADMAP.md`、`public/skills/maplesky-weather/SKILL.md` |
-| **静态站 / AI 游戏库 (`ai-game-box`)** | `E:\project\maple\ai-game-box` | `DEPLOY.md`、`llms.txt`、`data/assets.js`、`data/i18n.js`、`tools/sync.mjs`、`tools/deploy-cf-pages.mjs` |
-| **多端微内核 OS (`maple-os`)** | `E:\project\maple\maple-os` | `AGENTS.md`、`CONTRIBUTING.md`、`docs/PLUGIN-SDK.md`、`docs/architecture` |
-| **记忆插件 / 9 端离线包 (`memloom`)** | `E:\project\maple\memloom` | `docs/RELEASE.md`、`docs/site.js`、`GEMINI.md`、`release.ps1` |
-| **Node 单端口服务 (`maple-strike`)** | `E:\project\maple\maple-strike` | `DEPLOY.md`、`verify.mjs`、`THIRD-PARTY-NOTICES.md` |
-| **自媒体内容流水线 (`ai-social-media`)** | `E:\project\maple\ai-social-media` | `README.md`、`auto-publish-方案.md`、`wewrite-workflow-guide.md`、`self-media-workbench-map.md`、`docs/RESEARCH-direct-publish.md` |
-| **2K 宣传片制作复盘 (`ai-game-vault-promo`)** | `E:\project\ai-game-vault-promo` | `EXPERIENCE.md`、`output/DELIVERY_REPORT_V2.md`、`studio/run_pipeline_v2.py` |
-| **本地 MCP Hub (`local-mcp-hub`)** | `E:\project\maple\local-mcp-hub` | `AGENTS.md`、`GEMINI.md`、`docs/stability-and-network.md`、`docs/service.md`、`docs/api-keys.md`、`skills/local-mcp-hub/SKILL.md` |
-| **个人技能与工作流仓 (`skills`)** | `E:\project\maple\skills` | `AGENTS.md`、`skills-catalog.json`、`SKILLS_INDEX.md`、`README.md`、`docs/media-workflow-guide.md` |
+| **工程治理 OS (`scale-engine`)** | `<project-root>/scale-engine`（`https://github.com/hongmaple0820/scale-engine`） | `docs/guides/END_TO_END_PROJECT_PLAYBOOK.md`、`standards/constitution.md`、`docs/EXTERNAL_REFERENCES.md`、`docs/06-DECISIONS.md`、`SCALE_POLICY.md`、`docs/CONTEXT_BUDGET.md`、`docs/SCENARIO_MATRIX.md` |
+| **双插件 + 原生 HUD (`magpie-plugin-pack`)** | `<project-root>/magpie-plugin-pack`（`https://github.com/hongmaple0820/magpie-plugin-pack`） | `docs/OPEN_SOURCE_GUIDELINES.md`（开源 12 项 v2.5）、`docs/RELEASE.md`、`docs/magpie-hud-v9-reference-benchmark.md`、`docs/magpie-hud-v9-master-plan.md`、`AGENTS.md`、`.agents/rules/never.md` |
+| **跨宿主插件套件 (`dsh-plugin-pack`)** | `<project-root>/dsh-plugin-pack`（`https://github.com/hongmaple0820/dsh-plugin-pack`） | `docs/RELEASE.md`、`docs/SPEC.md`、`docs/TUTORIALS.md`、`docs/FAQ.md`、`catalog/source.json` |
+| **记忆插件 / 9 端离线包 (`memloom`)** | `<project-root>/memloom`（`https://github.com/hongmaple0820/memloom`） | `docs/RELEASE.md`、`docs/site.js`、`GEMINI.md`、`release.ps1` |
+| **个人技能与工作流仓 (`skills`)** | `<project-root>/skills`（`https://github.com/hongmaple0820/skills`） | `AGENTS.md`、`skills-catalog.json`、`SKILLS_INDEX.md`、`README.md`、`docs/media-workflow-guide.md` |
 
 ## 3. 作者与社区唯一常量（全项目照抄，严禁漂移）
 
@@ -39,7 +32,7 @@
 | 商业授权邮箱 | `2496155694@qq.com` |
 | 微信 / QQ | `mapleCx330` / `2496155694` |
 | QQ 技术交流群 | `628043364`（须注明「仅限技术交流，商业授权走邮箱/官网/微信/QQ」） |
-| 微信公众号 | 「鸿枫技术栈」（二维码源：`E:\project\maple\magpie-plugin-pack\docs\assets\wechat-mp.png` 或 `E:\project\maple\memloom\docs\assets\wechat-public.jpg`） |
+| 微信公众号 | 「鸿枫技术栈」（复制源二维码至当前项目 `docs/assets/wechat-mp.png`，禁用 `loading="lazy"`） |
 | X / B 站 | `https://x.com/hongmaple0820` / `https://space.bilibili.com/435181713` |
 | 知识星球 / 赞赏边界 | 须明示「付费学习社群 / 赞赏均不替代商业授权」 |
 | 社区区块命名 | 统一命名 **社区 / Community**（英文首字母大写） |

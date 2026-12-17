@@ -1,6 +1,6 @@
 # 两套实战设计体系：工程手册风 & iOS 26 液态玻璃
 
-沉淀自 `E:\project\maple\magpie-plugin-pack\docs\site.css`、`E:\project\scale-engine\docs\site.css`、`E:\project\scale-engine\assets\brand\BRAND_GUIDELINES.md` 与 `E:\project\maple\MapleSky\src\styles\ios-glass.css`。
+沉淀自 `<magpie-plugin-pack>/docs/site.css`、`<scale-engine>/docs/site.css`、`<scale-engine>/assets/brand/BRAND_GUIDELINES.md` 与 `<project-root>/src/styles/ios-glass.css`。
 
 ## 1. 体系 A：工程手册 / 规格书风（开源官网、CLI 工具、技术文档站首选）
 
@@ -35,7 +35,7 @@
 
 ## 3. 品牌矢量资产与尺寸规范
 
-遵循 `E:\project\scale-engine\assets\brand\BRAND_GUIDELINES.md`：
+遵循 `<scale-engine>/assets/brand/BRAND_GUIDELINES.md`：
 - 矢量源统一存放 `assets/brand/`（完整字标 `*-logo.svg`、紧凑图标 `*-icon.svg`、单色版 `*-monochrome.svg`）；
 - **96px 以下仅使用图标不含字标**；禁止拉伸、自行改色或用占位横线替代；
 - 静态站发布目录 `docs/assets/` 保留同步副本，并纳入门禁做逐字节 SHA-256 校验，同时声明 `<link rel="icon" ...>` 确保标签栏可见品牌 Logo。

@@ -1,6 +1,6 @@
 # 2K QHD CDP 录屏、零白屏预热与 NVENC 编码规范
 
-沉淀自 `E:\project\ai-game-vault-promo\studio\02_record_scenes_v2.py` 与 `EXPERIENCE.md` §1。
+沉淀自 `<promo-project>/studio/02_record_scenes_v2.py` 与 `EXPERIENCE.md` §1。
 
 ## 1. 为什么必须弃用 Playwright `record_video`
 

@@ -1,6 +1,6 @@
 # 2K 视觉审美规范、片尾封面设计与自动质检门禁
 
-沉淀自 `E:\project\ai-game-vault-promo\studio\04_compose_and_qa_v2.py`、`EXPERIENCE.md` §4 与 `output\DELIVERY_REPORT_V2.md`。
+沉淀自 `<promo-project>/studio/04_compose_and_qa_v2.py`、`EXPERIENCE.md` §4 与 `output/DELIVERY_REPORT_V2.md`。
 
 ## 1. 视觉与排版审美准则
 

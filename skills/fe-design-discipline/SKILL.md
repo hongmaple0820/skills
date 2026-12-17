@@ -45,7 +45,7 @@ node scripts/fe-design-audit.mjs --negative-test
 
 ## 4. 上游权威参考路径
 
-- 工程手册风官网标杆：`E:\project\scale-engine\docs\site.css`、`E:\project\maple\magpie-plugin-pack\docs\site.css`、`E:\project\maple\open-source-upgrade-prompt.md`（§R3 / §R5 / §R10）
-- 液态玻璃三层材质与移动端抽屉：`E:\project\maple\MapleSky\src\styles\ios-glass.css`、`src\styles\design-system.css`
-- 文案与交互纪律：`E:\project\scale-engine\standards\modules\ui-ux-discipline.md`
-- 品牌矢量资产规范：`E:\project\scale-engine\assets\brand\BRAND_GUIDELINES.md`
+- 工程手册风官网标杆：`<scale-engine>/docs/site.css`、`<magpie-plugin-pack>/docs/site.css`（规范详见 `open-source-release-surface` Skill）
+- 液态玻璃三层材质与移动端抽屉：`<project-root>/src/styles/ios-glass.css`、`src/styles/design-system.css`
+- 文案与交互纪律：`<scale-engine>/standards/modules/ui-ux-discipline.md`
+- 品牌矢量资产规范：`<scale-engine>/assets/brand/BRAND_GUIDELINES.md`

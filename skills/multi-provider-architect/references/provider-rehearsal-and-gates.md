@@ -1,6 +1,6 @@
 # `provider-rehearsal` 跨进程真实烟测与架构门禁清单
 
-沉淀自 `E:\project\scale-engine\scripts\workflow\provider-rehearsal.mjs` 与 `docs\MEMORY_FABRIC.md`。
+沉淀自 `<scale-engine>/scripts/workflow/provider-rehearsal.mjs` 与 `docs/MEMORY_FABRIC.md`。
 
 ## 1. 为什么状态检查不能替代 `provider-rehearsal`
 

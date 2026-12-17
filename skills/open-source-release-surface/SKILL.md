@@ -49,6 +49,6 @@ node scripts/release-surface-audit.mjs --negative-test
 
 ## 5. 上游权威源路径
 
-- 跨项目升级总模板（v2.2，R1–R11）：`E:\project\maple\open-source-upgrade-prompt.md`
-- 鸿枫开源规范 12 项（v2.5）：`E:\project\maple\magpie-plugin-pack\docs\OPEN_SOURCE_GUIDELINES.md`
-- 标杆参考实现：`E:\project\scale-engine`、`E:\project\maple\magpie-plugin-pack`、`E:\project\maple\dsh-plugin-pack`
+- 跨项目升级总模板（v2.2，R1–R11）：`skills/open-source-release-surface/SKILL.md`
+- 鸿枫开源规范 12 项（v2.5）：`<magpie-plugin-pack>/docs/OPEN_SOURCE_GUIDELINES.md`
+- 标杆参考实现：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`、`https://github.com/hongmaple0820/dsh-plugin-pack`
