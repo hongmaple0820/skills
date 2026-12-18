@@ -1,0 +1,62 @@
+name: Release Maple Skills
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Verify & Publish Plugin Archive
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run skills health & eval gates
+        run: |
+          node scripts/skills-health.mjs
+          node scripts/skills-health.mjs --negative-test
+          node skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
+          node --test --test-reporter=spec scripts/release.test.mjs
+      - name: Run Python unit tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m pytest tests -q
+      - name: Build deterministic plugin ZIP & SHA256SUMS.txt
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          OUT_DIR="release-out"
+          STAGE="${OUT_DIR}/maple-skills"
+          mkdir -p "${STAGE}/.claude-plugin" "${STAGE}/docs/assets" "${STAGE}/scripts/lib"
+          cp plugin.json LICENSE README.md SKILLS_INDEX.md skills-catalog.json AGENTS.md "${STAGE}/"
+          cp .claude-plugin/plugin.json "${STAGE}/.claude-plugin/plugin.json"
+          cp docs/assets/wechat-mp.png "${STAGE}/docs/assets/wechat-mp.png"
+          cp -r skills "${STAGE}/"
+          find "${STAGE}/skills" -name "*.local.*" -delete
+          cp scripts/install-plugin.mjs scripts/skills-discover.mjs scripts/skills-health.mjs scripts/curate-global-skills.mjs "${STAGE}/scripts/"
+          cp -r scripts/lib/* "${STAGE}/scripts/lib/"
+          ZIP_NAME="maple-skills-${TAG}.zip"
+          (cd "${STAGE}" && zip -r "../../${ZIP_NAME}" .)
+          sha256sum "${ZIP_NAME}" > SHA256SUMS.txt
+          ls -lh "${ZIP_NAME}" SHA256SUMS.txt
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ZIP_NAME="maple-skills-${TAG}.zip"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ZIP_NAME}" SHA256SUMS.txt --clobber
+          else
+            gh release create "${TAG}" "${ZIP_NAME}" SHA256SUMS.txt --title "Maple Skills ${TAG}" --generate-notes
+          fi

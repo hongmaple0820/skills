@@ -1,0 +1,127 @@
+/*
+ * Maple Skills 官网版本、路线图与更新日志单一数据源（SSOT）
+ * 与 plugin.json、ROADMAP.md、CHANGELOG.md 保持一致。
+ */
+window.MAPLE_SKILLS_RELEASES = {
+  product: 'Maple Skills',
+  current: '1.2.0',
+  lastUpdated: '2026-12-18',
+  roadmap: {
+    now: [
+      {
+        id: 'bilingual-portal-ci-first',
+        status: 'active',
+        zh: {
+          title: '全双语零构建官网与 CI-First 发版闭环',
+          desc: '上线工程手册风官网（docs/index.html），并固化 GitHub Pages 与 Cloudflare（cf CLI / wrangler）双托管自动部署与自定义域名校验。',
+        },
+        en: {
+          title: 'Zero-Build Bilingual Portal & CI-First Release',
+          desc: 'Launch the engineering-manual website (docs/index.html) and standardize GitHub Pages + Cloudflare (cf CLI / wrangler) deploys with custom-domain checks.',
+        },
+      },
+      {
+        id: 'multi-root-skill-hygiene',
+        status: 'active',
+        zh: {
+          title: '跨平台全局技能目录防反弹治理',
+          desc: '完善 curate-global-skills.mjs --preset all 与客户端同步冲突隔离，守护宿主的上下文预算。',
+        },
+        en: {
+          title: 'Idempotent Multi-Root Skill Hygiene',
+          desc: 'Harden curate-global-skills.mjs --preset all and re-sync duplicate isolation to protect host context budgets.',
+        },
+      },
+    ],
+    next: [
+      {
+        id: 'semantic-skill-evals',
+        status: 'planned',
+        zh: {
+          title: 'Skill 双层 Eval 语义评测增强',
+          desc: '在零依赖词法基准外接入可选 CLI/API 语义评测变体（A/B 对比 overallScore 回归），联动 scale prompt eval。',
+        },
+        en: {
+          title: 'Semantic Model-in-the-Loop Skill Evals',
+          desc: 'Add optional CLI/API semantic eval variants alongside zero-dep lexical regression, integrated with scale prompt eval.',
+        },
+      },
+      {
+        id: 'promo-offline-meta-check',
+        status: 'planned',
+        zh: {
+          title: '2K 宣传片纯静态配置检查模式',
+          desc: '为无 ffmpeg 环境补全配置文件/脚本静态断言样本，消除 promo-video-2k 跳过告警。',
+        },
+        en: {
+          title: 'Offline Metadata Check for promo-video-2k',
+          desc: 'Add static config and script assertion fixtures for environments without ffmpeg, eliminating skip warnings.',
+        },
+      },
+    ],
+    later: [
+      {
+        id: 'multi-host-lock-installer',
+        status: 'planned',
+        zh: {
+          title: '多宿主一键在线安装器与遥测面板',
+          desc: '结合 .scale/skills.lock.json 与 GitHub Releases 资产校验，提供跨端零配置拉取与版本锁定。',
+        },
+        en: {
+          title: 'Multi-Host Installer & Skill Telemetry',
+          desc: 'Pair .scale/skills.lock.json with GitHub Releases SHA-256 verification for deterministic cross-host installs.',
+        },
+      },
+    ],
+  },
+  changelog: [
+    {
+      version: '1.2.0',
+      date: '2026-12-18',
+      zh: {
+        tag: '当前版本',
+        added: [
+          '新增零构建工程手册风双语官网（docs/index.html、site.css、site.js、releases.js），覆盖 7 个核心 Skill、安装部署、路线图筛选与 GitHub Milestones 只读镜像、FAQ 及公众号二维码灯箱。',
+          '补齐三份开源 README（含 .github/README.md 与 README.zh-CN.md）、ROADMAP.md 与 CHANGELOG.md，严格分列作者官网与项目官网。',
+          '落地 R12 CI-First 发版防线与双托管部署流水线（scripts/release.mjs、release.ps1、scripts/release.test.mjs、scripts/deploy-site.mjs、deploy-site.ps1、.github/workflows/release.yml 与 pages.yml）。',
+        ],
+        changed: [
+          'maple-dev-playbook 升级至 v2.1.0（新增 GitHub Pages + Cloudflare 双部署、CI-First + SHA256SUMS.txt 核验与用户端绝对路径脚本交付规范）。',
+          'open-source-release-surface 升级至 v1.1.0（模板 v2.3 新增 R12，审计脚本新增 plugin.json 三方版本一致性与 r12-release-guard 负向拦截）。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'Shipped zero-build engineering-manual bilingual website (docs/index.html, site.css, site.js, releases.js) featuring all 7 core skills, install & dual-deploy commands, roadmap status filtering, GitHub Milestones mirror, FAQ, and QR lightbox.',
+          'Completed R2 three-README family (.github/README.md, .github/README.zh-CN.md), ROADMAP.md, and CHANGELOG.md with separated Author and Project Websites.',
+          'Implemented R12 CI-First release guards and dual-host site deploy pipeline (scripts/release.mjs, release.ps1, scripts/release.test.mjs, scripts/deploy-site.mjs, deploy-site.ps1, release.yml, pages.yml).',
+        ],
+        changed: [
+          'Upgraded maple-dev-playbook to v2.1.0 with GitHub Pages / Cloudflare custom-domain deploy rules, CI-first SHA256SUMS.txt verification, and absolute-path CLI delivery.',
+          'Upgraded open-source-release-surface to v1.1.0 (R12 prompt template v2.3 + plugin.json 3-way version sync + r12-release-guard negative test).',
+        ],
+      },
+    },
+    {
+      version: '1.1.0',
+      date: '2026-12-18',
+      zh: {
+        tag: '稳定版',
+        added: [
+          '新增 computer-use-and-e2e 与 agentic-workflow-and-swarm，补齐 7 个 Skill 的触发与行为双层 Eval。',
+          '完成 Antigravity / Claude Code 双端插件化打包（plugin.json、install-plugin.mjs、curate-global-skills.mjs）与 Maple Skills Community License v2.0。',
+        ],
+        changed: [],
+      },
+      en: {
+        tag: 'Stable',
+        added: [
+          'Added computer-use-and-e2e and agentic-workflow-and-swarm plus two-layer trigger and behavior evals across all 7 skills.',
+          'Packaged dual-host Antigravity / Claude Code plugin (plugin.json, install-plugin.mjs, curate-global-skills.mjs) under Maple Skills Community License v2.0.',
+        ],
+        changed: [],
+      },
+    },
+  ],
+};
