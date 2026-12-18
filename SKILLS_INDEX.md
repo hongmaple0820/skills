@@ -8,12 +8,13 @@
 
 ---
 
-## 1. 已上线 Skills（9 个）
+## 1. 已上线 Skills（10 个）
 
 | Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.2.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 1 | ✓ 已启用 |
-| [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.0.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`code-motion-video`](./skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | 代码动效视频与高清中文矢量信息图规范 | refs: 0 / scripts: 0 | ✓ 已启用 |
 | [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.2.0` | `release` | 开源发布面 R1–R12 升级与门禁审计 | refs: 3 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.0.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.0.0` | `design` | 去 AI 模板味、多端交互与前端安全规范 | refs: 5 / scripts: 1 | ✓ 已启用 |
@@ -31,11 +32,16 @@
 - **配套脚本**：[`scripts/workspace-audit.mjs`](./skills/maple-dev-playbook/scripts/workspace-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
-#### `promo-video-2k`（v1.0.0）
+#### `promo-video-2k`（v1.1.0）
 - **定位**：2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, and automated QA gates. Use when recording high-resolution product demos, fixing blurry screen captures, tuning voiceover loudness, or running promo video quality checks. 适用于制作 2K 产品宣传片、高码率录屏、配音与字幕双轨合成及成片画质与响度质检。
 - **标签**：`promo-video` · `2k-cdp` · `nvenc` · `tts` · `qa`
 - **参考文档**：[`references/capture-and-encoding.md`](./skills/promo-video-2k/references/capture-and-encoding.md)、[`references/narration-and-audio.md`](./skills/promo-video-2k/references/narration-and-audio.md)、[`references/visuals-and-qa-gate.md`](./skills/promo-video-2k/references/visuals-and-qa-gate.md)
 - **配套脚本**：[`scripts/promo-qa-check.mjs`](./skills/promo-video-2k/scripts/promo-qa-check.mjs)
+- **上游权威源**：`https://github.com/hongmaple0820/skills`
+
+#### `code-motion-video`（v1.0.0）
+- **定位**：Sandboxed SVG/Canvas code-rendered motion graphics and high-DPI Chinese infographic workflow using node:vm, sharp vector rasterization, and RTX 4060 NVENC encoding. Use when choosing between code-rendered animation vs generative video models, designing kinetic typography, animated data charts, KPI cards, or workflow diagrams. 适用于代码制作动效视频、数据对比动画、KPI 仪表盘、动能大字片头及矢量信息图设计。
+- **标签**：`code-render` · `motion-graphics` · `svg` · `nvenc` · `infographic`
 - **上游权威源**：`https://github.com/hongmaple0820/skills`
 
 #### `open-source-release-surface`（v1.2.0）

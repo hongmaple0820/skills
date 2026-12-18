@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Render a code-rendered motion graphics video with node:vm and sharp vector rasterization",
+    "Design kinetic typography and animated data charts using RTX 4060 NVENC encoding",
+    "用代码制作数据对比动画和 KPI 仪表盘动效视频",
+    "生成一张高清中文矢量信息图并选择代码动画还是 AI 视频模型",
+    "Build a sandboxed SVG/Canvas code motion clip for a product intro"
+  ],
+  "should_not_trigger": [
+    "Write a Playwright E2E test suite for login form post-state assertions",
+    "Upgrade our repo open-source LICENSE to Community License v2.0",
+    "Audit Java Spring Boot RBAC multi-tenant authorization and Redis locks"
+  ]
+}

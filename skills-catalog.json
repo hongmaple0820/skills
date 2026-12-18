@@ -34,7 +34,7 @@
     },
     {
       "id": "promo-video-2k",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "category": "media",
       "title": "2K 产品宣传片自动化制作工坊",
@@ -45,6 +45,25 @@
         "nvenc",
         "tts",
         "qa"
+      ],
+      "linkGlobal": true,
+      "sources": [
+        "https://github.com/hongmaple0820/skills"
+      ]
+    },
+    {
+      "id": "code-motion-video",
+      "version": "1.0.0",
+      "status": "active",
+      "category": "media",
+      "title": "代码动效视频与高清中文矢量信息图规范",
+      "summary": "Sandboxed SVG/Canvas code-rendered motion graphics and high-DPI Chinese infographic workflow using node:vm, sharp vector rasterization, and RTX 4060 NVENC encoding. Use when choosing between code-rendered animation vs generative video models, designing kinetic typography, animated data charts, KPI cards, or workflow diagrams. 适用于代码制作动效视频、数据对比动画、KPI 仪表盘、动能大字片头及矢量信息图设计。",
+      "tags": [
+        "code-render",
+        "motion-graphics",
+        "svg",
+        "nvenc",
+        "infographic"
       ],
       "linkGlobal": true,
       "sources": [

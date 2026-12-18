@@ -54,5 +54,32 @@
      [2:a]volume=0.30[bgm_lvl];
      [bgm_lvl][vo_sc]sidechaincompress=threshold=0.022:ratio=6.0:attack=22:release=300:makeup=1[bgm_duck];
      [vo_main][bgm_duck]amix=inputs=2:duration=first:normalize=0,
-     loudnorm=I=-14:TP=-1.5:LRA=8[aout]
-     ```
+      loudnorm=I=-14:TP=-1.5:LRA=8[aout]
+      ```
+
+## 5. Windows Python 3.12 + Edge-TTS 生产环境避坑实录
+
+在 Windows 11 + Python 3.12 环境中跑 `edge-tts`，实测踩过三处高隐蔽阻塞坑，务必按以下方式根治：
+
+1. **禁止逐句反复 `uv run --with edge-tts`**：每句冷启动都会重新解析依赖环境，在 CPU 繁忙时单句即可超时（>45s）。应建立持久化独立虚拟环境（如 `<STUDIO_HUB_ROOT>/.venv_edge`），装齐 `edge-tts` 后直接调用 `.venv_edge/Scripts/edge-tts.exe`。
+2. **`import aiohttp` 触发 `platform._syscmd_ver()` 挂起**：`aiohttp/helpers.py` 导入时调用 `platform.system()` → `platform._syscmd_ver()` 拉起 `cmd /c ver` 子进程，高负载下可能永久卡死。
+3. **OpenSSL `load_verify_locations(cafile=...)` 挂起**：`edge_tts/network.py` 默认用 `ssl.create_default_context(cafile=certifi.where())`，在部分 Windows OpenSSL 发行版上会超时阻塞（>20s），改由 Python 内存读出 PEM 走 `load_verify_locations(cadata=...)` 实测仅需 **`0.018s`**。
+
+**一劳永逸补丁**：在专属虚拟环境的 `Lib\site-packages\sitecustomize.py` 中注入短路补丁：
+
+```python
+import platform, ssl, sys
+
+if sys.platform == "win32":
+    platform._syscmd_ver = lambda system="", release="", version="", supported_platforms=("win32", "win16", "dos"): (system, release, version)
+
+_orig_ctx = ssl.create_default_context
+def _fast_ctx(purpose=ssl.Purpose.SERVER_AUTH, *, cafile=None, capath=None, cadata=None):
+    if cafile is not None and cadata is None and capath is None:
+        with open(cafile, "r", encoding="utf-8") as fh:
+            cadata = fh.read()
+        cafile = None
+    return _orig_ctx(purpose, cafile=cafile, capath=capath, cadata=cadata)
+ssl.create_default_context = _fast_ctx
+```
+

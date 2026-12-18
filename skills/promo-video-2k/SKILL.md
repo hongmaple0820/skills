@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（QA 脚本零 npm 依赖）与 Python 3.12 + Playwright + Pillow + FFmpeg（录制与合成流水线）
 metadata:
   author: hongmaple0820
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -47,8 +47,19 @@ node scripts/promo-qa-check.mjs --video "<成片.mp4>"
 node scripts/promo-qa-check.mjs --video "<成片.mp4>" --min-duration 60 --min-bitrate 5 --json
 ```
 
-## 5. 上游实战参考路径
+## 5. 一键通用底座执行器与上游参考路径
+
+新项目制作 2K 产品宣传片时，**无需重写整套录屏与合成脚本**——直接调用共享底座通用流水线（仅需做完 DOM 事实核查并填写 `promo-plan.json`）：
+
+```bash
+# 1. 生成标准 2K 宣传片计划模板
+python -X utf8 <STUDIO_HUB_ROOT>/adapters/web_promo_pipeline.py --init-sample promo-plan.json
+# 2. 校验计划结构（场景、双轨文案、品牌配色）
+python -X utf8 <STUDIO_HUB_ROOT>/adapters/web_promo_pipeline.py --plan promo-plan.json --validate
+# 3. 一键执行：双轨配音 -> 原生 2K CDP 录制 -> HUD/字幕/片尾合成 -> -14 LUFS 母带 -> 自动 QA
+python -X utf8 <STUDIO_HUB_ROOT>/adapters/web_promo_pipeline.py --plan promo-plan.json
+```
 
 - 完整复盘手册：`<promo-project>/EXPERIENCE.md`
 - v2 交付报告：`<promo-project>/output/DELIVERY_REPORT_V2.md`
-- 端到端参考流水线：`<promo-project>/studio/run_pipeline_v2.py`（`01_narration_v2.py` → `04_compose_and_qa_v2.py`）
+- 端到端实战参考：`<promo-project>/studio/run_pipeline_v2.py`（`01_narration_v2.py` → `04_compose_and_qa_v2.py`）

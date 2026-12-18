@@ -72,14 +72,62 @@ function loadLocalFallbacks(localConfigPath, home) {
   }
 }
 
+function loadStudioHubFallbacks() {
+  const roots = [process.env.STUDIO_HUB_ROOT].filter(Boolean);
+  for (const root of roots) {
+    const regPath = path.join(root, 'registry.json');
+    if (!fs.existsSync(regPath)) continue;
+    try {
+      const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'));
+      const tc = reg.toolchains || {};
+      return {
+        ffmpegFallbacks: [tc.ffmpeg, tc.ffmpeg_fallback].filter(Boolean),
+        ffprobeFallbacks: [tc.ffprobe].filter(Boolean),
+      };
+    } catch {
+      // ignore
+    }
+  }
+  return { ffmpegFallbacks: [], ffprobeFallbacks: [] };
+}
+
 function findBinary(explicit, name, fallbacks) {
   if (explicit && fs.existsSync(explicit)) return explicit;
-  const probe = spawnSync(name, ['-version'], { stdio: 'ignore' });
+  const probe = spawnSync(name, ['-version'], { stdio: 'ignore', timeout: 2500 });
   if (probe.status === 0) return name;
   for (const cand of fallbacks) {
     if (cand && fs.existsSync(cand)) return cand;
   }
   return '';
+}
+
+/** 无 ffprobe 时的零依赖兜底探测：直接解析 ffmpeg -i 标准错误流 */
+function probeViaFfmpeg(ffmpeg, videoPath, sizeBytes) {
+  const r = spawnSync(ffmpeg, ['-hide_banner', '-i', videoPath], { encoding: 'utf8', timeout: 20000 });
+  const text = r.stderr || '';
+  let dur = 0;
+  const dm = /Duration:\s*(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)/.exec(text);
+  if (dm) dur = Number(dm[1]) * 3600 + Number(dm[2]) * 60 + Number(dm[3]);
+
+  const vLine = text.split(/\r?\n/).find((l) => l.includes('Video:')) || '';
+  const rm = /,\s*(\d{2,5})x(\d{2,5})(?:[\s,\[]|$)/.exec(vLine);
+  const fpsm = /([0-9.]+)\s*fps/.exec(vLine);
+  const vcm = /Video:\s*([a-zA-Z0-9_]+)/.exec(vLine);
+
+  const aLine = text.split(/\r?\n/).find((l) => l.includes('Audio:')) || '';
+  const acm = /Audio:\s*([a-zA-Z0-9_]+)/.exec(aLine);
+
+  return {
+    dur,
+    vstream: {
+      width: rm ? Number(rm[1]) : 0,
+      height: rm ? Number(rm[2]) : 0,
+      r_frame_rate: fpsm ? `${fpsm[1]}/1` : 'unknown',
+      codec_name: vcm ? vcm[1] : 'unknown',
+      bit_rate: dur > 0 ? Math.round((sizeBytes * 8) / dur) : 0,
+    },
+    astream: aLine ? { codec_name: acm ? acm[1] : 'audio' } : null,
+  };
 }
 
 function fail(msg, asJson) {
@@ -101,24 +149,43 @@ function main() {
   }
 
   const home = process.env.USERPROFILE || process.env.HOME || '';
-  const fallbacks = loadLocalFallbacks(opts.localConfig, home);
-  const ffmpeg = findBinary(opts.ffmpeg, 'ffmpeg', fallbacks.ffmpegFallbacks);
-  const ffprobe = findBinary(opts.ffprobe, 'ffprobe', fallbacks.ffprobeFallbacks);
-  if (!ffmpeg || !ffprobe) {
-    fail(`未找到 ffmpeg/ffprobe（ffmpeg=${ffmpeg || '缺失'}, ffprobe=${ffprobe || '缺失'}），可通过 --ffmpeg / --ffprobe 或环境变量指定`, opts.json);
+  const localFb = loadLocalFallbacks(opts.localConfig, home);
+  const hubFb = loadStudioHubFallbacks();
+  const ffmpeg = findBinary(opts.ffmpeg, 'ffmpeg', [...localFb.ffmpegFallbacks, ...hubFb.ffmpegFallbacks]);
+  const ffprobe = findBinary(opts.ffprobe, 'ffprobe', [...localFb.ffprobeFallbacks, ...hubFb.ffprobeFallbacks]);
+  if (!ffmpeg) {
+    fail('未找到 ffmpeg，可通过 --ffmpeg、FFMPEG_BIN 或 STUDIO_HUB_ROOT/registry.json 指定', opts.json);
   }
 
-  const rawInfo = execFileSync(
-    ffprobe,
-    ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', opts.video],
-    { encoding: 'utf8' }
-  );
-  const info = JSON.parse(rawInfo);
-  const dur = Number(info?.format?.duration || 0);
   const sizeBytes = fs.statSync(opts.video).size;
   const sizeMb = Number((sizeBytes / (1024 * 1024)).toFixed(2));
-  const vstream = (info.streams || []).find(s => s.codec_type === 'video') || {};
-  const astream = (info.streams || []).find(s => s.codec_type === 'audio') || null;
+  let dur = 0;
+  let vstream = {};
+  let astream = null;
+
+  if (ffprobe) {
+    try {
+      const rawInfo = execFileSync(
+        ffprobe,
+        ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', opts.video],
+        { encoding: 'utf8' }
+      );
+      const info = JSON.parse(rawInfo);
+      dur = Number(info?.format?.duration || 0);
+      vstream = (info.streams || []).find(s => s.codec_type === 'video') || {};
+      astream = (info.streams || []).find(s => s.codec_type === 'audio') || null;
+    } catch {
+      const fb = probeViaFfmpeg(ffmpeg, opts.video, sizeBytes);
+      dur = fb.dur;
+      vstream = fb.vstream;
+      astream = fb.astream;
+    }
+  } else {
+    const fb = probeViaFfmpeg(ffmpeg, opts.video, sizeBytes);
+    dur = fb.dur;
+    vstream = fb.vstream;
+    astream = fb.astream;
+  }
 
   const rawBitrate = Number(vstream.bit_rate || 0) || (dur > 0 ? Math.round((sizeBytes * 8) / dur) : 0);
   const bitrateMbps = Number((rawBitrate / 1_000_000).toFixed(2));
