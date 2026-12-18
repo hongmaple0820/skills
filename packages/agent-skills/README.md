@@ -6,40 +6,95 @@
 > **License:** [Maple Skills Community License v2.0](LICENSE) (published artifacts free including commercial use; commercial source redistribution requires authorization)  
 > **Author Website:** https://scale-os.hongmaple.top/ · **Project Website:** https://hongmaple0820.github.io/skills/ · **Commercial Licensing:** `2496155694@qq.com`
 
-Zero-dependency `agentskills.io/v1` engineering skill suite (10 curated skills) packaged for **Antigravity** and **Claude Code** with executable static audits, two-layer evals, and CLI diagnostics. See [SKILLS_INDEX.md](SKILLS_INDEX.md).
+![Maple Skills Schematic Diagram](assets/preview-en.svg)
 
-## Quick Start (npx / Global CLI)
+> *Schematic Diagram — Actual CLI output and portal cards adapt dynamically to your environment, language, and theme.*
+
+## Overview
+
+`@hongmaple0820/maple-skills` (`v1.2.0`, Node `>=18`, **0 npm runtime dependencies**) is a modular `agentskills.io/v1` engineering skill pack for **Antigravity** and **Claude Code**. Each of the **10 skills** pairs actionable rules with domain reference guides, executable zero-dependency static audit scripts, and two-layer lexical + behavioral evals.
+
+## Included Skills & Audits (10)
+
+| Skill ID | Version | Category | Assets | Primary Audit / Eval |
+| :--- | :--- | :--- | :--- | :--- |
+| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.2.0` | `engineering` | refs:5 / scripts:1 | `skills/maple-dev-playbook/scripts/workspace-audit.mjs` |
+| [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | refs:3 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
+| [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
+| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.2.0` | `release` | refs:3 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
+| [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.0.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
+| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.0.0` | `design` | refs:5 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
+| [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.0.0` | `testing` | refs:2 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
+| [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | refs:2 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
+| [`enterprise-backend-architect`](skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | refs:4 / scripts:1 | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
+| [`ops-telemetry-and-hygiene`](skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.0.0` | `operations` | refs:3 / scripts:1 | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
+
+## Quick Start
+
+1. Install the dual-host plugin bundle (Antigravity & Claude Code):
 
 ```bash
-# 1. Install plugin into Antigravity & Claude Code
 npx @hongmaple0820/maple-skills install --target antigravity --target claude
+```
 
-# 2. Verify host discovery & inspect catalog / runtime environment
+2. Verify host discovery and runtime environment health (clean JSON mode available):
+
+```bash
 npx @hongmaple0820/maple-skills discover --json
 npx @hongmaple0820/maple-skills list
 npx @hongmaple0820/maple-skills doctor --json
 ```
 
-## Included Skills (10)
+3. Run static audits directly inside any repository:
 
-| Skill ID | Category | Focus | Audit Script |
-| :--- | :--- | :--- | :--- |
-| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `engineering` | Cross-project delivery, CI-first release guards & dual-host deploy | `skills/maple-dev-playbook/scripts/workspace-audit.mjs` |
-| [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `testing` | Cross-OS UIA/SoM computer use & OSWorld post-state E2E checks | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
-| [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `workflow` | SWE-agent ACI search, 3-tier memory & Anti-MAST swarm contracts | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
-| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `design` | Anti-template UI, multi-OS UX, double-submit/scroll locks & anti-scrape security | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
-| [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 capability tiers, honest fallback intersections & rehearsal gates | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
-| [`enterprise-backend-architect`](skills/enterprise-backend-architect/SKILL.md) | `backend` | Multi-lang APIs, idempotency, SQLi/RBAC, Redis locks, Outbox/Saga & Open API HMAC | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
-| [`ops-telemetry-and-hygiene`](skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | Web/app analytics, JSON TraceID logs, RED/USE alerts & retention cleanup | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
-| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R12 compliance, CI-first release & dual-host website audit | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
-| [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding & dual-track TTS QA | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
-| [`code-motion-video`](skills/code-motion-video/SKILL.md) | `media` | Sandboxed SVG/Canvas motion graphics & high-DPI Chinese infographics | `evals/triggers.json` |
+```bash
+npx @hongmaple0820/maple-skills health
+```
+
+Example prompts once installed:
+- *"Audit this repository's release surface against R1–R12 and check 390px mobile navigation."*
+- *"Review our backend endpoints for idempotency, SQLi safety, Redis lock fences, and Open API HMAC."*
+
+## Installation
+
+- **Antigravity + Claude Code via `npx` (recommended):** `npx @hongmaple0820/maple-skills install --target antigravity --target claude`
+- **Generic `~/.agents/skills` directory:** `npx @hongmaple0820/maple-skills install --target agents`
+- **Global CLI install:** `npm install -g @hongmaple0820/maple-skills` then run `maple-skills install`
+- **From local clone:** `node scripts/install-plugin.mjs --target antigravity --target claude`
+
+## Configuration & Data
+
+| Item | Location / Purpose | Notes |
+| :--- | :--- | :--- |
+| Manifest SSOT | `skills-catalog.json` | Authoritative registry for all 10 skills |
+| Antigravity plugin dir | `~/.gemini/config/plugins/maple-skills` | Receives full `plugin.json`, `skills/`, docs & `assets/` |
+| Claude Code skills dir | `~/.claude/skills/<skill-id>` | Receives self-contained per-skill folders |
+| Shared agent dir | `~/.agents/skills/<skill-id>` | Opt-in via `--target agents` |
+| Cloud / API keys | **None required** | 100% offline local audits; no telemetry uploaded |
+
+## Diagnostics & Troubleshooting
+
+- **Environment & host paths:** `npx @hongmaple0820/maple-skills doctor --json` (checks `engines.node` requirement `>=18`, `NODE_MODULE_VERSION` ABI, platform/arch, and host plugin presence).
+- **Dry-run preview before writing:** `npx @hongmaple0820/maple-skills install --check --json`.
+- **De-duplicate global copies across hosts:** `npx @hongmaple0820/maple-skills curate --apply --preset all`.
+- **Health & negative-test verification:** `node scripts/skills-health.mjs` and `node scripts/skills-health.mjs --negative-test`.
+
+## Internationalization
+
+- Bilingual documentation pairing: `README.md` (English) and `README.zh-CN.md` (Simplified Chinese).
+- Bilingual skill trigger keywords and portal UI (`EN / 中文`, persistent `localStorage` preference).
+- Terminal diagnostics respect `NO_COLOR=1`, `TERM=dumb`, and non-TTY `--json` outputs.
 
 ## Community
 
 - **Copyright:** `Copyright 2026 鸿枫 (hongmaple)`
-- **Author Website (More Products):** https://scale-os.hongmaple.top/
-- **Project Website:** https://hongmaple0820.github.io/skills/
-- **Commercial Licensing:** `2496155694@qq.com` · **WeChat / QQ:** `mapleCx330` / `2496155694` · **QQ Group:** `628043364` (tech discussion only)
-- **X / Bilibili:** <https://x.com/hongmaple0820> · <https://space.bilibili.com/435181713>
-- If this package helps your engineering workflow, a Star on [github.com/hongmaple0820/skills](https://github.com/hongmaple0820/skills) is appreciated.
+- **License Summary:** Artifacts (npm package, dual-host bundles, built docs portal) are free including commercial internal use; commercial source redistribution or white-labeling requires written authorization. Full terms: [LICENSE](LICENSE).
+- **Author Website (Knowledge Base & More Products):** https://scale-os.hongmaple.top/
+- **Project Website:** https://hongmaple0820.github.io/skills/ ([#catalog](https://hongmaple0820.github.io/skills/#catalog) · [#learn](https://hongmaple0820.github.io/skills/#learn) · [#roadmap](https://hongmaple0820.github.io/skills/#roadmap) · [#changelog](https://hongmaple0820.github.io/skills/#changelog) · [#faq](https://hongmaple0820.github.io/skills/#faq) · [#guestbook](https://hongmaple0820.github.io/skills/#guestbook) · [#community](https://hongmaple0820.github.io/skills/#community))
+- **Commercial Licensing:** `2496155694@qq.com` · **WeChat / QQ:** `mapleCx330` / `2496155694` · **QQ Group:** `628043364` (technical discussion only)
+- **X (Twitter):** https://x.com/hongmaple0820 · **Bilibili:** https://space.bilibili.com/435181713
+- **WeChat Official Account:** 鸿枫技术栈
+
+<img src="assets/wechat-mp.png" alt="WeChat Official Account: 鸿枫技术栈" width="180">
+
+If this package saves your engineering team time, a Star on [github.com/hongmaple0820/skills](https://github.com/hongmaple0820/skills) is warmly appreciated.

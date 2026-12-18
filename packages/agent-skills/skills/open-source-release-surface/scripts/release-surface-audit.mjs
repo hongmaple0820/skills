@@ -202,28 +202,44 @@ export function runReleaseSurfaceAudit(root) {
   const siteDirRel = fs.existsSync(path.join(root, 'site', 'index.html')) ? 'site' : 'docs';
   const siteHtmlPath = path.join(root, siteDirRel, 'index.html');
   const siteHtml = readText(siteHtmlPath);
+  const siteJs = readText(path.join(root, siteDirRel, 'site.js')) || '';
   if (siteHtml) {
     const idCounts = new Map();
     for (const m of siteHtml.matchAll(/\bid="([^"]+)"/g)) {
       idCounts.set(m[1], (idCounts.get(m[1]) || 0) + 1);
     }
     const dupIds = [...idCounts.entries()].filter(([, n]) => n > 1).map(([id]) => id);
-    const lazyQr = /<img\b[^>]*?(?:wechat|qr|赞赏|公众号)[^>]*?loading=["']lazy["']|<img\b[^>]*?loading=["']lazy["'][^>]*?(?:wechat|qr|赞赏|公众号)/i.test(siteHtml);
-    const expectedAnchors = ['roadmap', 'changelog', 'faq', 'community'];
+    const lazyQr = /<img\b[^>]*?(?:wechat|wxPay|zfb|qr|赞赏|公众号)[^>]*?loading=["']lazy["']|<img\b[^>]*?loading=["']lazy["'][^>]*?(?:wechat|wxPay|zfb|qr|赞赏|公众号)/i.test(siteHtml);
+    const expectedAnchors = ['learn', 'roadmap', 'changelog', 'faq', 'guestbook', 'community'];
     const missingAnchors = expectedAnchors.filter(a => !new RegExp(`id=["']${a}["']|href=["']#${a}["']`, 'i').test(siteHtml));
+    const missingIds = ['sitePulse', 'vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv', 'docViewer']
+      .filter(id => !new RegExp(`id=["']${id}["']`).test(siteHtml));
+    const missingContracts = [];
+    if (!/name=["']gbTarget["']/.test(siteHtml)) missingContracts.push('缺少留言板平台选择器 (name="gbTarget")');
+    if (!siteJs.includes('events.vercount.one/js') || !siteJs.includes('cn.vercount.one/js')) {
+      missingContracts.push('site.js 缺少 Vercount 主备双端点 (events.vercount.one/js + cn.vercount.one/js)');
+    }
+    if (!siteJs.includes('/search/issues') || !siteJs.includes('gitee.com/api/v5/repos/')) {
+      missingContracts.push('site.js 缺少 GitHub Search 回退或 Gitee Issues 聚合端点');
+    }
+    if (!fs.existsSync(path.join(root, siteDirRel, 'docs-manifest.js'))) {
+      missingContracts.push(`缺少预渲染文档清单 ${siteDirRel}/docs-manifest.js`);
+    }
     const siteIssues = [];
     if (dupIds.length) siteIssues.push(`重复 DOM id: ${dupIds.slice(0, 5).join(', ')}`);
     if (lazyQr) siteIssues.push('二维码 <img> 不得使用 loading="lazy"');
     if (missingAnchors.length) siteIssues.push(`缺少关键锚点: ${missingAnchors.map(a => `#${a}`).join(', ')}`);
+    if (missingIds.length) siteIssues.push(`缺少 R10 核心元素 id: ${missingIds.map(id => `#${id}`).join(', ')}`);
+    siteIssues.push(...missingContracts);
     add(
       'r3-r10-docs-site',
-      'R3/R5/R10 官网 DOM 契约、二维码与核心锚点',
+      'R3/R5/R10 官网 DOM 契约、统计、留言板与站内阅读器',
       siteIssues.length === 0,
-      dupIds.length || lazyQr ? 'error' : 'warn',
-      siteIssues.length ? siteIssues.join('；') : `${siteDirRel}/index.html 无重复 id、二维码未懒加载、4 个核心锚点齐全`
+      dupIds.length || lazyQr || missingIds.length || missingContracts.length ? 'error' : 'warn',
+      siteIssues.length ? siteIssues.join('；') : `${siteDirRel}/index.html 无重复 id、二维码未懒加载、6 锚点与 Vercount/留言板/阅读器齐全`
     );
   } else {
-    add('r3-r10-docs-site', 'R3/R5/R10 官网 DOM 契约、二维码与核心锚点', true, 'info', '无 site/index.html 或 docs/index.html（跳过）');
+    add('r3-r10-docs-site', 'R3/R5/R10 官网 DOM 契约、统计、留言板与站内阅读器', true, 'info', '无 site/index.html 或 docs/index.html（跳过）');
   }
 
   // 6. Temporary screenshot / seed residue inside docs/ and site/
@@ -260,6 +276,21 @@ export function runReleaseSurfaceAudit(root) {
       }
       if (!fs.existsSync(path.join(root, 'release.ps1'))) r12Issues.push('缺少配套 release.ps1');
       if (!fs.existsSync(path.join(root, 'scripts', 'release.test.mjs'))) r12Issues.push('缺少配套 scripts/release.test.mjs');
+    }
+    for (const rel of ['scripts/deploy-site.mjs', 'deploy-site.ps1', 'scripts/release-both.cmd', '.github/workflows/deploy-cloudflare-pages.yml']) {
+      if (!fs.existsSync(path.join(root, rel))) r12Issues.push(`缺少双部署契约文件: ${rel}`);
+    }
+    const deploySiteRaw = readText(path.join(root, 'scripts', 'deploy-site.mjs'));
+    if (deploySiteRaw !== null) {
+      for (const needle of ['--target', '--dry-run', '--domain', '--pages-domain', 'CNAME', 'cf', 'wrangler', 'verifyHttps200']) {
+        if (!deploySiteRaw.includes(needle)) r12Issues.push(`scripts/deploy-site.mjs 缺少双部署契约: ${needle}`);
+      }
+    }
+    const cfWorkflowRaw = readText(path.join(root, '.github', 'workflows', 'deploy-cloudflare-pages.yml'));
+    if (cfWorkflowRaw !== null) {
+      if (!/wrangler-action@v3/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少 wrangler-action@v3');
+      if (!/pages deploy/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少 pages deploy 步骤');
+      if (!cfWorkflowRaw.includes('exit 1')) r12Issues.push('Cloudflare 工作流缺少 Secrets 缺失时的失败退出');
     }
     if (setupSecretsRaw !== null) {
       if (!/--dry-run/.test(setupSecretsRaw)) r12Issues.push('scripts/setup-secrets.mjs 缺少 --dry-run 预演支持');

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Maple Skills v1.2.0 — 10 Engineering Skills & Dual-Host Suite (Schematic Diagram)">
+  <rect width="960" height="540" fill="#f4efe3"/>
+  <rect x="16" y="16" width="928" height="508" rx="14" fill="#ece5d5" stroke="#cfc6b2" stroke-width="1.5"/>
+  <text x="36" y="54" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#1c2b25">Maple Skills v1.2.0 — 10 Engineering Skills & Dual-Host Suite (Schematic Diagram)</text>
+  <text x="36" y="80" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#9f2f21">Schematic Diagram · Zero npm Deps (Node >= 18) · Antigravity & Claude Code Discovery + Static Audits</text>
+  <line x1="36" y1="96" x2="924" y2="96" stroke="#cfc6b2" stroke-width="1"/>
+  <rect x="36" y="112" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="124" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="138" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">ENGINEERING</text>
+  <text x="140" y="138" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">maple-dev-playbook (v2.2.0)</text>
+  <text x="48" y="159" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:5 scripts:1 · skills/maple-dev-playbook/scripts/workspace-audit.mjs</text>
+  <rect x="488" y="112" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="124" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="138" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">MEDIA</text>
+  <text x="592" y="138" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">promo-video-2k (v1.1.0)</text>
+  <text x="500" y="159" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:3 scripts:1 · skills/promo-video-2k/scripts/promo-qa-check.mjs</text>
+  <rect x="36" y="184" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="196" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="210" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">MEDIA</text>
+  <text x="140" y="210" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">code-motion-video (v1.0.0)</text>
+  <text x="48" y="231" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:0 scripts:0 · skills/code-motion-video/evals/triggers.json</text>
+  <rect x="488" y="184" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="196" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="210" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">RELEASE</text>
+  <text x="592" y="210" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">open-source-release-surface (v1.2.0)</text>
+  <text x="500" y="231" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:3 scripts:1 · skills/open-source-release-surface/scripts/release-surface-audit.mjs</text>
+  <rect x="36" y="256" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="268" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="282" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">ARCHITECTURE</text>
+  <text x="140" y="282" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">multi-provider-architect (v1.0.0)</text>
+  <text x="48" y="303" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:3 scripts:1 · skills/multi-provider-architect/scripts/provider-config-audit.mjs</text>
+  <rect x="488" y="256" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="268" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="282" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">DESIGN</text>
+  <text x="592" y="282" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">fe-design-discipline (v2.0.0)</text>
+  <text x="500" y="303" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:5 scripts:1 · skills/fe-design-discipline/scripts/fe-design-audit.mjs</text>
+  <rect x="36" y="328" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="340" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="354" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">TESTING</text>
+  <text x="140" y="354" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">computer-use-and-e2e (v1.0.0)</text>
+  <text x="48" y="375" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:2 scripts:1 · skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs</text>
+  <rect x="488" y="328" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="340" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="354" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">WORKFLOW</text>
+  <text x="592" y="354" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">agentic-workflow-and-swarm (v1.0.0)</text>
+  <text x="500" y="375" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:2 scripts:1 · skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs</text>
+  <rect x="36" y="400" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="412" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="426" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">BACKEND</text>
+  <text x="140" y="426" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">enterprise-backend-architect (v1.0.0)</text>
+  <text x="48" y="447" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:4 scripts:1 · skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs</text>
+  <rect x="488" y="400" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="412" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="426" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">OPERATIONS</text>
+  <text x="592" y="426" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">ops-telemetry-and-hygiene (v1.0.0)</text>
+  <text x="500" y="447" font-family="sans-serif" font-size="11.5" fill="#4b5a53">refs:3 scripts:1 · skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs</text>
+  <line x1="36" y1="478" x2="924" y2="478" stroke="#cfc6b2" stroke-width="1"/>
+  <text x="36" y="502" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#4b5a53">Schematic Diagram — Live CLI output & portal cards adapt to your workspace, locale, and theme</text>
+  <text x="924" y="502" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9f2f21">https://hongmaple0820.github.io/skills/</text>
+</svg>

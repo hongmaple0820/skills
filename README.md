@@ -4,7 +4,11 @@
 > **许可证**：[Maple Skills Community License v2.0](LICENSE)（制品免费含商用 · 源码商用需授权）  
 > **作者官网**：https://scale-os.hongmaple.top/ · **项目官网**：https://hongmaple0820.github.io/skills/ · **商业授权**：`2496155694@qq.com`
 
-语言：[简体中文](README.md) · [English](.github/README.md) · [中文镜像](.github/README.zh-CN.md) | 官网：<https://hongmaple0820.github.io/skills/> | [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
+语言：[简体中文](README.md) · [English](.github/README.md) · [中文镜像](.github/README.zh-CN.md) | 官网：<https://hongmaple0820.github.io/skills/> | [教程](TUTORIALS.md) · [FAQ](FAQ.md) · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
+
+![Maple Skills 结构示意图](site/assets/preview-zh.svg)
+
+> *结构示意图 —— 实际 CLI 输出与官网能力目录随环境、语言和深浅主题自适应。*
 
 ---
 
@@ -14,16 +18,16 @@
 .
 ├── packages/agent-skills/     # Part A · AI Agent Skills 插件包（10 个核心技能，零依赖 Node >= 18）
 ├── apps/workflow-platform/    # Part B · Python Skills & Workflow 平台 v2.0（CLI/YAML 引擎/渲染/控制台）
-├── site/                      # 纯净零构建工程手册官网（GitHub Pages & Cloudflare Pages 直出）
-├── scripts/                   # 跨仓发版防线（release.mjs）、Secrets 初始化与双托管站点部署
-└── .github/workflows/         # 分作用域 CI、双托管站点发布与 Tag Release 流水线
+├── site/                      # 纯净零构建工程手册官网（GitHub Pages & Cloudflare Pages 直出 + 站内文档阅读器）
+├── scripts/                   # 跨仓发版防线（release.mjs）、预渲染（build-site-docs.mjs）、Secrets 与双托管部署
+└── .github/workflows/         # 分作用域 CI、双托管站点发布（GitHub Pages + Cloudflare Pages）与 Tag Release
 ```
 
 ---
 
 ## Part A · Agent Skills & `maple-skills` 插件（10 个核心技能）
 
-遵循 `agentskills.io/v1` 规范的零依赖工程技能库（`packages/agent-skills/`），打包为 `maple-skills` 插件（`v1.2.0`），支持 **Antigravity** 与 **Claude Code** 一键部署与可发现性校验。完整明细见 [packages/agent-skills/SKILLS_INDEX.md](packages/agent-skills/SKILLS_INDEX.md)。
+遵循 `agentskills.io/v1` 规范的零依赖工程技能库（`packages/agent-skills/`），打包为 `@hongmaple0820/maple-skills` 插件（`v1.2.0`），支持 **Antigravity** 与 **Claude Code** 一键部署、双层 Eval 与可发现性校验。完整明细见 [packages/agent-skills/SKILLS_INDEX.md](packages/agent-skills/SKILLS_INDEX.md) 与包文档 [packages/agent-skills/README.zh-CN.md](packages/agent-skills/README.zh-CN.md)。
 
 | Skill ID | 分类 | 定位 | 配套可执行审计脚本 |
 | :--- | :--- | :--- | :--- |
@@ -46,7 +50,9 @@ npx @hongmaple0820/maple-skills install --target antigravity --target claude
 npx @hongmaple0820/maple-skills discover --json
 npx @hongmaple0820/maple-skills doctor --json
 
-# 1. 本地仓打包并安装插件到 Antigravity 与 Claude Code
+# 1. 本地仓打包、安装插件与预渲染同步
+node packages/agent-skills/scripts/build-package-docs.mjs
+node scripts/build-site-docs.mjs
 node packages/agent-skills/scripts/install-plugin.mjs --target antigravity --target claude
 node packages/agent-skills/scripts/curate-global-skills.mjs --apply --preset all
 node packages/agent-skills/scripts/skills-discover.mjs --json
@@ -57,8 +63,8 @@ node packages/agent-skills/scripts/skills-health.mjs --negative-test
 node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
 node packages/agent-skills/skills/fe-design-discipline/scripts/fe-design-audit.mjs --root .
 
-# 3. CI-First 发版与单元测试（支持 --scope all|agent-skills|workflow-platform）
-node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
+# 3. CI-First 发版与单元测试
+node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs scripts/site-contract.test.mjs
 node scripts/release.mjs --dry-run --skip-tests
 
 # 4. Cloudflare Secrets 一键初始化与双托管站点发布（site/）
@@ -66,7 +72,7 @@ node scripts/setup-secrets.mjs --dry-run
 node scripts/deploy-site.mjs --target both --project maple-skills --domain skills.hongmaple.top --dry-run
 ```
 
-> Windows 一键入口：`release.ps1`、`deploy-site.ps1`、`scripts/setup-secrets.cmd`、`scripts/release-both.cmd`。
+> Windows 一键入口：`release.ps1`、`deploy-site.ps1`、`scripts/setup-secrets.cmd`、`scripts/release-both.cmd`。教程与排查详见 [TUTORIALS.md](TUTORIALS.md) 与 [FAQ.md](FAQ.md)。
 
 ---
 
@@ -83,6 +89,13 @@ python -m pytest tests -q
 
 ---
 
+## 官网访问统计与留言说明（R10 规范）
+
+- **访问统计**：静态官网 `site/` 采用**方案② 公共计数接口（Vercount，兼容不蒜子 `vercount_value_*` span）**展示本页浏览、全站访问与访客数，脚本异步注入且配置主备端点自动降级（`events.vercount.one/js` → `cn.vercount.one/js`），两端不可达时保留中性占位 `—`；仅展示聚合计数，不采集留言表单内容，不写死伪造数字。
+- **在线留言**：`#guestbook` 同步聚合 GitHub（`hongmaple0820/skills`）与 Gitee（`hongmaple/skills`）带 `[Guestbook]` 前缀的公开 Issues（单源失败隔离 + GitHub 403 Search API 自动回退）。
+
+---
+
 ## 开源协议（双轨模型）
 
 - ✅ **免费——使用制品，无需任何授权**：使用已发布的插件包、Skills 产物与官网文档站点（含企业内部与商业项目）完全免费。
@@ -91,20 +104,38 @@ python -m pytest tests -q
 
 ---
 
+## 📚 知识库（公开）
+
+- 作者公开技术知识库与工程方法论专栏：<https://scale-os.hongmaple.top/>
+- 仓库内可读教程与问答：[TUTORIALS.md](TUTORIALS.md) · [FAQ.md](FAQ.md)（支持在官网 `#learn` / `#faq` / 站内文档阅读器直接打开）
+
+## 🧩 更多产品
+
+- **SCALE Engine** — 可执行 AI Agent 工程治理系统：<https://github.com/hongmaple0820/scale-engine>
+- **Memloom** — 跨 12+ 宿主的零 SQLite 认知与程序记忆操作系统：<https://github.com/hongmaple0820/memloom>
+- **Magpie Plugin Pack** — AI CLI 多端配置与工具生态插件包：<https://github.com/hongmaple0820/magpie-plugin-pack>
+- **DSH Plugin Pack** — 多宿主生产力与工程插件套件：<https://github.com/hongmaple0820/dsh-plugin-pack>
+
+---
+
 ## 社区 / Community
 
 - **版权归属**：`Copyright 2026 鸿枫 (hongmaple)`
 - **作者官网（更多产品）**：https://scale-os.hongmaple.top/
-- **项目官网**：https://hongmaple0820.github.io/skills/（[能力目录](https://hongmaple0820.github.io/skills/#catalog) · [路线图](https://hongmaple0820.github.io/skills/#roadmap) · [更新日志](https://hongmaple0820.github.io/skills/#changelog) · [常见问题](https://hongmaple0820.github.io/skills/#faq)）
-- **📚 公开知识库与 🧩 更多产品**：见作者官网 <https://scale-os.hongmaple.top/>
+- **项目官网**：https://hongmaple0820.github.io/skills/（[能力目录](https://hongmaple0820.github.io/skills/#catalog) · [实用教程](https://hongmaple0820.github.io/skills/#learn) · [路线图](https://hongmaple0820.github.io/skills/#roadmap) · [更新日志](https://hongmaple0820.github.io/skills/#changelog) · [FAQ](https://hongmaple0820.github.io/skills/#faq) · [留言板](https://hongmaple0820.github.io/skills/#guestbook) · [社区](https://hongmaple0820.github.io/skills/#community)）
+- **公开知识库**：https://scale-os.hongmaple.top/
 - **商业授权邮箱**：`2496155694@qq.com`
 - **微信号 / QQ 号**：`mapleCx330` / `2496155694`
 - **QQ 技术交流群**：`628043364`（仅限技术交流，商业授权请走邮箱、官网或联系作者微信/QQ）
 - **X (Twitter)**：https://x.com/hongmaple0820
 - **B 站（Bilibili）**：https://space.bilibili.com/435181713
-- **微信公众号**：「鸿枫技术栈」
+- **微信公众号**：「鸿枫技术栈」 · 若本项目帮你的工作流提效，欢迎前往仓库点一个 Star。
 
-<img src="site/assets/wechat-mp.png" alt="微信公众号：鸿枫技术栈" width="180">
+<p>
+  <img src="site/assets/wechat-mp.png" alt="微信公众号：鸿枫技术栈" width="160">
+  <img src="site/assets/wxPay.jpg" alt="微信赞赏码（自愿赞助）" width="160">
+  <img src="site/assets/zfb.jpg" alt="支付宝赞赏码（自愿赞助）" width="160">
+</p>
 
 ---
 

@@ -7,6 +7,7 @@ param(
   [string]$Target = 'github-pages',
   [string]$Project = 'maple-skills',
   [string]$Domain = '',
+  [string]$PagesDomain = '',
   [string]$VerifyUrl = '',
   [switch]$DryRun,
   [switch]$Json
@@ -21,6 +22,7 @@ if (-not (Test-Path $scriptPath)) {
 
 $nodeArgs = @($scriptPath, '--target', $Target, '--project', $Project)
 if ($Domain) { $nodeArgs += @('--domain', $Domain) }
+if ($PagesDomain) { $nodeArgs += @('--pages-domain', $PagesDomain) }
 if ($VerifyUrl) { $nodeArgs += @('--verify-url', $VerifyUrl) }
 if ($DryRun) { $nodeArgs += '--dry-run' }
 if ($Json) { $nodeArgs += '--json' }

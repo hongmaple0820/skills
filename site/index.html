@@ -2,180 +2,574 @@
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maple Skills · Engineering Skills &amp; Dual-Host Plugin</title>
-  <meta name="description" content="Curated 10-skill engineering suite with zero-dependency static audits, two-layer evals, dual-host packaging, enterprise backend/ops standards, and CI-first release guards." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b63a2b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='serif' fill='%23fff'%3E%C2%A7%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maple Skills · 可执行工程技能库与双宿主治理插件</title>
+  <meta name="description" content="零 npm 依赖的 agentskills.io/v1 工程技能库（10 个核心技能）：覆盖全流程开发、电脑控制与 E2E、反 MAST 多 Agent 编排、去 AI 味前端、企业级后端、全端统计运维、R1-R12 开源发布面与双托管自动部署。" />
+  <link rel="icon" type="image/svg+xml" href="assets/maple-skills-icon.svg" />
   <link rel="stylesheet" href="site.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top">
-        <span class="brand-badge">§</span>
-        <span class="brand-text">Maple Skills</span>
-        <span class="ver-pill" data-version>v1.2.0</span>
+  <a class="skip" href="#main" data-i18n="skip">跳到主要内容</a>
+  <div class="page-backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#overview" aria-label="Maple Skills Home">
+        <img class="brand-mark" src="assets/maple-skills-icon.svg" width="32" height="32" alt="Maple Skills" />
+        <span class="brand-name">Maple Skills</span>
+        <span class="version-pill" data-version>v1.2.0</span>
       </a>
-      <nav class="nav" aria-label="Primary Navigation">
-        <a href="#catalog" data-i18n="nav.catalog">能力目录</a>
-        <a href="#install" data-i18n="nav.install">安装与部署</a>
-        <a href="#roadmap" data-i18n="nav.roadmap">路线图</a>
-        <a href="#changelog" data-i18n="nav.changelog">更新日志</a>
-        <a href="#faq" data-i18n="nav.faq">FAQ</a>
-        <a href="#community" data-i18n="nav.community">社区</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#overview" data-i18n="navOverview">概览</a>
+        <a href="#install" data-i18n="navInstall">安装</a>
+        <a href="#catalog" data-i18n="navCatalog">10 项技能</a>
+        <a href="#learn" data-i18n="navLearn">教程</a>
+        <a href="#roadmap" data-i18n="navRoadmap">路线图</a>
+        <a href="#changelog" data-i18n="navChangelog">更新日志</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+        <a href="#guestbook" data-i18n="navGuestbook">留言板</a>
+        <a href="#community" data-i18n="navCommunity">社区</a>
       </nav>
-      <div class="toolbar">
-        <button id="langToggle" class="ctrl-btn" type="button" aria-label="Switch Language">EN / 中文</button>
-        <button id="themeToggle" class="ctrl-btn" type="button" aria-label="Switch Theme" data-i18n="ctrl.theme">深浅主题</button>
+      <div class="header-actions">
+        <button id="langToggle" class="icon-btn" type="button" aria-label="Switch language">EN</button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme" data-i18n="themeToggle">深色</button>
+        <a class="icon-btn icon-btn-solid" href="https://github.com/hongmaple0820/skills" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </header>
 
-  <main id="top" class="container main-doc">
-    <section class="hero">
-      <div class="doc-stamp">MAPLE SKILLS · FIELD MANUAL · REV. 01 · <span data-version>1.2.0</span></div>
-      <h1 class="hero-title" data-i18n="hero.title">§ 可执行工程技能库与双端治理插件</h1>
-      <p class="hero-sub" data-i18n="hero.subtitle">
-        遵循 agentskills.io/v1 的零依赖工程技能包（maple-skills）：覆盖研发全流程、电脑控制与 E2E、多 Agent 反 MAST 编排、去 AI 味设计、开源发布面 R1–R12 及双托管部署流水线。
-      </p>
-      <div class="meta-strip">
-        <span><strong>RUNTIME</strong> Node.js &gt;= 18 / Python 3.12</span>
-        <span><strong>DEPS</strong> 0 npm deps</span>
-        <span><strong>HOSTS</strong> Antigravity &amp; Claude Code</span>
-        <span><strong>LICENSE</strong> Community License v2.0</span>
+  <main id="main">
+    <section id="overview" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="doc-stamp">
+            <span class="doc-stamp-mark" aria-hidden="true">AGENTSKILLS · R1–R12</span>
+            <span class="doc-stamp-text">MAPLE SKILLS · FIELD MANUAL · <span data-version>v1.2.0</span></span>
+          </p>
+          <h1>
+            <span class="hero-title-main" data-i18n="heroTitleMain">§ 10 项可执行工程技能，</span>
+            <span class="hero-title-sub" data-i18n="heroTitleSub">双宿主即装即验。</span>
+          </h1>
+          <p class="hero-lead" data-i18n="heroLead">
+            零 npm 依赖的 agentskills.io/v1 工程技能库（@hongmaple0820/maple-skills）：内置全流程研发指南、跨系统电脑控制与 E2E、反 MAST Swarm、去 AI 味前端、企业级后端、全端运维统计、开源发布面 R1–R12 与双托管 CI-First 部署防线。
+          </p>
+          <div class="spec-strip">
+            <span><b>RUNTIME</b> Node &gt;= 18 · Py 3.12</span>
+            <span><b>SKILLS</b> 10 Core</span>
+            <span><b>HOSTS</b> Antigravity · Claude</span>
+            <span><b>LICENSE</b> Community v2.0</span>
+          </div>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#install" data-i18n="ctaInstall">安装插件</a>
+            <a class="btn btn-secondary" href="#catalog" data-i18n="ctaCatalog">浏览全部 10 个 Skill</a>
+            <a class="btn btn-text" href="#doc/tutorials" data-open-doc="tutorials" data-i18n="ctaGuide">站内阅读教程 →</a>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-chip">
+              <div class="metric-value">10</div>
+              <div class="metric-label" data-i18n="m1">核心工程技能</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-value">8</div>
+              <div class="metric-label" data-i18n="m2">可执行静态门禁</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-value">2</div>
+              <div class="metric-label" data-i18n="m3">原生 AI 宿主</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-value">0</div>
+              <div class="metric-label" data-i18n="m4">npm 运行时依赖</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-terminal" aria-label="Verified install & audit session">
+          <div class="terminal-bar">
+            <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="terminal-title">maple-skills · <span data-version>v1.2.0</span> · verify</span>
+            <span class="terminal-tag">VERIFIED</span>
+          </div>
+          <pre class="terminal-body"><code><span class="t-comment"># 1. 双宿主插件安装与可发现性诊断</span>
+<span class="t-cmd">$ npx @hongmaple0820/maple-skills install --target antigravity --target claude</span>
+<span class="t-ok">✓ antigravity -&gt; 10/10 skills · plugin.json · README · assets</span>
+<span class="t-ok">✓ claude      -&gt; 10/10 skills synced</span>
+
+<span class="t-comment"># 2. 运行全量健康门禁与负向自测</span>
+<span class="t-cmd">$ npx @hongmaple0820/maple-skills health</span>
+<span class="t-ok">✓ 10/10 skills · two-layer evals · 0 leaks PASS</span>
+<span class="t-dim">  audit: release-surface · fe-design · backend · ops</span>
+
+<span class="t-comment"># 3. 双托管站点部署预演 (GitHub + Cloudflare)</span>
+<span class="t-cmd">$ node scripts/deploy-site.mjs --target both --dry-run</span>
+<span class="t-pass">PASS · CI-FIRST + DUAL-HOST READY</span></code></pre>
+        </aside>
       </div>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#install" data-i18n="hero.ctaInstall">快速安装与部署</a>
-        <a class="btn btn-ghost" href="https://github.com/hongmaple0820/skills" target="_blank" rel="noopener" data-i18n="hero.ctaRepo">GitHub 源码仓</a>
-        <a class="btn btn-ghost" href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener" data-i18n="hero.ctaAuthor">作者官网 · scale-os</a>
+    </section>
+
+    <section id="install" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">01 / INSTALL &amp; DEPLOY</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="installTitle">安装插件、运行门禁与双托管部署</span></h2>
+            <p class="sec-desc" data-i18n="installDesc">
+              支持 npx 零配置安装、全局 CLI、本地 Monorepo 打包，以及 GitHub Pages + Cloudflare Pages 双端自动同步。
+            </p>
+          </div>
+        </div>
+        <div class="install-grid">
+          <div class="install-box">
+            <div class="install-tabs" role="tablist">
+              <button class="tab-btn is-active" type="button" data-tab="npx" role="tab" aria-selected="true" data-i18n="tabNpx">npx（推荐）</button>
+              <button class="tab-btn" type="button" data-tab="global" role="tab" aria-selected="false" data-i18n="tabGlobal">全局 CLI</button>
+              <button class="tab-btn" type="button" data-tab="source" role="tab" aria-selected="false" data-i18n="tabSource">源码仓与双托管</button>
+            </div>
+            <button id="copyInstall" class="btn btn-sm btn-secondary" type="button" data-i18n="copyBtn">复制命令</button>
+            <pre id="installCode" class="code-block">npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills discover --json
+npx @hongmaple0820/maple-skills doctor --json</pre>
+          </div>
+          <div class="install-notes">
+            <h3 data-i18n="afterTitle">三步验证工作流</h3>
+            <ol>
+              <li data-i18n="after1">执行 install 将全部 10 个核心技能与包文档同步到 Antigravity 与 Claude Code；</li>
+              <li data-i18n="after2">执行 discover --json / doctor --json 检查 Node 版本（&gt;=18）、宿主发现数与离线健康状态；</li>
+              <li data-i18n="after3">进入任意业务仓库按需调用 R1–R12 发布面审计、前端反模板审计、后端架构与运维埋点审计，或运行 setup-secrets + deploy-site 完成 Cloudflare / GitHub 双托管部署。</li>
+            </ol>
+            <p class="note" data-i18n="installTip">
+              提示：非交互脚本请附加 --json 或 --check，CI-First 发版防线默认等待云端工作流绿灯并逐字节核验 SHA256SUMS.txt。
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="catalog" class="section">
-      <div class="sec-head">
-        <span class="sec-num">01 / CATALOG</span>
-        <h2 data-i18n="sec.catalog">10 个核心工程技能与静态门禁</h2>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">02 / 10 SKILLS CATALOG</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="catalogTitle">10 个核心技能与站内 SKILL.md 阅读</span></h2>
+            <p class="sec-desc" data-i18n="catalogDesc">
+              Maple Skills 不止一个 Skill —— 以下 10 个独立可执行技能覆盖研发规范、前端、后端、运维、E2E、多 Agent、发版与视频工坊，点击任意卡片即可在站内直接阅读完整 SKILL.md。
+            </p>
+          </div>
+          <div class="head-actions">
+            <a class="btn btn-sm btn-secondary" href="#doc/skills-index" data-open-doc="skills-index" data-i18n="catalogIndexBtn">站内阅读 SKILLS_INDEX</a>
+          </div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div id="catalogFilters" class="roadmap-filters" role="group" aria-label="Skill category filter"></div>
+          <div class="catalog-search-wrap">
+            <input id="skillSearch" class="catalog-search" type="search" placeholder="筛选 Skill ID、标签或审计脚本..." aria-label="Search skills" data-i18n-placeholder="catalogSearchPlaceholder" data-i18n-aria="catalogSearchAria" />
+            <span id="skillCount" class="roadmap-filter-status mono" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div id="skillsGrid" class="skills-grid"></div>
       </div>
-      <div id="skillsGrid" class="cards-grid"></div>
     </section>
 
-    <section id="install" class="section">
-      <div class="sec-head">
-        <span class="sec-num">02 / INSTALL &amp; DEPLOY</span>
-        <h2 data-i18n="sec.install">安装插件、CI-First 发版与双托管部署</h2>
-      </div>
-      <div class="split-grid">
-        <article class="spec-card">
-          <div class="spec-tag">VERIFIED · PLUGIN</div>
-          <h3 data-i18n="install.pluginTitle">双宿主插件安装与健康门禁</h3>
-          <pre><code>npx @hongmaple0820/maple-skills install --target antigravity --target claude
-npx @hongmaple0820/maple-skills doctor --json
-node packages/agent-skills/scripts/curate-global-skills.mjs --apply --preset all
-node packages/agent-skills/scripts/skills-health.mjs
-node packages/agent-skills/scripts/skills-health.mjs --negative-test</code></pre>
-        </article>
-        <article class="spec-card">
-          <div class="spec-tag">VERIFIED · R12 PIPELINE</div>
-          <h3 data-i18n="install.releaseTitle">CI-First 发版与 GitHub / Cloudflare 部署</h3>
-          <pre><code># 1. 本地预检 -> 推 Tag 触发 CI -> 校验 SHA256SUMS.txt
-node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
-node scripts/release.mjs --dry-run --skip-tests
+    <section id="learn" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">03 / TUTORIALS</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="learnTitle">5 分钟上手与仓库文档中心</span></h2>
+            <p class="sec-desc" data-i18n="learnDesc">
+              所有核心文档（实用教程、FAQ、10 项 Skill 原文、Workflow 平台说明、Roadmap、Changelog 与 License）均可直接在站内完整阅读，无需跳出到 GitHub。
+            </p>
+          </div>
+        </div>
+        <div class="learn-steps">
+          <article class="learn-step">
+            <span class="learn-num mono">STEP 01</span>
+            <h3 data-i18n="step1Title">双端安装与诊断</h3>
+            <p data-i18n="step1Desc">安装插件并验证 Antigravity / Claude Code 均识别全部 10 个核心技能。</p>
+            <pre class="code-block code-block-sm">npx @hongmaple0820/maple-skills install
+npx @hongmaple0820/maple-skills doctor --json</pre>
+          </article>
+          <article class="learn-step">
+            <span class="learn-num mono">STEP 02</span>
+            <h3 data-i18n="step2Title">执行静态门禁与负向自测</h3>
+            <p data-i18n="step2Desc">先确认健康检查全绿，再用 --negative-test 证明脏样本会被精准拦截。</p>
+            <pre class="code-block code-block-sm">node packages/agent-skills/scripts/skills-health.mjs
+node packages/agent-skills/scripts/skills-health.mjs --negative-test</pre>
+          </article>
+          <article class="learn-step">
+            <span class="learn-num mono">STEP 03</span>
+            <h3 data-i18n="step3Title">CI-First 发版与双托管同步</h3>
+            <p data-i18n="step3Desc">初始化 Cloudflare Secrets，演练 CI-First 发版并双端同步静态官网。</p>
+            <pre class="code-block code-block-sm">node scripts/setup-secrets.mjs --dry-run
+node scripts/deploy-site.mjs --target both --dry-run</pre>
+          </article>
+        </div>
 
-# 2. 双托管站点发布（site/）与 Secrets 初始化
-node scripts/setup-secrets.mjs --dry-run
-node scripts/deploy-site.mjs --target both --project maple-skills --domain skills.hongmaple.top --dry-run</code></pre>
-        </article>
+        <div class="learn-docs">
+          <a class="learn-doc" href="#doc/tutorials" data-open-doc="tutorials">
+            <span class="learn-doc-title" data-i18n="docCard1Title">完整实用教程（TUTORIALS）</span>
+            <span class="learn-doc-desc" data-i18n="docCard1Desc">安装、静态审计、CI-First 发版与全局目录清理四合一</span>
+            <span class="learn-doc-path mono">TUTORIALS.md</span>
+          </a>
+          <a class="learn-doc" href="#doc/faq" data-open-doc="faq">
+            <span class="learn-doc-title" data-i18n="docCard2Title">常见问题与解答（FAQ）</span>
+            <span class="learn-doc-desc" data-i18n="docCard2Desc">10 个 Skill 定位、与 scale-engine 关系及商业授权边界</span>
+            <span class="learn-doc-path mono">FAQ.md</span>
+          </a>
+          <a class="learn-doc" href="#doc/skills-index" data-open-doc="skills-index">
+            <span class="learn-doc-title" data-i18n="docCard3Title">10 项核心技能总索引</span>
+            <span class="learn-doc-desc" data-i18n="docCard3Desc">每个 Skill 的参考文献、脚本与上游权威源</span>
+            <span class="learn-doc-path mono">packages/agent-skills/SKILLS_INDEX.md</span>
+          </a>
+          <a class="learn-doc" href="#doc/pkg-readme-zh" data-open-doc="pkg-readme-zh">
+            <span class="learn-doc-title" data-i18n="docCard4Title">@hongmaple0820/maple-skills 包文档</span>
+            <span class="learn-doc-desc" data-i18n="docCard4Desc">npm / 插件市场完整 R11 文档（配置、排查与国际化）</span>
+            <span class="learn-doc-path mono">packages/agent-skills/README.zh-CN.md</span>
+          </a>
+          <a class="learn-doc" href="#doc/workflow-platform" data-open-doc="workflow-platform">
+            <span class="learn-doc-title" data-i18n="docCard5Title">Python Workflow Platform v2.0</span>
+            <span class="learn-doc-desc" data-i18n="docCard5Desc">Pydantic 模型、YAML 工作流引擎与多主题日报渲染</span>
+            <span class="learn-doc-path mono">apps/workflow-platform/README.md</span>
+          </a>
+          <a class="learn-doc" href="#doc/readme" data-open-doc="readme">
+            <span class="learn-doc-title" data-i18n="docCard6Title">仓库根目录说明（README）</span>
+            <span class="learn-doc-desc" data-i18n="docCard6Desc">Monorepo 三区隔离结构、命令速查与双端流水线</span>
+            <span class="learn-doc-path mono">README.md</span>
+          </a>
+          <a class="learn-doc learn-doc-all" href="#doc/skill-maple-dev-playbook" data-open-doc="skill-maple-dev-playbook">
+            <span class="learn-doc-title" data-i18n="docCardAllTitle">打开站内文档中心（含全部 10 个 SKILL.md 与核心手册）→</span>
+          </a>
+        </div>
       </div>
     </section>
 
     <section id="roadmap" class="section">
-      <div class="sec-head">
-        <span class="sec-num">03 / ROADMAP</span>
-        <h2 data-i18n="sec.roadmap">演进路线图与 GitHub Milestones 镜像</h2>
-      </div>
-      <div class="filter-bar">
-        <div class="filter-group" role="group" aria-label="Roadmap status filter">
-          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true" data-i18n="roadmap.filterAll">全部</button>
-          <button class="filter-btn" type="button" data-filter="active" aria-pressed="false" data-i18n="roadmap.filterActive">进行中</button>
-          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false" data-i18n="roadmap.filterReleased">已发布</button>
-          <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false" data-i18n="roadmap.filterPlanned">计划中</button>
-        </div>
-        <span id="roadmapCount" class="count-note" aria-live="polite"></span>
-      </div>
-      <div id="roadmapList" class="roadmap-list"></div>
-
-      <div id="milestoneSync" class="milestone-box">
-        <div class="milestone-head">
-          <strong data-i18n="milestone.title">GitHub Milestones 只读实时同步</strong>
-          <div class="milestone-actions">
-            <button id="milestoneRefresh" class="ctrl-btn" type="button" data-i18n="milestone.refresh">刷新</button>
-            <a id="milestoneLink" class="ctrl-btn" href="https://github.com/hongmaple0820/skills/milestones" target="_blank" rel="noopener" data-i18n="milestone.open">前往 GitHub Milestones</a>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">04 / ROADMAP</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="roadmapTitle">演进路线图与 GitHub Milestones 镜像</span></h2>
+            <p class="sec-desc" data-i18n="roadmapDesc">
+              展示当前进行中与计划中特性，数据与仓库 ROADMAP.md / releases.js 同步；已上线版本归档至更新日志。
+            </p>
+          </div>
+          <div class="head-actions">
+            <a class="btn btn-sm btn-secondary" href="#doc/roadmap" data-open-doc="roadmap" data-i18n="roadmapOpenDoc">站内阅读 ROADMAP.md</a>
           </div>
         </div>
-        <div id="milestoneStatus" class="muted-note" aria-live="polite"></div>
-        <div id="milestoneList" class="milestone-items"></div>
+        <div class="roadmap-toolbar">
+          <div class="roadmap-filters" role="group" aria-label="Roadmap status filter">
+            <button class="rm-filter is-active" type="button" data-rm-filter="all" aria-pressed="true" data-i18n="rmFilterAll">全部</button>
+            <button class="rm-filter" type="button" data-rm-filter="active" aria-pressed="false" data-i18n="rmFilterActive">进行中</button>
+            <button class="rm-filter" type="button" data-rm-filter="released" aria-pressed="false" data-i18n="rmFilterReleased">已发布</button>
+            <button class="rm-filter" type="button" data-rm-filter="planned" aria-pressed="false" data-i18n="rmFilterPlanned">计划中</button>
+          </div>
+          <p id="roadmapCount" class="roadmap-filter-status mono" aria-live="polite"></p>
+        </div>
+        <div id="roadmapList" class="roadmap"></div>
+        <p class="roadmap-note" data-i18n="roadmapNote">
+          说明：路线图仅反映规划方向而非硬性排期；已完成项统一回写 CHANGELOG.md。
+        </p>
+
+        <div id="milestoneSync" class="milestone-panel">
+          <div class="milestone-head">
+            <div>
+              <h3 class="milestone-title"><span class="hash">#</span><span data-i18n="milestoneTitle">GitHub Milestones 实时只读镜像</span></h3>
+              <p class="milestone-desc" data-i18n="milestoneDesc">只读 GET 公开仓库 Milestones REST API（无 Token 写入、不伪造数据），独立隔离故障。</p>
+            </div>
+            <div class="milestone-actions">
+              <button id="milestoneRefresh" class="btn btn-sm btn-secondary" type="button" data-i18n="milestoneRefresh">刷新同步</button>
+              <a id="milestoneLink" class="btn btn-sm btn-secondary" href="https://github.com/hongmaple0820/skills/milestones" target="_blank" rel="noopener" data-i18n="milestoneOpen">前往 GitHub Milestones ↗</a>
+            </div>
+          </div>
+          <p id="milestoneStatus" class="milestone-status mono" aria-live="polite"></p>
+          <div id="milestoneList" class="milestone-list"></div>
+          <p class="milestone-note mono" data-i18n="milestoneFootnote">Source: https://api.github.com/repos/hongmaple0820/skills/milestones</p>
+        </div>
       </div>
     </section>
 
-    <section id="changelog" class="section">
-      <div class="sec-head">
-        <span class="sec-num">04 / CHANGELOG</span>
-        <h2 data-i18n="sec.changelog">版本更新日志</h2>
+    <section id="changelog" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">05 / CHANGELOG</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="changelogTitle">版本更新日志</span></h2>
+            <p class="sec-desc" data-i18n="changelogDesc">
+              每个版本标题与站点 releases.js、package.json、CHANGELOG.md 保持三方一致。
+            </p>
+          </div>
+          <div class="head-actions">
+            <a class="btn btn-sm btn-secondary" href="#doc/changelog" data-open-doc="changelog" data-i18n="changelogOpenDoc">站内阅读 CHANGELOG.md</a>
+          </div>
+        </div>
+        <div id="changelogList" class="changelog-list"></div>
       </div>
-      <div id="changelogList" class="changelog-list"></div>
     </section>
 
     <section id="faq" class="section">
-      <div class="sec-head">
-        <span class="sec-num">05 / FAQ</span>
-        <h2 data-i18n="sec.faq">常见问题解答</h2>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">06 / FAQ</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="faqTitle">常见问题解答</span></h2>
+            <p class="sec-desc" data-i18n="faqDesc">
+              覆盖多 Skill 组成、与 scale-engine 分工、离线可用性、双托管部署及双轨商业授权边界。
+            </p>
+          </div>
+          <div class="head-actions">
+            <a class="btn btn-sm btn-secondary" href="#doc/faq" data-open-doc="faq" data-i18n="faqOpenDoc">站内阅读 FAQ.md</a>
+          </div>
+        </div>
+        <div id="faqList" class="faq-list"></div>
+        <p class="faq-note" data-i18n="faqNote">若以上未覆盖你的场景，可在下方留言板提交真实 Issue 或联系作者微信/邮箱。</p>
       </div>
-      <div id="faqList" class="faq-list"></div>
+    </section>
+
+    <section id="guestbook" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">07 / GUESTBOOK</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="guestbookTitle">公开留言板（GitHub + Gitee 实时聚合）</span></h2>
+            <p class="sec-desc" data-i18n="guestbookDesc">
+              纯静态站不伪造本地假数据：同时读取 GitHub（hongmaple0820/skills）与 Gitee（hongmaple/skills）带 [Guestbook] 前缀的真实公开 Issues，单源故障隔离并支持 403 自动回退 Search API。
+            </p>
+          </div>
+          <div class="head-actions">
+            <button id="guestbookRefresh" class="btn btn-sm btn-secondary" type="button" data-i18n="gbRefresh">刷新留言</button>
+          </div>
+        </div>
+
+        <div class="gb-grid">
+          <div class="gb-board">
+            <div class="gb-board-head mono">
+              <span data-i18n="gbBoardHead">REAL PUBLIC ISSUES · [Guestbook]</span>
+              <span id="guestbookCount" aria-live="polite"></span>
+            </div>
+            <div id="guestbookList" class="gb-list"></div>
+          </div>
+
+          <form id="guestbookForm" class="gb-form" novalidate>
+            <h3 data-i18n="gbFormTitle">发表公开留言</h3>
+            <fieldset class="gb-target">
+              <legend data-i18n="gbTargetLegend">发布通道</legend>
+              <div class="gb-target-options">
+                <label class="gb-target-opt is-active">
+                  <input type="radio" name="gbTarget" value="github" checked />
+                  <span>GitHub Issues</span>
+                </label>
+                <label class="gb-target-opt">
+                  <input type="radio" name="gbTarget" value="gitee" />
+                  <span>Gitee Issues</span>
+                </label>
+              </div>
+            </fieldset>
+            <label class="gb-field">
+              <span data-i18n="gbNameLabel">称呼（可选，留空匿名）</span>
+              <input id="gbName" type="text" maxlength="64" placeholder="例如：路过的架构师" data-i18n-placeholder="gbNamePlaceholder" />
+            </label>
+            <label class="gb-field">
+              <span data-i18n="gbMessageLabel">留言内容（必填）</span>
+              <textarea id="gbMessage" rows="4" maxlength="1000" required placeholder="想对 Maple Skills、某个 Skill 或工具链说的建议..." data-i18n-placeholder="gbMessagePlaceholder"></textarea>
+            </label>
+            <button id="guestbookSubmit" class="btn btn-primary" type="submit" data-i18n="gbSubmitGithub">在 GitHub 提交 Issue</button>
+            <p id="guestbookHint" class="gb-hint" aria-live="polite"></p>
+            <p class="gb-warn mono" data-i18n="gbPrivacyWarn">
+              提交后会跳转对应代码托管平台公开新建 Issue；Gitee 需登录后粘贴由本页自动复制的正文提交，不在此处收集任何 Token。
+            </p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <section id="community" class="section">
-      <div class="sec-head">
-        <span class="sec-num">06 / COMMUNITY</span>
-        <h2 data-i18n="sec.community">社区、作者与双轨许可</h2>
-      </div>
-      <div class="community-grid">
-        <div class="spec-card">
-          <h3 data-i18n="community.licenseTitle">Maple Skills Community License v2.0</h3>
-          <p data-i18n="community.licenseDesc">
-            ✅ 制品（插件包、Skill 产物、构建后文档站）个人与商业均免费使用；💼 源码再分发/白标托管商业使用需书面授权；📌 均须保留作者「鸿枫 / hongmaple」署名与上游链接。
-          </p>
-          <ul class="contact-list">
-            <li><strong data-i18n="community.authorLabel">作者：</strong>鸿枫 / <a href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener">hongmaple</a></li>
-            <li><strong data-i18n="community.authorSiteLabel">作者官网：</strong><a href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener">https://scale-os.hongmaple.top/</a></li>
-            <li><strong data-i18n="community.projectSiteLabel">项目官网：</strong><a href="https://hongmaple0820.github.io/skills/" target="_blank" rel="noopener">https://hongmaple0820.github.io/skills/</a></li>
-            <li><strong data-i18n="community.emailLabel">商业授权邮箱：</strong><code>2496155694@qq.com</code></li>
-            <li><strong>微信 / QQ：</strong><code>mapleCx330</code> / <code>2496155694</code> · <strong>QQ 群：</strong><code>628043364</code>（仅限技术交流）</li>
-            <li><strong>X / Bilibili：</strong><a href="https://x.com/hongmaple0820" target="_blank" rel="noopener">@hongmaple0820</a> · <a href="https://space.bilibili.com/435181713" target="_blank" rel="noopener">B 站主页</a></li>
-          </ul>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="sec-index">08 / COMMUNITY</span>
+            <h2 class="sec-title"><span class="hash">#</span><span data-i18n="communityTitle">社区、双轨许可与作者联系</span></h2>
+            <p class="sec-desc" data-i18n="communityDesc">
+              协议条文、作者联系方式、公开知识库、生态产品矩阵及自愿赞赏入口统一归档于此。
+            </p>
+          </div>
         </div>
-        <div class="spec-card qr-card">
-          <h3 data-i18n="community.wechatTitle">微信公众号「鸿枫技术栈」</h3>
-          <img
-            id="wechatQrImg"
-            src="assets/wechat-mp.png"
-            data-fallback-src="https://raw.githubusercontent.com/hongmaple0820/skills/main/site/assets/wechat-mp.png"
-            alt="微信公众号：鸿枫技术栈"
-            width="180"
-            height="180"
-          />
-          <p class="muted-note" data-i18n="community.qrHint">点击二维码可放大查看 · Copyright 2026 鸿枫 (hongmaple)</p>
+
+        <div class="community-grid">
+          <article class="info-card info-card-feature">
+            <p class="res-tag mono">LICENSE · COMMUNITY v2.0</p>
+            <h3 data-i18n="licTitle">Maple Skills Community License v2.0</h3>
+            <div class="license-split">
+              <div class="license-block">
+                <span class="license-block-tag mono" data-i18n="licFreeTag">FREE · ARTIFACTS</span>
+                <p data-i18n="licFreeDesc">✅ 直接使用已发布 npm 包、双宿主插件产物、Skill 包与生成站点（含商业公司内部使用）完全免费。</p>
+              </div>
+              <div class="license-block">
+                <span class="license-block-tag mono" data-i18n="licPaidTag">COMMERCIAL · SOURCE</span>
+                <p data-i18n="licPaidDesc">💼 对仓库源码进行二次开发再分发、白标打包或商业 SaaS 托管售卖须联系作者取得书面授权。</p>
+              </div>
+            </div>
+            <p class="license-note" data-i18n="licAttrNote">📌 两种情形均须保留「鸿枫 (hongmaple)」署名、LICENSE 文件与上游仓库链接。</p>
+            <a class="btn btn-sm btn-secondary" href="#doc/license" data-open-doc="license" data-i18n="licOpenBtn">站内阅读完整 LICENSE 条款</a>
+          </article>
+
+          <article class="info-card">
+            <p class="res-tag mono">AUTHOR · HONGMAPLE</p>
+            <h3 data-i18n="authorTitle">作者与官方联系渠道</h3>
+            <div class="contact-list">
+              <div class="contact-item">
+                <span class="contact-label mono" data-i18n="lblAuthor">作者</span>
+                <span class="contact-value">鸿枫 / <a href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener">hongmaple</a></span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label mono" data-i18n="lblAuthorSite">作者官网</span>
+                <span class="contact-value"><a href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener">https://scale-os.hongmaple.top/</a></span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label mono" data-i18n="lblProjectSite">项目官网</span>
+                <span class="contact-value"><a href="https://hongmaple0820.github.io/skills/" target="_blank" rel="noopener">https://hongmaple0820.github.io/skills/</a></span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label mono" data-i18n="lblEmail">商业授权邮箱</span>
+                <span class="contact-value"><a href="mailto:2496155694@qq.com">2496155694@qq.com</a></span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label mono" data-i18n="lblWechat">微信号 / QQ</span>
+                <span class="contact-value"><code>mapleCx330</code> · QQ <code>2496155694</code></span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label mono" data-i18n="lblQqGroup">QQ 技术交流群</span>
+                <span class="contact-value" data-i18n="valQqGroup">628043364（仅限技术交流，商业授权请走邮箱/官网/个人微信或 QQ）</span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label mono">X / Bilibili</span>
+                <span class="contact-value"><a href="https://x.com/hongmaple0820" target="_blank" rel="noopener">@hongmaple0820</a> · <a href="https://space.bilibili.com/435181713" target="_blank" rel="noopener" data-i18n="valBili">B 站主页</a></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <p class="res-tag mono">KNOWLEDGE BASE &amp; PRODUCTS</p>
+            <h3 data-i18n="kbTitle">公开知识库与生态产品</h3>
+            <p data-i18n="kbDesc">完整 AI Agent 工程化实践、研发规范与多产物协同手册全部归档在作者官网，欢迎查阅更多开源与生产力作品：</p>
+            <a class="btn btn-sm btn-primary" href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener" data-i18n="kbBtn">访问作者官网 · 公开知识库 ↗</a>
+            <ul class="product-list">
+              <li><span>→</span><a href="https://github.com/hongmaple0820/scale-engine" target="_blank" rel="noopener">SCALE Engine — 可执行 AI Agent 治理系统</a></li>
+              <li><span>→</span><a href="https://github.com/hongmaple0820/memloom" target="_blank" rel="noopener">Memloom — 跨 12+ 宿主零 SQLite 认知与程序记忆 OS</a></li>
+              <li><span>→</span><a href="https://github.com/hongmaple0820/magpie-plugin-pack" target="_blank" rel="noopener">Magpie Plugin Pack — 多端 CLI 与工具插件套装</a></li>
+              <li><span>→</span><a href="https://github.com/hongmaple0820/dsh-plugin-pack" target="_blank" rel="noopener">DSH Plugin Pack — 多宿主开发工作流插件集</a></li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <p class="res-tag mono">VOLUNTARY · QR CHANNELS</p>
+            <h3 data-i18n="qrCardTitle">自愿赞助与公众号「鸿枫技术栈」</h3>
+            <p data-i18n="qrCardDesc">所有核心能力与开源制品均免费开放；如帮你省下大量工程治理与排查时间，欢迎自愿支持维护或关注公众号获取更新（点击任意二维码可放大）：</p>
+            <div class="qr-grid">
+              <div class="qr-box" tabindex="0" role="button" data-qr-label="微信赞赏（自愿赞助）" data-i18n-aria="qrWxAria">
+                <img src="assets/wxPay.jpg" data-fallback-src="https://raw.githubusercontent.com/hongmaple0820/skills/main/site/assets/wxPay.jpg" alt="微信赞赏二维码" width="128" height="128" />
+                <div class="qr-caption" data-i18n="qrWxCap">微信赞赏</div>
+              </div>
+              <div class="qr-box" tabindex="0" role="button" data-qr-label="支付宝赞赏（自愿赞助）" data-i18n-aria="qrZfbAria">
+                <img src="assets/zfb.jpg" data-fallback-src="https://raw.githubusercontent.com/hongmaple0820/skills/main/site/assets/zfb.jpg" alt="支付宝赞赏二维码" width="128" height="128" />
+                <div class="qr-caption" data-i18n="qrZfbCap">支付宝赞赏</div>
+              </div>
+              <div class="qr-box" tabindex="0" role="button" data-qr-label="微信公众号：鸿枫技术栈" data-i18n-aria="qrMpAria">
+                <img src="assets/wechat-mp.png" data-fallback-src="https://raw.githubusercontent.com/hongmaple0820/skills/main/site/assets/wechat-mp.png" alt="微信公众号：鸿枫技术栈" width="128" height="128" />
+                <div class="qr-caption" data-i18n="qrMpCap">公众号 · 鸿枫技术栈</div>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="qrLightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
-    <img id="qrLightboxImg" alt="微信公众号：鸿枫技术栈" />
+  <footer class="site-footer">
+    <div class="container">
+      <div id="sitePulse" class="site-pulse" aria-live="polite">
+        <span class="pulse-tag mono">TELEMETRY · R10</span>
+        <div class="pulse-stats">
+          <span class="pulse-stat">
+            <span class="pulse-label" data-i18n="pulsePagePv">本页浏览</span>
+            <span id="vercount_value_page_pv" class="pulse-value">—</span>
+          </span>
+          <span class="pulse-stat">
+            <span class="pulse-label" data-i18n="pulseSitePv">全站访问</span>
+            <span id="vercount_value_site_pv" class="pulse-value">—</span>
+          </span>
+          <span class="pulse-stat">
+            <span class="pulse-label" data-i18n="pulseSiteUv">独立访客</span>
+            <span id="vercount_value_site_uv" class="pulse-value">—</span>
+          </span>
+        </div>
+        <a class="pulse-src" href="https://vercount.one/" target="_blank" rel="noopener" data-i18n="pulseSource">统计由 Vercount 提供（仅展示聚合计数，不采集留言内容）</a>
+      </div>
+      <div class="footer-inner">
+        <span>Copyright 2026 鸿枫 (hongmaple) · Maple Skills <span data-version>v1.2.0</span></span>
+        <div class="footer-links">
+          <a href="#catalog" data-i18n="navCatalog">10 项技能</a>
+          <a href="#learn" data-i18n="navLearn">教程</a>
+          <a href="#roadmap" data-i18n="navRoadmap">路线图</a>
+          <a href="#changelog" data-i18n="navChangelog">更新日志</a>
+          <a href="#faq" data-i18n="navFaq">FAQ</a>
+          <a href="#guestbook" data-i18n="navGuestbook">留言板</a>
+          <a href="#community" data-i18n="navCommunity">社区</a>
+          <a href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener" data-i18n="footerAuthorSite">作者官网</a>
+          <a href="https://github.com/hongmaple0820/skills" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="docViewer" class="doc-viewer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="docTitle">
+    <div class="doc-viewer-dialog">
+      <aside class="doc-sidebar">
+        <div class="doc-side-head">
+          <span class="doc-side-tag mono">IN-SITE DOCS · 10 SKILLS</span>
+          <strong data-i18n="docSideTitle">站内文档与技能阅读</strong>
+        </div>
+        <nav id="docNav" class="doc-nav" aria-label="Document list"></nav>
+      </aside>
+      <div class="doc-main">
+        <div class="doc-toolbar">
+          <div class="doc-meta">
+            <span id="docFile" class="doc-file mono"></span>
+            <h2 id="docTitle" class="doc-title"></h2>
+          </div>
+          <div class="doc-tools">
+            <a id="docSource" class="btn btn-sm btn-secondary" href="https://github.com/hongmaple0820/skills" target="_blank" rel="noopener" data-i18n="docOpenGithub">GitHub 原文 ↗</a>
+            <button id="docViewerClose" class="btn btn-sm btn-primary" type="button" data-i18n="docClose">关闭 (Esc)</button>
+          </div>
+        </div>
+        <article id="docBody" class="doc-body" tabindex="0"></article>
+      </div>
+    </div>
   </div>
 
-  <button id="backToTop" class="back-to-top" type="button" aria-label="返回顶部" hidden>↑</button>
+  <div id="qrLightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="QR code preview">
+    <div class="lightbox-dialog">
+      <button id="qrLightboxClose" class="btn btn-sm btn-secondary lightbox-close" type="button" aria-label="Close">✕</button>
+      <img id="qrLightboxImg" src="" alt="" />
+      <p id="qrLightboxCaption" class="muted-note mono"></p>
+    </div>
+  </div>
+
+  <div id="quickJump" class="quick-jump" aria-label="Page quick navigation">
+    <button id="jumpTop" class="quick-jump-btn is-at-edge" type="button" aria-label="回到顶部" data-i18n-aria="jumpTopAria">
+      <span class="quick-jump-icon" aria-hidden="true">↑</span>
+      <span class="quick-jump-label" data-i18n="jumpTop">顶部</span>
+    </button>
+    <button id="jumpBottom" class="quick-jump-btn" type="button" aria-label="直达底部" data-i18n-aria="jumpBottomAria">
+      <span class="quick-jump-icon" aria-hidden="true">↓</span>
+      <span class="quick-jump-label" data-i18n="jumpBottom">底部</span>
+    </button>
+  </div>
 
   <script src="releases.js"></script>
+  <script src="docs-manifest.js"></script>
   <script src="site.js"></script>
 </body>
 </html>

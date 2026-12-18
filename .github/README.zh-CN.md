@@ -4,22 +4,26 @@
 > **许可证**：[Maple Skills Community License v2.0](../LICENSE)（制品免费含商用 · 源码商用需授权）  
 > **作者官网**：https://scale-os.hongmaple.top/ · **项目官网**：https://hongmaple0820.github.io/skills/ · **商业授权**：`2496155694@qq.com`
 
-语言：[简体中文](README.zh-CN.md) · [English](README.md) · [根目录说明](../README.md) | 官网：<https://hongmaple0820.github.io/skills/> | [更新日志](../CHANGELOG.md) · [路线图](../ROADMAP.md)
+语言：[简体中文](README.zh-CN.md) · [English](README.md) · [根目录说明](../README.md) | 官网：<https://hongmaple0820.github.io/skills/> | [教程](../TUTORIALS.md) · [FAQ](../FAQ.md) · [更新日志](../CHANGELOG.md) · [路线图](../ROADMAP.md)
+
+![Maple Skills 结构示意图](../site/assets/preview-zh.svg)
+
+> *结构示意图 —— 实际 CLI 输出与官网能力目录随环境、语言和深浅主题自适应。*
 
 ---
 
 ## Monorepo 分层结构
 
-- `packages/agent-skills/` — Part A · 零依赖 AI Agent Skills 插件包（`maple-skills`，10 个核心技能）
+- `packages/agent-skills/` — Part A · 零依赖 AI Agent Skills 插件包（`@hongmaple0820/maple-skills`，10 个核心技能）
 - `apps/workflow-platform/` — Part B · Python Skills & Workflow 平台 v2.0（CLI / YAML 引擎 / 渲染器）
-- `site/` — 纯净零构建官网（GitHub Pages 与 Cloudflare Pages 直出）
-- `scripts/` & `.github/workflows/` — 分作用域 CI-First 发版、Secrets 初始化与双托管部署
+- `site/` — 纯净零构建官网（GitHub Pages 与 Cloudflare Pages 直出 + 站内文档阅读器）
+- `scripts/` & `.github/workflows/` — 分作用域 CI-First 发版、静态预渲染、Secrets 初始化与双托管部署
 
 ---
 
 ## Part A · Agent Skills & `maple-skills` 插件（10 个核心技能）
 
-遵循 `agentskills.io/v1` 规范的零依赖工程技能库（`packages/agent-skills/`），打包为 `maple-skills` 插件（`v1.2.0`），支持 **Antigravity** 与 **Claude Code** 等宿主一键部署与可发现性校验。详见 [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md)。
+遵循 `agentskills.io/v1` 规范的零依赖工程技能库（`packages/agent-skills/`），打包为 `maple-skills` 插件（`v1.2.0`），支持 **Antigravity** 与 **Claude Code** 等宿主一键部署与可发现性校验。详见 [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) 与包文档 [packages/agent-skills/README.zh-CN.md](../packages/agent-skills/README.zh-CN.md)。
 
 | Skill ID | 分类 | 定位 | 配套可执行审计脚本 |
 | :--- | :--- | :--- | :--- |
@@ -39,9 +43,11 @@
 ```bash
 npx @hongmaple0820/maple-skills install --target antigravity --target claude
 npx @hongmaple0820/maple-skills doctor --json
+node packages/agent-skills/scripts/build-package-docs.mjs --check
+node scripts/build-site-docs.mjs --check
 node packages/agent-skills/scripts/skills-health.mjs
 node packages/agent-skills/scripts/skills-health.mjs --negative-test
-node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
+node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs scripts/site-contract.test.mjs
 node scripts/release.mjs --dry-run --skip-tests
 node scripts/deploy-site.mjs --target both --project maple-skills --domain skills.hongmaple.top --dry-run
 node scripts/setup-secrets.mjs --dry-run
@@ -62,11 +68,27 @@ python -m pytest tests -q
 
 ---
 
+## 开源协议（双轨模型）
+
+- ✅ **免费——使用制品，无需任何授权**：使用已发布的插件包、Skills 产物与官网文档站点（含企业内部与商业项目）完全免费。
+- 💼 **付费——使用源码进行商业活动**：商业再分发、白标托管或售卖基于源码改造的衍生平台须获得书面授权。
+- 📌 **两种情形都适用（署名义务）**：保留 `LICENSE`、`Copyright 2026 鸿枫 (hongmaple)` 与上游链接。完整条款见 [LICENSE](../LICENSE)。
+
+---
+
+## 📚 知识库（公开）与 🧩 更多产品
+
+- **公开知识库**：<https://scale-os.hongmaple.top/> · 教程与问答：[TUTORIALS.md](../TUTORIALS.md) · [FAQ.md](../FAQ.md)
+- **更多产品**：[SCALE Engine](https://github.com/hongmaple0820/scale-engine) · [Memloom](https://github.com/hongmaple0820/memloom) · [Magpie Plugin Pack](https://github.com/hongmaple0820/magpie-plugin-pack) · [DSH Plugin Pack](https://github.com/hongmaple0820/dsh-plugin-pack)
+
+---
+
 ## 社区 / Community
 
 - **版权归属**：`Copyright 2026 鸿枫 (hongmaple)`
 - **作者官网（更多产品）**：https://scale-os.hongmaple.top/
-- **项目官网**：https://hongmaple0820.github.io/skills/（[能力目录](https://hongmaple0820.github.io/skills/#catalog) · [路线图](https://hongmaple0820.github.io/skills/#roadmap) · [更新日志](https://hongmaple0820.github.io/skills/#changelog) · [常见问题](https://hongmaple0820.github.io/skills/#faq)）
+- **项目官网**：https://hongmaple0820.github.io/skills/（[能力目录](https://hongmaple0820.github.io/skills/#catalog) · [实用教程](https://hongmaple0820.github.io/skills/#learn) · [路线图](https://hongmaple0820.github.io/skills/#roadmap) · [更新日志](https://hongmaple0820.github.io/skills/#changelog) · [FAQ](https://hongmaple0820.github.io/skills/#faq) · [留言板](https://hongmaple0820.github.io/skills/#guestbook) · [社区](https://hongmaple0820.github.io/skills/#community)）
+- **公开知识库**：https://scale-os.hongmaple.top/
 - **商业授权邮箱**：`2496155694@qq.com`
 - **微信 / QQ**：`mapleCx330` / `2496155694`
 - **QQ 技术交流群**：`628043364`（仅限技术交流，商业授权请走邮箱、官网或联系作者微信/QQ）
@@ -74,7 +96,11 @@ python -m pytest tests -q
 - **B 站（Bilibili）**：https://space.bilibili.com/435181713
 - **微信公众号**：「鸿枫技术栈」
 
-<img src="../site/assets/wechat-mp.png" alt="微信公众号：鸿枫技术栈" width="180">
+<p>
+  <img src="../site/assets/wechat-mp.png" alt="微信公众号：鸿枫技术栈" width="160">
+  <img src="../site/assets/wxPay.jpg" alt="微信赞赏码（自愿赞助）" width="160">
+  <img src="../site/assets/zfb.jpg" alt="支付宝赞赏码（自愿赞助）" width="160">
+</p>
 
 ---
 

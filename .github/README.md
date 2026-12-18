@@ -4,22 +4,26 @@
 > **License:** [Maple Skills Community License v2.0](../LICENSE) (published artifacts free including commercial use; commercial source use requires authorization)  
 > **Author Website:** https://scale-os.hongmaple.top/ · **Project Website:** https://hongmaple0820.github.io/skills/ · **Commercial Licensing:** `2496155694@qq.com`
 
-Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root README](../README.md) | Docs Portal: <https://hongmaple0820.github.io/skills/> | [Changelog](../CHANGELOG.md) · [Roadmap](../ROADMAP.md)
+Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root README](../README.md) | Website: <https://hongmaple0820.github.io/skills/> | [Tutorials](../TUTORIALS.md) · [FAQ](../FAQ.md) · [Changelog](../CHANGELOG.md) · [Roadmap](../ROADMAP.md)
+
+![Maple Skills Schematic Diagram](../site/assets/preview-en.svg)
+
+> *Schematic Diagram — Live CLI outputs and portal cards adapt to your workspace, locale, and theme.*
 
 ---
 
 ## Monorepo Layout
 
-- `packages/agent-skills/` — Part A · Zero-dependency AI Agent Skills plugin (`maple-skills`, 10 core skills)
+- `packages/agent-skills/` — Part A · Zero-dependency AI Agent Skills plugin (`@hongmaple0820/maple-skills`, 10 core skills)
 - `apps/workflow-platform/` — Part B · Python Skills & Workflow Platform v2.0 (CLI, YAML engine, renderers)
-- `site/` — Zero-build public website (GitHub Pages & Cloudflare Pages)
-- `scripts/` & `.github/workflows/` — Scoped CI-first release, secrets bootstrapping, and dual-host deploy
+- `site/` — Zero-build public portal (GitHub Pages & Cloudflare Pages + in-site Markdown doc reader)
+- `scripts/` & `.github/workflows/` — CI-first release pipeline, static doc pre-renderer, secrets bootstrapping, and dual-host deploy
 
 ---
 
 ## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (10 Core Skills)
 
-Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md).
+Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
 
 | Skill ID | Category | Focus | Audit Script |
 | :--- | :--- | :--- | :--- |
@@ -34,15 +38,17 @@ Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant wit
 | [`promo-video-2k`](../packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding & dual-track TTS QA | `scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](../packages/agent-skills/skills/code-motion-video/SKILL.md) | `media` | Sandboxed SVG/Canvas motion graphics & high-DPI Chinese infographics | `evals/triggers.json` |
 
-### Install, Release & Dual-Host Website Deploy (Node >= 18)
+### Install, Audits, Release & Dual-Host Website Deploy (Node >= 18)
 
 ```bash
 npx @hongmaple0820/maple-skills install --target antigravity --target claude
 npx @hongmaple0820/maple-skills doctor --json
+node packages/agent-skills/scripts/build-package-docs.mjs --check
+node scripts/build-site-docs.mjs --check
 node packages/agent-skills/scripts/skills-health.mjs
 node packages/agent-skills/scripts/skills-health.mjs --negative-test
 node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
-node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
+node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs scripts/site-contract.test.mjs
 node scripts/release.mjs --dry-run --skip-tests
 node scripts/deploy-site.mjs --target both --project maple-skills --domain skills.hongmaple.top --dry-run
 node scripts/setup-secrets.mjs --dry-run
@@ -63,6 +69,13 @@ python -m pytest tests -q
 
 ---
 
+## Telemetry & Guestbook Architecture (R10)
+
+- **Site Telemetry:** The static portal uses **Vercount** (public aggregate counter with primary `events.vercount.one/js` -> fallback `cn.vercount.one/js`, degrading cleanly to `—` on unreachable networks). No hardcoded counters or `localStorage` inflation.
+- **Guestbook:** Aggregates real public `[Guestbook]` issues across GitHub (`hongmaple0820/skills`) and Gitee (`hongmaple/skills`) with single-source failure isolation and GitHub 403 Search API fallback.
+
+---
+
 ## License Summary
 
 - ✅ **Free — Artifact Usage:** Use published plugin packages, skills, and generated docs sites free (including commercial projects).
@@ -71,11 +84,19 @@ python -m pytest tests -q
 
 ---
 
+## 📚 Public Knowledge Base & 🧩 More Products
+
+- **Public Knowledge Base:** <https://scale-os.hongmaple.top/> · Repo Guides: [TUTORIALS.md](../TUTORIALS.md) · [FAQ.md](../FAQ.md)
+- **More Products:** [SCALE Engine](https://github.com/hongmaple0820/scale-engine) · [Memloom](https://github.com/hongmaple0820/memloom) · [Magpie Plugin Pack](https://github.com/hongmaple0820/magpie-plugin-pack) · [DSH Plugin Pack](https://github.com/hongmaple0820/dsh-plugin-pack)
+
+---
+
 ## Community
 
 - **Copyright:** `Copyright 2026 鸿枫 (hongmaple)`
 - **Author Website (More Products):** https://scale-os.hongmaple.top/
-- **Project Website:** https://hongmaple0820.github.io/skills/ ([Catalog](https://hongmaple0820.github.io/skills/#catalog) · [Roadmap](https://hongmaple0820.github.io/skills/#roadmap) · [Changelog](https://hongmaple0820.github.io/skills/#changelog) · [FAQ](https://hongmaple0820.github.io/skills/#faq))
+- **Project Website:** https://hongmaple0820.github.io/skills/ ([Catalog](https://hongmaple0820.github.io/skills/#catalog) · [Tutorials](https://hongmaple0820.github.io/skills/#learn) · [Roadmap](https://hongmaple0820.github.io/skills/#roadmap) · [Changelog](https://hongmaple0820.github.io/skills/#changelog) · [FAQ](https://hongmaple0820.github.io/skills/#faq) · [Guestbook](https://hongmaple0820.github.io/skills/#guestbook) · [Community](https://hongmaple0820.github.io/skills/#community))
+- **Public Knowledge Base:** https://scale-os.hongmaple.top/
 - **Commercial Licensing:** `2496155694@qq.com`
 - **WeChat / QQ:** `mapleCx330` / `2496155694`
 - **QQ Group:** `628043364` (technical discussion only)
@@ -83,7 +104,11 @@ python -m pytest tests -q
 - **Bilibili:** https://space.bilibili.com/435181713
 - **WeChat Official Account:** 鸿枫技术栈
 
-<img src="../site/assets/wechat-mp.png" alt="WeChat Official Account: 鸿枫技术栈" width="180">
+<p>
+  <img src="../site/assets/wechat-mp.png" alt="WeChat Official Account: 鸿枫技术栈" width="160">
+  <img src="../site/assets/wxPay.jpg" alt="WeChat Pay QR (Voluntary Sponsorship)" width="160">
+  <img src="../site/assets/zfb.jpg" alt="Alipay QR (Voluntary Sponsorship)" width="160">
+</p>
 
 ---
 

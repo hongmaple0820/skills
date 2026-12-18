@@ -71,6 +71,14 @@ function buildPluginDist(catalog, dryCheck) {
     if (fs.existsSync(path.join(ROOT, 'LICENSE'))) {
       fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(distDir, 'LICENSE'));
     }
+    for (const docFile of ['README.md', 'README.zh-CN.md', 'SKILLS_INDEX.md']) {
+      if (fs.existsSync(path.join(ROOT, docFile))) {
+        fs.copyFileSync(path.join(ROOT, docFile), path.join(distDir, docFile));
+      }
+    }
+    if (fs.existsSync(path.join(ROOT, 'assets'))) {
+      copyFilteredDir(path.join(ROOT, 'assets'), path.join(distDir, 'assets'), false);
+    }
     for (const s of skills) {
       const srcSkill = path.join(ROOT, 'skills', s.id);
       if (!fs.existsSync(srcSkill)) continue;

@@ -156,8 +156,8 @@ function stageLightweightPreflightPack(root, version) {
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(stageDir, { recursive: true });
 
-  const pkgEntries = ['package.json', 'bin', 'plugin.json', '.claude-plugin', 'LICENSE', 'README.md', 'README.zh-CN.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'skills'];
-  const rootEntries = ['AGENTS.md', 'CHANGELOG.md', 'ROADMAP.md'];
+  const pkgEntries = ['package.json', 'bin', 'plugin.json', '.claude-plugin', 'LICENSE', 'README.md', 'README.zh-CN.md', 'assets', 'SKILLS_INDEX.md', 'skills-catalog.json', 'skills'];
+  const rootEntries = ['AGENTS.md', 'CHANGELOG.md', 'ROADMAP.md', 'TUTORIALS.md', 'FAQ.md'];
   let totalBytes = 0;
   let fileCount = 0;
 
@@ -204,7 +204,7 @@ function stageLightweightPreflightPack(root, version) {
     npmTarBytes = Number(entry?.size || 0);
     if (npmFileCount === 0) throw new Error('npm pack --dry-run 未包含任何文件');
     if (npmTarBytes > MAX_BUNDLE_BYTES) throw new Error(`npm tarball 超限: ${npmTarBytes} > ${MAX_BUNDLE_BYTES}`);
-    const requiredTar = ['package.json', 'LICENSE', 'plugin.json', 'bin/maple-skills.mjs', 'README.md', 'README.zh-CN.md'];
+    const requiredTar = ['package.json', 'LICENSE', 'plugin.json', 'bin/maple-skills.mjs', 'README.md', 'README.zh-CN.md', 'assets/preview-en.svg', 'assets/preview-zh.svg', 'assets/wechat-mp.png'];
     const missingTar = requiredTar.filter((p) => !packedFiles.includes(p));
     if (missingTar.length) throw new Error(`npm pack 缺少必需文件: ${missingTar.join(', ')}`);
     const leakedTar = packedFiles.filter((p) => /\.local\.|evals\/fixtures\//i.test(p));

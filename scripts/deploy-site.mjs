@@ -19,6 +19,7 @@ function parseArgs(argv) {
     target: 'github-pages',
     project: 'maple-skills',
     domain: '',
+    pagesDomain: '',
     dir: path.join(REPO_ROOT, 'site'),
     verifyUrl: '',
     dryRun: false,
@@ -33,6 +34,7 @@ function parseArgs(argv) {
     else if (a === '--target' && argv[i + 1]) opts.target = String(argv[++i]).trim().toLowerCase();
     else if (a === '--project' && argv[i + 1]) opts.project = String(argv[++i]).trim();
     else if (a === '--domain' && argv[i + 1]) opts.domain = String(argv[++i]).trim();
+    else if (a === '--pages-domain' && argv[i + 1]) opts.pagesDomain = String(argv[++i]).trim();
     else if (a === '--dir' && argv[i + 1]) opts.dir = path.resolve(argv[++i]);
     else if (a === '--verify-url' && argv[i + 1]) opts.verifyUrl = String(argv[++i]).trim();
     else throw new Error(`未知参数: ${a}`);
@@ -86,22 +88,24 @@ async function executeCloudflareTarget(opts, steps) {
 }
 
 async function executeGithubPagesTarget(opts, steps) {
+  // --domain 专指 Cloudflare 主站；GitHub Pages 镜像的 CNAME 用 --pages-domain 单独指定。
+  const pagesDomain = opts.pagesDomain || (opts.target === 'github-pages' ? opts.domain : '');
   const mirrorUrl =
-    opts.target === 'github-pages' && opts.verifyUrl
+    opts.verifyUrl
       ? opts.verifyUrl
-      : opts.target === 'github-pages' && opts.domain
-        ? `https://${opts.domain}/`
+      : pagesDomain
+        ? `https://${pagesDomain}/`
         : 'https://hongmaple0820.github.io/skills/';
   steps.push(`[GitHub Pages] 校验发布目录 ${path.relative(REPO_ROOT, opts.dir) || '.'}/index.html 存在`);
-  if (opts.target === 'github-pages' && opts.domain) {
-    steps.push(`[GitHub Pages] 配置自定义域名 CNAME: ${opts.domain}`);
+  if (pagesDomain) {
+    steps.push(`[GitHub Pages] 配置自定义域名 CNAME: ${pagesDomain}`);
   }
   steps.push('[GitHub Pages] 触发 GitHub Pages workflow (.github/workflows/pages.yml)');
   steps.push(`[GitHub Pages] HTTPS 200 核验: ${mirrorUrl}`);
 
   if (!opts.dryRun) {
-    if (opts.target === 'github-pages' && opts.domain) {
-      fs.writeFileSync(path.join(opts.dir, 'CNAME'), `${opts.domain}\n`, 'utf8');
+    if (pagesDomain) {
+      fs.writeFileSync(path.join(opts.dir, 'CNAME'), `${pagesDomain}\n`, 'utf8');
     }
     runCmd('gh', ['workflow', 'run', 'pages.yml', '--repo', 'hongmaple0820/skills']);
     const check = await verifyHttps200(mirrorUrl);
@@ -113,7 +117,7 @@ async function executeGithubPagesTarget(opts, steps) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('用法: node scripts/deploy-site.mjs --target <github-pages|cloudflare|both> [--project <name>] [--domain <fqdn>] [--dir <site>] [--verify-url <url>] [--dry-run] [--json]');
+    console.log('用法: node scripts/deploy-site.mjs --target <github-pages|cloudflare|both> [--project <name>] [--domain <cf-fqdn>] [--pages-domain <pages-fqdn>] [--dir <site>] [--verify-url <url>] [--dry-run] [--json]');
     return;
   }
 

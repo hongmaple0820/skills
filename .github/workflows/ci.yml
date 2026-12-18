@@ -14,6 +14,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Verify pre-rendered site & package docs
+        run: |
+          node packages/agent-skills/scripts/build-package-docs.mjs --check
+          node scripts/build-site-docs.mjs --check
       - name: Run agent-skills health gate
         run: node packages/agent-skills/scripts/skills-health.mjs
       - name: Run negative self-tests
@@ -22,8 +26,8 @@ jobs:
         run: node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
       - name: Run public site FE design audit
         run: node packages/agent-skills/skills/fe-design-discipline/scripts/fe-design-audit.mjs --root .
-      - name: Run release & secrets unit tests
-        run: node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
+      - name: Run release, secrets & site contract tests
+        run: node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs scripts/site-contract.test.mjs
 
   python-tests:
     name: Python Workflow Platform Tests

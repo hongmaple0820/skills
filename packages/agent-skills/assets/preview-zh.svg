@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Maple Skills v1.2.0 — 10 项工程技能与双宿主架构（结构示意图）">
+  <rect width="960" height="540" fill="#f4efe3"/>
+  <rect x="16" y="16" width="928" height="508" rx="14" fill="#ece5d5" stroke="#cfc6b2" stroke-width="1.5"/>
+  <text x="36" y="54" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#1c2b25">Maple Skills v1.2.0 — 10 项工程技能与双宿主架构（结构示意图）</text>
+  <text x="36" y="80" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#9f2f21">结构示意图 · 零 npm 依赖（Node >= 18）· Antigravity & Claude Code 自动发现与静态审计</text>
+  <line x1="36" y1="96" x2="924" y2="96" stroke="#cfc6b2" stroke-width="1"/>
+  <rect x="36" y="112" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="124" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="138" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">ENGINEERING</text>
+  <text x="140" y="138" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">maple-dev-playbook (v2.2.0)</text>
+  <text x="48" y="159" font-family="sans-serif" font-size="11.5" fill="#4b5a53">跨项目端到端工程开发与发版指南</text>
+  <rect x="488" y="112" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="124" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="138" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">MEDIA</text>
+  <text x="592" y="138" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">promo-video-2k (v1.1.0)</text>
+  <text x="500" y="159" font-family="sans-serif" font-size="11.5" fill="#4b5a53">2K 产品宣传片自动化制作工坊</text>
+  <rect x="36" y="184" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="196" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="210" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">MEDIA</text>
+  <text x="140" y="210" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">code-motion-video (v1.0.0)</text>
+  <text x="48" y="231" font-family="sans-serif" font-size="11.5" fill="#4b5a53">代码动效视频与高清中文矢量信息图规范</text>
+  <rect x="488" y="184" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="196" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="210" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">RELEASE</text>
+  <text x="592" y="210" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">open-source-release-surface (v1.2.0)</text>
+  <text x="500" y="231" font-family="sans-serif" font-size="11.5" fill="#4b5a53">开源发布面 R1–R12 升级与门禁审计</text>
+  <rect x="36" y="256" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="268" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="282" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">ARCHITECTURE</text>
+  <text x="140" y="282" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">multi-provider-architect (v1.0.0)</text>
+  <text x="48" y="303" font-family="sans-serif" font-size="11.5" fill="#4b5a53">多供应商容错与能力分级设计器</text>
+  <rect x="488" y="256" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="268" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="282" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">DESIGN</text>
+  <text x="592" y="282" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">fe-design-discipline (v2.0.0)</text>
+  <text x="500" y="303" font-family="sans-serif" font-size="11.5" fill="#4b5a53">去 AI 模板味、多端交互与前端安全规范</text>
+  <rect x="36" y="328" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="340" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="354" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">TESTING</text>
+  <text x="140" y="354" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">computer-use-and-e2e (v1.0.0)</text>
+  <text x="48" y="375" font-family="sans-serif" font-size="11.5" fill="#4b5a53">跨系统电脑控制与端到端自动化验收</text>
+  <rect x="488" y="328" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="340" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="354" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">WORKFLOW</text>
+  <text x="592" y="354" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">agentic-workflow-and-swarm (v1.0.0)</text>
+  <text x="500" y="375" font-family="sans-serif" font-size="11.5" fill="#4b5a53">百倍效能智能体工作流与多 Agent 治理</text>
+  <rect x="36" y="400" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="46" y="412" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="88" y="426" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">BACKEND</text>
+  <text x="140" y="426" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">enterprise-backend-architect (v1.0.0)</text>
+  <text x="48" y="447" font-family="sans-serif" font-size="11.5" fill="#4b5a53">企业级后端多语言架构、安全与分布式规范</text>
+  <rect x="488" y="400" width="436" height="60" rx="8" fill="#ffffff" stroke="#cfc6b2" stroke-width="1.2"/>
+  <rect x="498" y="412" width="84" height="20" rx="4" fill="#9f2f21"/>
+  <text x="540" y="426" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#f4efe3">OPERATIONS</text>
+  <text x="592" y="426" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#1c2b25">ops-telemetry-and-hygiene (v1.0.0)</text>
+  <text x="500" y="447" font-family="sans-serif" font-size="11.5" fill="#4b5a53">全端数据统计、可观测性与生产运维清理</text>
+  <line x1="36" y1="478" x2="924" y2="478" stroke="#cfc6b2" stroke-width="1"/>
+  <text x="36" y="502" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#4b5a53">示意图 — 实际命令输出与站点卡片随本地环境及主题/语言自适应</text>
+  <text x="924" y="502" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9f2f21">https://hongmaple0820.github.io/skills/</text>
+</svg>
