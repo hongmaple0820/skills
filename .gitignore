@@ -29,3 +29,6 @@ _verify_registry.py
 *.local.md
 *.local.json
 dist/
+
+# Generated media render outputs
+data/media/
