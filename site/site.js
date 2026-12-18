@@ -63,6 +63,13 @@
       zh: { title: '2K 产品宣传片自动化工坊', desc: '2560x1440 CDP Q96 录屏、GPU NVENC 编码与双轨 TTS 响度质检闭环。' },
       en: { title: '2K Promo Video Studio & QA', desc: '2560x1440 CDP screencast, GPU NVENC encoding, and dual-track TTS loudness verification.' },
     },
+    {
+      id: 'code-motion-video',
+      category: 'media',
+      script: 'evals/triggers.json',
+      zh: { title: '代码动效视频与矢量信息图', desc: '沙箱 SVG/Canvas 代码动效渲染、KPI 仪表盘、数据对比动画与高清中文信息图。' },
+      en: { title: 'Code-Motion Graphics & Infographics', desc: 'Sandboxed SVG/Canvas motion graphics, KPI cards, kinetic typography, and high-DPI Chinese infographics.' },
+    },
   ];
 
   const FAQS = [
@@ -75,8 +82,8 @@
       en: { q: 'Why enforce CI-First release and SHA256SUMS.txt verification?', a: 'Lightweight local preflight catches issues early, CI builds release assets on tags, and verifyGithubReleaseAssets blocks downstream publishing on any missing entry or HTTP 404.' },
     },
     {
-      zh: { q: '网站部署支持哪些托管方式？', a: '同时支持 GitHub Pages（docs/ 零构建直出）和 Cloudflare 直接部署 + 自定义域名（无 Wrangler 配置默认走 cf CLI，有 wrangler.toml/jsonc 时走 wrangler）。' },
-      en: { q: 'Which hosting targets are supported for the docs site?', a: 'Both zero-build GitHub Pages (docs/) and Cloudflare direct deploy with custom domains (cf CLI by default, or wrangler when a Wrangler config file exists).' },
+      zh: { q: '网站部署支持哪些托管方式？', a: '静态官网已独立隔离在 site/ 目录，同时支持 GitHub Pages 与 Cloudflare 直接部署 + 自定义域名（无 Wrangler 配置默认走 cf CLI，有 wrangler.toml/jsonc 时走 wrangler）。' },
+      en: { q: 'Which hosting targets are supported for the docs site?', a: 'The public portal is isolated in site/ and supports both GitHub Pages and Cloudflare direct deploy with custom domains (cf CLI by default, or wrangler when a Wrangler config file exists).' },
     },
     {
       zh: { q: '个人或公司使用受什么协议约束？', a: '采用 Maple Skills Community License v2.0：直接安装使用发布的插件包与技能产物（含商业项目内部使用）全部免费；若对源码进行商业再分发或白标托管售卖，须取得书面授权。' },
@@ -98,7 +105,7 @@
       'hero.ctaInstall': '快速安装与部署',
       'hero.ctaRepo': 'GitHub 源码仓',
       'hero.ctaAuthor': '作者官网 · scale-os',
-      'sec.catalog': '9 个核心工程技能与静态门禁',
+      'sec.catalog': '10 个核心工程技能与静态门禁',
       'sec.install': '安装插件、CI-First 发版与双托管部署',
       'sec.roadmap': '演进路线图与 GitHub Milestones 镜像',
       'sec.changelog': '版本更新日志',
@@ -135,7 +142,7 @@
       'hero.ctaInstall': 'Quick Install & Deploy',
       'hero.ctaRepo': 'GitHub Repository',
       'hero.ctaAuthor': 'Author Site · scale-os',
-      'sec.catalog': '9 Core Engineering Skills & Static Audits',
+      'sec.catalog': '10 Core Engineering Skills & Static Audits',
       'sec.install': 'Plugin Install, CI-First Release & Dual Hosting',
       'sec.roadmap': 'Roadmap & GitHub Milestones Mirror',
       'sec.changelog': 'Changelog',

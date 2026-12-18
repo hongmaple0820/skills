@@ -6,7 +6,7 @@
 
 ## Now（进行中）
 
-- **全双语零构建官网与 CI-First 发版闭环 / Zero-Build Bilingual Portal & CI-First Release**（`[WIP]` / active）：上线工程手册风官网（`docs/index.html`），并固化 GitHub Pages 与 Cloudflare（`cf` CLI / `wrangler`）双托管自动部署与自定义域名校验。
+- **全双语零构建官网与 CI-First 发版闭环 / Zero-Build Bilingual Portal & CI-First Release**（`[WIP]` / active）：上线工程手册风官网（`site/index.html`），并固化 GitHub Pages 与 Cloudflare（`cf` CLI / `wrangler`）双托管自动部署与自定义域名校验。
 - **跨平台全局技能目录防反弹治理 / Idempotent Multi-Root Skill Hygiene**（`[WIP]` / active）：完善 `curate-global-skills.mjs --preset all` 与客户端同步冲突隔离，守护宿主的上下文预算。
 
 ## Next（近期规划）

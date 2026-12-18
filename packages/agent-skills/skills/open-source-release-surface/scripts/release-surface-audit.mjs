@@ -135,7 +135,7 @@ export function runReleaseSurfaceAudit(root) {
   );
 
   // 3. R4 Legacy naming / terms scan
-  const scanRelFiles = ['README.md', 'README.zh-CN.md', '.github/README.md', '.github/README.zh-CN.md', 'docs/index.html', 'docs/site.js'];
+  const scanRelFiles = ['README.md', 'README.zh-CN.md', '.github/README.md', '.github/README.zh-CN.md', 'docs/index.html', 'docs/site.js', 'site/index.html', 'site/site.js'];
   const legacyHits = [];
   for (const rel of scanRelFiles) {
     const txt = readText(path.join(root, rel));
@@ -153,19 +153,31 @@ export function runReleaseSurfaceAudit(root) {
   // 4. R6 / R9 ROADMAP.md, CHANGELOG.md & 3-way version sync
   const hasRoadmap = fs.existsSync(path.join(root, 'ROADMAP.md'));
   const clRaw = readText(path.join(root, 'CHANGELOG.md'));
-  const releasesJs = readText(path.join(root, 'docs', 'releases.js'));
+  const releasesJsRel = fs.existsSync(path.join(root, 'site', 'releases.js')) ? 'site/releases.js' : 'docs/releases.js';
+  const releasesJs = readText(path.join(root, releasesJsRel));
+  let verSrc = 'package.json';
   const pkgVer = (() => {
     if (pkg?.version) return String(pkg.version).trim();
-    const pluginRaw = readText(path.join(root, 'plugin.json'));
-    if (pluginRaw) {
+    const candidates = ['plugin.json', 'packages/agent-skills/plugin.json'];
+    const pkgsDir = path.join(root, 'packages');
+    if (fs.existsSync(pkgsDir) && fs.statSync(pkgsDir).isDirectory()) {
+      for (const e of fs.readdirSync(pkgsDir, { withFileTypes: true })) {
+        if (e.isDirectory()) candidates.push(`packages/${e.name}/plugin.json`);
+      }
+    }
+    for (const rel of [...new Set(candidates)]) {
+      const pluginRaw = readText(path.join(root, rel));
+      if (!pluginRaw) continue;
       try {
         const pJson = JSON.parse(pluginRaw);
-        if (pJson?.version) return String(pJson.version).trim();
+        if (pJson?.version) {
+          verSrc = rel;
+          return String(pJson.version).trim();
+        }
       } catch {}
     }
     return '';
   })();
-  const verSrc = pkg?.version ? 'package.json' : 'plugin.json';
   const clVerMatch = clRaw ? /^##\s+\[?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]?(?:\s|$)/m.exec(clRaw) : null;
   const clVer = clVerMatch ? clVerMatch[1] : '';
   const relJsMatch = releasesJs ? /\bcurrent\s*:\s*['"]v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)['"]/.exec(releasesJs) : null;
@@ -175,7 +187,7 @@ export function runReleaseSurfaceAudit(root) {
   if (!hasRoadmap) verIssues.push('缺少 ROADMAP.md');
   if (!clRaw) verIssues.push('缺少 CHANGELOG.md');
   if (pkgVer && clVer && pkgVer !== clVer) verIssues.push(`${verSrc} (v${pkgVer}) !== CHANGELOG.md (v${clVer})`);
-  if (pkgVer && relJsVer && pkgVer !== relJsVer) verIssues.push(`${verSrc} (v${pkgVer}) !== docs/releases.js#current (v${relJsVer})`);
+  if (pkgVer && relJsVer && pkgVer !== relJsVer) verIssues.push(`${verSrc} (v${pkgVer}) !== ${releasesJsRel}#current (v${relJsVer})`);
   add(
     'r6-r9-version-sync',
     'R6/R9 路线图/日志完备与版本三方一致',
@@ -183,11 +195,12 @@ export function runReleaseSurfaceAudit(root) {
     'error',
     verIssues.length
       ? verIssues.join('；')
-      : `ROADMAP.md & CHANGELOG.md 齐全 · 版本一致 v${pkgVer || clVer || 'N/A'}${relJsVer ? ' (含 docs/releases.js)' : ''}`
+      : `ROADMAP.md & CHANGELOG.md 齐全 · 版本一致 v${pkgVer || clVer || 'N/A'}${relJsVer ? ` (含 ${releasesJsRel})` : ''}`
   );
 
-  // 5. R3 / R5 / R10 Static website checks (docs/index.html)
-  const siteHtmlPath = path.join(root, 'docs', 'index.html');
+  // 5. R3 / R5 / R10 Static website checks (site/index.html or docs/index.html)
+  const siteDirRel = fs.existsSync(path.join(root, 'site', 'index.html')) ? 'site' : 'docs';
+  const siteHtmlPath = path.join(root, siteDirRel, 'index.html');
   const siteHtml = readText(siteHtmlPath);
   if (siteHtml) {
     const idCounts = new Map();
@@ -207,28 +220,30 @@ export function runReleaseSurfaceAudit(root) {
       'R3/R5/R10 官网 DOM 契约、二维码与核心锚点',
       siteIssues.length === 0,
       dupIds.length || lazyQr ? 'error' : 'warn',
-      siteIssues.length ? siteIssues.join('；') : `docs/index.html 无重复 id、二维码未懒加载、4 个核心锚点齐全`
+      siteIssues.length ? siteIssues.join('；') : `${siteDirRel}/index.html 无重复 id、二维码未懒加载、4 个核心锚点齐全`
     );
   } else {
-    add('r3-r10-docs-site', 'R3/R5/R10 官网 DOM 契约、二维码与核心锚点', true, 'info', '无 docs/index.html（跳过）');
+    add('r3-r10-docs-site', 'R3/R5/R10 官网 DOM 契约、二维码与核心锚点', true, 'info', '无 site/index.html 或 docs/index.html（跳过）');
   }
 
-  // 6. Temporary screenshot / seed residue inside docs/
-  const docsDir = path.join(root, 'docs');
+  // 6. Temporary screenshot / seed residue inside docs/ and site/
   const docsResidue = [];
-  if (fs.existsSync(docsDir) && fs.statSync(docsDir).isDirectory()) {
-    for (const e of fs.readdirSync(docsDir, { withFileTypes: true })) {
-      if (e.isFile() && /^(_tmp|_verify|_debug|shot-|screenshot-)/i.test(e.name)) {
-        docsResidue.push(`docs/${e.name}`);
+  for (const dirRel of ['docs', 'site']) {
+    const dPath = path.join(root, dirRel);
+    if (fs.existsSync(dPath) && fs.statSync(dPath).isDirectory()) {
+      for (const e of fs.readdirSync(dPath, { withFileTypes: true })) {
+        if (e.isFile() && /^(_tmp|_verify|_debug|shot-|screenshot-)/i.test(e.name)) {
+          docsResidue.push(`${dirRel}/${e.name}`);
+        }
       }
     }
   }
   add(
     'docs-residue',
-    '发布目录 docs/ 临时文件零残留',
+    '发布目录 site/ 与 docs/ 临时文件零残留',
     docsResidue.length === 0,
     'error',
-    docsResidue.length ? `docs/ 存在临时文件残留: ${docsResidue.join(', ')}` : 'docs/ 无临时截图或调试文件残留'
+    docsResidue.length ? `存在临时文件残留: ${docsResidue.join(', ')}` : 'site/ 与 docs/ 无临时截图或调试文件残留'
   );
 
   // 7. R12 CI-First release guard & dual-host deploy / setup-secrets scripts

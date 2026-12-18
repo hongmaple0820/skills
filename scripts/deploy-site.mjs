@@ -19,7 +19,7 @@ function parseArgs(argv) {
     target: 'github-pages',
     project: 'maple-skills',
     domain: '',
-    dir: path.join(REPO_ROOT, 'docs'),
+    dir: path.join(REPO_ROOT, 'site'),
     verifyUrl: '',
     dryRun: false,
     json: false,
@@ -61,7 +61,7 @@ async function verifyHttps200(url) {
 
 async function executeCloudflareTarget(opts, steps) {
   const toolUsed = detectCloudflareTool(REPO_ROOT);
-  const relDir = path.relative(REPO_ROOT, opts.dir) || 'docs';
+  const relDir = path.relative(REPO_ROOT, opts.dir) || 'site';
   const targetUrl = opts.verifyUrl || (opts.domain ? `https://${opts.domain}/` : `https://${opts.project}.pages.dev/`);
   if (toolUsed === 'cf') {
     steps.push(`[Cloudflare] 未检测到 Wrangler 配置文件，按全局规范选用 cf CLI 直接部署 ${relDir} -> ${opts.project}`);
@@ -113,7 +113,7 @@ async function executeGithubPagesTarget(opts, steps) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('用法: node scripts/deploy-site.mjs --target <github-pages|cloudflare|both> [--project <name>] [--domain <fqdn>] [--dir <docs>] [--verify-url <url>] [--dry-run] [--json]');
+    console.log('用法: node scripts/deploy-site.mjs --target <github-pages|cloudflare|both> [--project <name>] [--domain <fqdn>] [--dir <site>] [--verify-url <url>] [--dry-run] [--json]');
     return;
   }
 

@@ -13,11 +13,11 @@ window.MAPLE_SKILLS_RELEASES = {
         status: 'active',
         zh: {
           title: '全双语零构建官网与 CI-First 发版闭环',
-          desc: '上线工程手册风官网（docs/index.html），并固化 GitHub Pages 与 Cloudflare（cf CLI / wrangler）双托管自动部署与自定义域名校验。',
+          desc: '上线工程手册风官网（site/index.html），完成 packages/ 与 apps/ 物理隔离，并固化 GitHub Pages 与 Cloudflare 双托管自动部署校验。',
         },
         en: {
           title: 'Zero-Build Bilingual Portal & CI-First Release',
-          desc: 'Launch the engineering-manual website (docs/index.html) and standardize GitHub Pages + Cloudflare (cf CLI / wrangler) deploys with custom-domain checks.',
+          desc: 'Launch the engineering-manual website (site/index.html), isolate packages/ & apps/ in a clean Monorepo, and standardize GitHub Pages + Cloudflare deploys.',
         },
       },
       {
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_RELEASES = {
       zh: {
         tag: '当前版本',
         added: [
-          '新增零构建工程手册风双语官网（docs/index.html、site.css、site.js、releases.js），覆盖 9 个核心 Skill、安装部署、路线图筛选与 GitHub Milestones 只读镜像、FAQ、回顶及公众号二维码灯箱。',
+          '采用 Monorepo 三区隔离（packages/agent-skills、apps/workflow-platform、site/），并新增零构建工程手册风双语官网，覆盖 10 个核心 Skill、安装部署、路线图筛选与 GitHub Milestones 只读镜像、FAQ、回顶及公众号二维码灯箱。',
           '新增 enterprise-backend-architect（Java/Go/Node/Py/Rust 接口、幂等、防 SQL 注入与 RBAC、分布式锁/事务、多数据源与 HMAC 开放接口 + 6 项静态审计）与 ops-telemetry-and-hygiene（全端统计埋点、TraceID 日志脱敏、生产大表/OSS/容器清理与备份恢复演练 + 5 项静态审计）。',
           '补齐三份开源 README（含 .github/README.md 与 README.zh-CN.md）、ROADMAP.md 与 CHANGELOG.md，严格分列作者官网与项目官网。',
           '落地 R12 CI-First 发版防线与双托管部署流水线（scripts/release.mjs、release.ps1、scripts/release.test.mjs、scripts/deploy-site.mjs、deploy-site.ps1、scripts/setup-secrets.{mjs,cmd,test.mjs}、scripts/release-both.cmd、release.yml、pages.yml 与 deploy-cloudflare-pages.yml）。',
@@ -95,7 +95,7 @@ window.MAPLE_SKILLS_RELEASES = {
       en: {
         tag: 'Current',
         added: [
-          'Shipped zero-build engineering-manual bilingual website (docs/index.html, site.css, site.js, releases.js) featuring all 9 core skills, install & dual-deploy commands, roadmap status filtering, GitHub Milestones mirror, FAQ, back-to-top, and QR lightbox.',
+          'Adopted a cleanly isolated Monorepo layout (packages/agent-skills, apps/workflow-platform, site/) and shipped the zero-build bilingual portal featuring all 10 core skills, roadmap filtering, GitHub Milestones mirror, FAQ, back-to-top, and QR lightbox.',
           'Added enterprise-backend-architect (multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/transactions, multi-datasources, HMAC Open APIs + 6-rule audit) and ops-telemetry-and-hygiene (web/app analytics, JSON TraceID logs, retention cleanup & restore drills + 5-rule audit).',
           'Completed R2 three-README family (.github/README.md, .github/README.zh-CN.md), ROADMAP.md, and CHANGELOG.md with separated Author and Project Websites.',
           'Implemented R12 CI-First release guards, setup-secrets onboarding, and dual-host deploy pipeline (scripts/release.mjs, release.ps1, scripts/release.test.mjs, scripts/deploy-site.mjs, deploy-site.ps1, scripts/setup-secrets.{mjs,cmd,test.mjs}, scripts/release-both.cmd, release.yml, pages.yml, deploy-cloudflare-pages.yml).',

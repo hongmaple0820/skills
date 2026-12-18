@@ -16,12 +16,15 @@ test('waitCi defaults are enabled for github and split modes and disabled for pa
   assert.equal(parseArgs(['--mode', 'pack']).waitCi, false);
 });
 
-test('parses --no-wait-ci and --skip-release-verify overrides cleanly', () => {
-  const opts = parseArgs(['--mode', 'split', '--no-wait-ci', '--skip-release-verify', '--dry-run']);
+test('parses --no-wait-ci, --skip-release-verify, and --scope overrides cleanly', () => {
+  assert.equal(parseArgs([]).scope, 'all');
+  const opts = parseArgs(['--mode', 'split', '--scope', 'agent-skills', '--no-wait-ci', '--skip-release-verify', '--dry-run']);
   assert.equal(opts.mode, 'split');
+  assert.equal(opts.scope, 'agent-skills');
   assert.equal(opts.waitCi, false);
   assert.equal(opts.skipReleaseVerify, true);
   assert.equal(opts.dryRun, true);
+  assert.throws(() => parseArgs(['--scope', 'unknown']), /无效 --scope/);
 });
 
 test('verifyGithubReleaseAssets passes when SHA256SUMS.txt contains all required assets', async () => {

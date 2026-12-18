@@ -22,6 +22,9 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_REPO = 'hongmaple0820/skills';
 const MAX_BUNDLE_BYTES = 25 * 1024 * 1024;
 const VALID_MODES = new Set(['github', 'split', 'pack']);
+const VALID_SCOPES = new Set(['all', 'agent-skills', 'workflow-platform']);
+const AGENT_SKILLS_DIR = path.join(REPO_ROOT, 'packages', 'agent-skills');
+const WORKFLOW_APP_DIR = path.join(REPO_ROOT, 'apps', 'workflow-platform');
 
 export function REQUIRED_RELEASE_ASSETS_FOR(version) {
   return [`maple-skills-v${version}.zip`];
@@ -34,6 +37,7 @@ export function resolveDefaultWaitCi(mode) {
 export function parseArgs(argv) {
   const opts = {
     mode: 'github',
+    scope: 'all',
     dryRun: false,
     skipTests: false,
     waitCi: null,
@@ -52,10 +56,15 @@ export function parseArgs(argv) {
     else if (a === '--json') opts.json = true;
     else if (a === '--mode' && argv[i + 1]) opts.mode = String(argv[++i]).trim().toLowerCase();
     else if (a.startsWith('--mode=')) opts.mode = a.slice('--mode='.length).trim().toLowerCase();
+    else if (a === '--scope' && argv[i + 1]) opts.scope = String(argv[++i]).trim().toLowerCase();
+    else if (a.startsWith('--scope=')) opts.scope = a.slice('--scope='.length).trim().toLowerCase();
     else throw new Error(`未知参数: ${a}`);
   }
   if (!VALID_MODES.has(opts.mode)) {
     throw new Error(`无效 --mode "${opts.mode}"，允许值: github | split | pack`);
+  }
+  if (!VALID_SCOPES.has(opts.scope)) {
+    throw new Error(`无效 --scope "${opts.scope}"，允许值: all | agent-skills | workflow-platform`);
   }
   if (opts.waitCi === null) {
     opts.waitCi = resolveDefaultWaitCi(opts.mode);
@@ -121,7 +130,8 @@ function stageLightweightPreflightPack(root, version) {
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(stageDir, { recursive: true });
 
-  const copyEntries = ['plugin.json', '.claude-plugin', 'LICENSE', 'README.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'AGENTS.md', 'skills'];
+  const pkgEntries = ['plugin.json', '.claude-plugin', 'LICENSE', 'README.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'skills'];
+  const rootEntries = ['AGENTS.md', 'CHANGELOG.md', 'ROADMAP.md'];
   let totalBytes = 0;
   let fileCount = 0;
 
@@ -141,9 +151,14 @@ function stageLightweightPreflightPack(root, version) {
     }
   }
 
-  for (const rel of copyEntries) {
+  for (const rel of pkgEntries) {
+    const src = path.join(AGENT_SKILLS_DIR, rel);
+    if (!fs.existsSync(src)) throw new Error(`预检打包缺失白名单条目: packages/agent-skills/${rel}`);
+    copyClean(src, path.join(stageDir, rel));
+  }
+  for (const rel of rootEntries) {
     const src = path.join(root, rel);
-    if (!fs.existsSync(src)) throw new Error(`预检打包缺失白名单条目: ${rel}`);
+    if (!fs.existsSync(src)) throw new Error(`预检打包缺失根白名单条目: ${rel}`);
     copyClean(src, path.join(stageDir, rel));
   }
   if (totalBytes > MAX_BUNDLE_BYTES) {
@@ -156,11 +171,11 @@ function stageLightweightPreflightPack(root, version) {
 export async function runRelease(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   if (opts.help) {
-    console.log('用法: node scripts/release.mjs [--mode github|split|pack] [--dry-run] [--skip-tests] [--no-wait-ci] [--skip-release-verify] [--json]');
+    console.log('用法: node scripts/release.mjs [--mode github|split|pack] [--scope all|agent-skills|workflow-platform] [--dry-run] [--skip-tests] [--no-wait-ci] [--skip-release-verify] [--json]');
     return { ok: true, help: true };
   }
 
-  const pluginJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'plugin.json'), 'utf8'));
+  const pluginJson = JSON.parse(fs.readFileSync(path.join(AGENT_SKILLS_DIR, 'plugin.json'), 'utf8'));
   const version = String(pluginJson.version || '').trim();
   const tag = `v${version}`;
   const requiredAssets = REQUIRED_RELEASE_ASSETS_FOR(version);
@@ -174,15 +189,23 @@ export async function runRelease(argv = process.argv.slice(2)) {
   const hadDistBefore = fs.existsSync(preflightRoot);
 
   try {
-    log(`模式=${opts.mode} | 版本=${version} | 标签=${tag} | waitCi=${opts.waitCi} | dryRun=${opts.dryRun}`);
+    log(`模式=${opts.mode} | 范围=${opts.scope} | 版本=${version} | 标签=${tag} | waitCi=${opts.waitCi} | dryRun=${opts.dryRun}`);
 
     // 1. Fail-fast local checks + lightweight whitelist/size preflight pack
     if (!opts.skipTests) {
-      log('Step 1a: 运行本地健康检查、开源合规审计与发布单元测试...');
-      runCommand(process.execPath, ['scripts/skills-health.mjs']);
-      runCommand(process.execPath, ['scripts/skills-health.mjs', '--negative-test']);
-      runCommand(process.execPath, ['skills/open-source-release-surface/scripts/release-surface-audit.mjs', '--root', REPO_ROOT]);
-      runCommand(process.execPath, ['--test', '--test-reporter=spec', 'scripts/release.test.mjs']);
+      log('Step 1a: 运行 Monorepo 本地健康检查、开源合规审计与发布单元测试...');
+      if (opts.scope === 'all' || opts.scope === 'agent-skills') {
+        runCommand(process.execPath, ['packages/agent-skills/scripts/skills-health.mjs']);
+        runCommand(process.execPath, ['packages/agent-skills/scripts/skills-health.mjs', '--negative-test']);
+        runCommand(process.execPath, ['packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs', '--root', REPO_ROOT]);
+        runCommand(process.execPath, ['packages/agent-skills/skills/fe-design-discipline/scripts/fe-design-audit.mjs', '--root', REPO_ROOT]);
+      }
+      if (opts.scope === 'all' || opts.scope === 'workflow-platform') {
+        const pyExe = process.platform === 'win32' ? 'py' : 'python3';
+        const pyArgs = process.platform === 'win32' ? ['-3.12', '-m', 'pytest', 'tests', '-q'] : ['-m', 'pytest', 'tests', '-q'];
+        runCommand(pyExe, pyArgs, WORKFLOW_APP_DIR);
+      }
+      runCommand(process.execPath, ['--test', '--test-reporter=spec', 'scripts/release.test.mjs', 'scripts/setup-secrets.test.mjs']);
     } else {
       log('Step 1a: 按 --skip-tests 跳过前置测试');
     }

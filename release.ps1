@@ -12,6 +12,8 @@ Default behavior:
 param(
   [ValidateSet('github', 'split', 'pack')]
   [string]$Mode = 'github',
+  [ValidateSet('all', 'agent-skills', 'workflow-platform')]
+  [string]$Scope = 'all',
   [switch]$DryRun,
   [switch]$SkipTests,
   [switch]$NoWaitCi,
@@ -26,7 +28,7 @@ if (-not (Test-Path $scriptPath)) {
   exit 1
 }
 
-$nodeArgs = @($scriptPath, '--mode', $Mode)
+$nodeArgs = @($scriptPath, '--mode', $Mode, '--scope', $Scope)
 if ($DryRun) { $nodeArgs += '--dry-run' }
 if ($SkipTests) { $nodeArgs += '--skip-tests' }
 if ($NoWaitCi) { $nodeArgs += '--no-wait-ci' }

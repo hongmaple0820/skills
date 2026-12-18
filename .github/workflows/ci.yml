@@ -7,27 +7,30 @@ on:
 
 jobs:
   skills-health:
-    name: Agent Skills Health, Evals & Release Tests
+    name: Agent Skills Health, Evals & Monorepo Audits
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run skills health gate
-        run: node scripts/skills-health.mjs
+      - name: Run agent-skills health gate
+        run: node packages/agent-skills/scripts/skills-health.mjs
       - name: Run negative self-tests
-        run: node scripts/skills-health.mjs --negative-test
+        run: node packages/agent-skills/scripts/skills-health.mjs --negative-test
       - name: Run open-source release surface audit
-        run: node skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
-      - name: Run release defense tests
-        run: node --test --test-reporter=spec scripts/release.test.mjs
-      - name: Run setup-secrets unit tests
-        run: node --test --test-reporter=spec scripts/setup-secrets.test.mjs
+        run: node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
+      - name: Run public site FE design audit
+        run: node packages/agent-skills/skills/fe-design-discipline/scripts/fe-design-audit.mjs --root .
+      - name: Run release & secrets unit tests
+        run: node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
 
   python-tests:
-    name: Python Skills Platform Tests
+    name: Python Workflow Platform Tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/workflow-platform
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

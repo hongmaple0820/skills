@@ -90,6 +90,8 @@ function extractMediaBlocks(css) {
 function resolveTargetDir(opts) {
   if (opts.dir) return opts.dir;
   const base = opts.root || process.cwd();
+  const siteIndex = path.join(base, 'site', 'index.html');
+  if (fs.existsSync(siteIndex)) return path.join(base, 'site');
   const docsIndex = path.join(base, 'docs', 'index.html');
   if (fs.existsSync(docsIndex)) return path.join(base, 'docs');
   const srcStyles = path.join(base, 'src', 'styles');

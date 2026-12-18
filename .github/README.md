@@ -1,4 +1,4 @@
-# Maple Skills & Skills Platform
+# Maple Skills & Workflow Monorepo
 
 > **Author:** 鸿枫 / [hongmaple](https://scale-os.hongmaple.top/) · **Upstream:** [github.com/hongmaple0820/skills](https://github.com/hongmaple0820/skills)  
 > **License:** [Maple Skills Community License v2.0](../LICENSE) (published artifacts free including commercial use; commercial source use requires authorization)  
@@ -8,50 +8,53 @@ Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root READM
 
 ---
 
-## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (9 Core Skills)
+## Monorepo Layout
 
-Zero-dependency engineering skill suite compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [SKILLS_INDEX.md](../SKILLS_INDEX.md).
+- `packages/agent-skills/` — Part A · Zero-dependency AI Agent Skills plugin (`maple-skills`, 10 core skills)
+- `apps/workflow-platform/` — Part B · Python Skills & Workflow Platform v2.0 (CLI, YAML engine, renderers)
+- `site/` — Zero-build public website (GitHub Pages & Cloudflare Pages)
+- `scripts/` & `.github/workflows/` — Scoped CI-first release, secrets bootstrapping, and dual-host deploy
+
+---
+
+## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (10 Core Skills)
+
+Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md).
 
 | Skill ID | Category | Focus | Audit Script |
 | :--- | :--- | :--- | :--- |
-| [`maple-dev-playbook`](../skills/maple-dev-playbook/SKILL.md) | `engineering` | Cross-project delivery, CI-first release guards & dual-host deploy | `skills/maple-dev-playbook/scripts/workspace-audit.mjs` |
-| [`computer-use-and-e2e`](../skills/computer-use-and-e2e/SKILL.md) | `testing` | Cross-OS UIA/SoM computer use & OSWorld post-state E2E discipline | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
-| [`agentic-workflow-and-swarm`](../skills/agentic-workflow-and-swarm/SKILL.md) | `workflow` | SWE-agent ACI search, 3-tier memory, compiled prompts & Anti-MAST swarms | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
-| [`fe-design-discipline`](../skills/fe-design-discipline/SKILL.md) | `design` | Anti-template UI, multi-OS UX, double-submit/scroll locks & anti-scrape security | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
-| [`multi-provider-architect`](../skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 capability tiers, honest fallback intersections & cross-process smoke | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
-| [`enterprise-backend-architect`](../skills/enterprise-backend-architect/SKILL.md) | `backend` | Multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/tx & Open API HMAC | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
-| [`ops-telemetry-and-hygiene`](../skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | Web/app analytics, JSON TraceID logs, RED/USE alerts & retention cleanup | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
-| [`open-source-release-surface`](../skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R12 compliance, CI-first release & dual-host website audit | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
-| [`promo-video-2k`](../skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding & dual-track TTS QA | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
+| [`maple-dev-playbook`](../packages/agent-skills/skills/maple-dev-playbook/SKILL.md) | `engineering` | Cross-project delivery, CI-first release guards & dual-host deploy | `scripts/workspace-audit.mjs` |
+| [`computer-use-and-e2e`](../packages/agent-skills/skills/computer-use-and-e2e/SKILL.md) | `testing` | Cross-OS UIA/SoM computer use & OSWorld post-state E2E discipline | `scripts/e2e-aci-audit.mjs` |
+| [`agentic-workflow-and-swarm`](../packages/agent-skills/skills/agentic-workflow-and-swarm/SKILL.md) | `workflow` | SWE-agent ACI search, 3-tier memory, compiled prompts & Anti-MAST swarms | `scripts/workflow-contract-audit.mjs` |
+| [`fe-design-discipline`](../packages/agent-skills/skills/fe-design-discipline/SKILL.md) | `design` | Anti-template UI, multi-OS UX, double-submit/scroll locks & anti-scrape security | `scripts/fe-design-audit.mjs` |
+| [`multi-provider-architect`](../packages/agent-skills/skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 capability tiers, honest fallback intersections & cross-process smoke | `scripts/provider-config-audit.mjs` |
+| [`enterprise-backend-architect`](../packages/agent-skills/skills/enterprise-backend-architect/SKILL.md) | `backend` | Multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/tx & Open API HMAC | `scripts/backend-enterprise-audit.mjs` |
+| [`ops-telemetry-and-hygiene`](../packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | Web/app analytics, JSON TraceID logs, RED/USE alerts & retention cleanup | `scripts/ops-telemetry-audit.mjs` |
+| [`open-source-release-surface`](../packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R12 compliance, CI-first release & dual-host website audit | `scripts/release-surface-audit.mjs` |
+| [`promo-video-2k`](../packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding & dual-track TTS QA | `scripts/promo-qa-check.mjs` |
+| [`code-motion-video`](../packages/agent-skills/skills/code-motion-video/SKILL.md) | `media` | Sandboxed SVG/Canvas motion graphics & high-DPI Chinese infographics | `evals/triggers.json` |
 
 ### Install, Release & Dual-Host Website Deploy (Node >= 18)
 
 ```bash
-# Install dual-host plugin (Antigravity + Claude Code)
-node scripts/install-plugin.mjs --target antigravity --target claude
-
-# Run full health gate + negative self-tests + release-surface audit
-node scripts/skills-health.mjs
-node scripts/skills-health.mjs --negative-test
-node skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
-
-# CI-First Release & tests (local preflight -> push tag -> wait CI -> verify SHA256SUMS.txt)
-node --test --test-reporter=spec scripts/release.test.mjs
+node packages/agent-skills/scripts/install-plugin.mjs --target antigravity --target claude
+node packages/agent-skills/scripts/skills-health.mjs
+node packages/agent-skills/scripts/skills-health.mjs --negative-test
+node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
+node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
 node scripts/release.mjs --dry-run --skip-tests
-
-# Deploy project website (GitHub Pages, Cloudflare + Custom Domain, or both)
 node scripts/deploy-site.mjs --target both --project maple-skills --domain skills.hongmaple.top --dry-run
 node scripts/setup-secrets.mjs --dry-run
-node --test --test-reporter=spec scripts/setup-secrets.test.mjs
 ```
 
 ---
 
-## Part B · Python Skills Platform v2.0
+## Part B · Python Workflow Platform v2.0 (`apps/workflow-platform/`)
 
-Local skill & YAML workflow platform powered by Pydantic v2 models, StorageManager, and multi-theme daily report rendering:
+Local skill & YAML workflow platform powered by Pydantic v2 models, StorageManager, and multi-theme daily report rendering. See [apps/workflow-platform/README.md](../apps/workflow-platform/README.md).
 
 ```bash
+cd apps/workflow-platform
 pip install -r requirements.txt
 python -m src.cli.main --help
 python -m pytest tests -q
@@ -79,7 +82,7 @@ python -m pytest tests -q
 - **Bilibili:** https://space.bilibili.com/435181713
 - **WeChat Official Account:** 鸿枫技术栈
 
-<img src="../docs/assets/wechat-mp.png" alt="WeChat Official Account: 鸿枫技术栈" width="180">
+<img src="../site/assets/wechat-mp.png" alt="WeChat Official Account: 鸿枫技术栈" width="180">
 
 ---
 

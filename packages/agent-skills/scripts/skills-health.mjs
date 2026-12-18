@@ -303,8 +303,11 @@ export function runHealthChecks(root) {
     unregistered.length ? `存在未写入 skills-catalog.json 的技能目录：${unregistered.join(', ')}` : 'skills/ 下所有 Skill 目录均已登记'
   );
 
-  // 3. AGENTS.md context budget
-  const agentsPath = path.join(root, 'AGENTS.md');
+  // 3. AGENTS.md context budget (local root or Monorepo ancestor root)
+  const monorepoAgents = path.resolve(root, '..', '..', 'AGENTS.md');
+  const agentsPath = fs.existsSync(path.join(root, 'AGENTS.md'))
+    ? path.join(root, 'AGENTS.md')
+    : (path.basename(path.dirname(root)) === 'packages' && fs.existsSync(monorepoAgents) ? monorepoAgents : path.join(root, 'AGENTS.md'));
   const agentsRaw = readText(agentsPath);
   if (agentsRaw !== null) {
     const tok = estimateTokens(agentsRaw);
@@ -506,7 +509,11 @@ export function runHealthChecks(root) {
   );
 
   // 4.56 Root Community License v2.0 & SEE LICENSE IN LICENSE parity
-  const licPath = path.join(root, 'LICENSE');
+  const rootLicense = path.join(root, 'LICENSE');
+  const monorepoLicense = path.resolve(root, '..', '..', 'LICENSE');
+  const licPath = fs.existsSync(rootLicense)
+    ? rootLicense
+    : (path.basename(path.dirname(root)) === 'packages' && fs.existsSync(monorepoLicense) ? monorepoLicense : rootLicense);
   const licText = readText(licPath);
   const licIssues = [];
   if (!licText) {

@@ -22,11 +22,12 @@ jobs:
           python-version: "3.12"
       - name: Run skills health & eval gates
         run: |
-          node scripts/skills-health.mjs
-          node scripts/skills-health.mjs --negative-test
-          node skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
-          node --test --test-reporter=spec scripts/release.test.mjs
+          node packages/agent-skills/scripts/skills-health.mjs
+          node packages/agent-skills/scripts/skills-health.mjs --negative-test
+          node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
+          node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
       - name: Run Python unit tests
+        working-directory: apps/workflow-platform
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -34,17 +35,17 @@ jobs:
       - name: Build deterministic plugin ZIP & SHA256SUMS.txt
         run: |
           TAG="${GITHUB_REF_NAME}"
-          VER="${TAG#v}"
           OUT_DIR="release-out"
           STAGE="${OUT_DIR}/maple-skills"
-          mkdir -p "${STAGE}/.claude-plugin" "${STAGE}/docs/assets" "${STAGE}/scripts/lib"
-          cp plugin.json LICENSE README.md SKILLS_INDEX.md skills-catalog.json AGENTS.md "${STAGE}/"
-          cp .claude-plugin/plugin.json "${STAGE}/.claude-plugin/plugin.json"
-          cp docs/assets/wechat-mp.png "${STAGE}/docs/assets/wechat-mp.png"
-          cp -r skills "${STAGE}/"
+          mkdir -p "${STAGE}/.claude-plugin" "${STAGE}/site/assets" "${STAGE}/scripts/lib"
+          cp packages/agent-skills/plugin.json packages/agent-skills/LICENSE packages/agent-skills/README.md packages/agent-skills/SKILLS_INDEX.md packages/agent-skills/skills-catalog.json "${STAGE}/"
+          cp AGENTS.md README.md "${STAGE}/"
+          cp packages/agent-skills/.claude-plugin/plugin.json "${STAGE}/.claude-plugin/plugin.json"
+          cp site/assets/wechat-mp.png "${STAGE}/site/assets/wechat-mp.png"
+          cp -r packages/agent-skills/skills "${STAGE}/"
           find "${STAGE}/skills" -name "*.local.*" -delete
-          cp scripts/install-plugin.mjs scripts/skills-discover.mjs scripts/skills-health.mjs scripts/curate-global-skills.mjs "${STAGE}/scripts/"
-          cp -r scripts/lib/* "${STAGE}/scripts/lib/"
+          cp packages/agent-skills/scripts/install-plugin.mjs packages/agent-skills/scripts/skills-discover.mjs packages/agent-skills/scripts/skills-health.mjs packages/agent-skills/scripts/curate-global-skills.mjs "${STAGE}/scripts/"
+          cp -r packages/agent-skills/scripts/lib/* "${STAGE}/scripts/lib/"
           ZIP_NAME="maple-skills-${TAG}.zip"
           (cd "${STAGE}" && zip -r "../../${ZIP_NAME}" .)
           sha256sum "${ZIP_NAME}" > SHA256SUMS.txt

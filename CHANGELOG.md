@@ -7,7 +7,7 @@
 
 ### Added / 新增
 
-- **零构建工程手册风双语官网（`docs/`）**：新增 `docs/index.html`、`docs/site.css`、`docs/site.js`、`docs/releases.js`，支持中英双语切换、浅/深双主题、9 个核心 Skill 目录、Antigravity / Claude Code 与双托管部署指南、`#roadmap` 状态筛选与 GitHub Milestones 只读同步、`<details>` FAQ、`390px` 窄屏兼容、回到顶部与公众号二维码灯箱。
+- **Monorepo 分层与零构建工程手册风双语官网（`packages/` + `apps/` + `site/`）**：采用 Monorepo 三区隔离结构（`packages/agent-skills/`、`apps/workflow-platform/`、`site/`），并将公网静态官网（`site/index.html`、`site/site.css`、`site/site.js`、`site/releases.js`）与平台内部文档物理隔离，支持中英双语切换、浅/深双主题、10 个核心 Skill 目录、Antigravity / Claude Code 与双托管部署指南、`#roadmap` 状态筛选与 GitHub Milestones 只读同步、`<details>` FAQ、`390px` 窄屏兼容、回到顶部与公众号二维码灯箱。
 - **企业级后端与全栈运维两大新 Skill**：新增 `enterprise-backend-architect`（多语言分层、四层幂等、防 SQL 注入与 RBAC/多租户、验证码防轰炸、缓存/多数据源、Redis 分布式锁、Outbox/Saga/TCC、微服务韧性、HMAC 开放接口与外部调用加固，配 6 项静态审计与负向自测）与 `ops-telemetry-and-hygiene`（网站/App 全端统计埋点、结构化日志 TraceID 脱敏、RED/USE 告警、生产大表/OSS/Redis/容器清理与 3-2-1 备份恢复演练，配 5 项静态审计与负向自测）。
 - **三份开源 README 与路线图/日志**：补齐 `.github/README.md`、`.github/README.zh-CN.md`、`ROADMAP.md` 与 `CHANGELOG.md`，严格分列作者官网与项目官网。
 - **CI-First 发版防线与双托管部署流水线（R12）**：新增 `scripts/release.mjs`、`release.ps1`、`scripts/release.test.mjs`、`scripts/deploy-site.mjs`、`deploy-site.ps1`、`scripts/setup-secrets.{mjs,cmd,test.mjs}`、`scripts/release-both.cmd`、`.github/workflows/release.yml`、`.github/workflows/pages.yml` 与 `.github/workflows/deploy-cloudflare-pages.yml`，固化「先本地轻量预检 → 推分支与 Tag 触发 CI → `waitCi` 等待绿灯 → `verifyGithubReleaseAssets` 核验 `SHA256SUMS.txt` 全量资产 → 最后发布且清理临时 `dist/`」；支持 GCM + PyNaCl 一键写入 Cloudflare Secrets 及 `push main` / `release-both` 双托管同步更新。

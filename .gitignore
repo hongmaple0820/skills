@@ -3,24 +3,22 @@ __pycache__/
 *.pyo
 *.pyd
 .pytest_cache/
+**/.pytest_cache/
 
 .atomcode/
 .claude/
 
-data/reports/*.png
-data/reports/*.svg
-data/reports/*.html
-data/wechat/
-
-# Generated template output
-templates/**/output/
-tmp_wechat_article.html
+apps/workflow-platform/data/reports/*.png
+apps/workflow-platform/data/reports/*.svg
+apps/workflow-platform/data/reports/*.html
+apps/workflow-platform/data/wechat/
+apps/workflow-platform/data/media/
+apps/workflow-platform/templates/**/output/
+apps/workflow-platform/tmp_wechat_article.html
 
 # Debug/verification scripts
 _helper.py
-_verify_cli.py
-_verify_integration.py
-_verify_registry.py
+_verify_*.py
 
 # Playwright MCP artifacts
 .playwright-mcp/
@@ -29,6 +27,4 @@ _verify_registry.py
 *.local.md
 *.local.json
 dist/
-
-# Generated media render outputs
-data/media/
+**/dist/
