@@ -1,7 +1,7 @@
 ---
 name: maple-dev-playbook
 description: End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。
-license: MapleSky-Community-1.0
+license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820

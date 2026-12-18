@@ -1,7 +1,7 @@
 ---
 name: fe-design-discipline
 description: Anti-template frontend design system and responsive audit covering engineering-manual and liquid-glass aesthetics, 390px narrow-viewport navigation, light/dark bilingual parity, and GPU blur limits. Use when designing or reviewing landing pages, dashboards, CSS tokens, mobile navigation, or running UI anti-pattern checks. 适用于前端视觉去 AI 模板味、窄屏 390px 导航适配、双主题对比度与响应式界面验收。
-license: MapleSky-Community-1.0
+license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820

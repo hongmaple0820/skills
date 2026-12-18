@@ -1,7 +1,7 @@
 ---
 name: multi-provider-architect
 description: Designs resilient multi-provider architectures with L1/L2/L3 capability tiers, honest fallback chain intersections, single-source failure isolation, async media state machines, and cross-process rehearsals. Use when building LLM gateways, memory backends, weather/media aggregators, or auditing provider fallback configs. 适用于多供应商路由容错、能力分级、降级链交集校验、凭据隔离与跨进程烟测。
-license: MapleSky-Community-1.0
+license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820

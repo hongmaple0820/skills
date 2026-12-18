@@ -68,6 +68,9 @@ function buildPluginDist(catalog, dryCheck) {
     fs.mkdirSync(path.join(distDir, 'skills'), { recursive: true });
     fs.copyFileSync(path.join(ROOT, 'plugin.json'), path.join(distDir, 'plugin.json'));
     fs.copyFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), path.join(distDir, '.claude-plugin', 'plugin.json'));
+    if (fs.existsSync(path.join(ROOT, 'LICENSE'))) {
+      fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(distDir, 'LICENSE'));
+    }
     for (const s of skills) {
       const srcSkill = path.join(ROOT, 'skills', s.id);
       if (!fs.existsSync(srcSkill)) continue;

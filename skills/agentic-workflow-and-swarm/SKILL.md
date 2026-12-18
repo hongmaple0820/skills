@@ -1,7 +1,7 @@
 ---
 name: agentic-workflow-and-swarm
 description: High-velocity agentic engineering workflow integrating ACI hierarchical code search, 3-tier cognitive-procedural memory, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, optimizing prompts or context budgets, designing memory pipelines, or auditing repo AGENTS.md rules. 适用于多智能体协作编排、ACI 代码检索定位、三层记忆演进、提示词工程优化与仓库工程治理审计。
-license: MapleSky-Community-1.0
+license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（审计脚本零 npm 依赖，支持任意 agentskills.io 兼容宿主与 SCALE Engine）
 metadata:
   author: hongmaple0820

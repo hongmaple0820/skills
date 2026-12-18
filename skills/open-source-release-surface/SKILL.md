@@ -1,7 +1,7 @@
 ---
 name: open-source-release-surface
 description: Standardizes open-source release surfaces (R1-R11) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, and plugin docs. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步及合规审计。
-license: MapleSky-Community-1.0
+license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820

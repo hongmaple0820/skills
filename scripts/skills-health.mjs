@@ -481,6 +481,7 @@ export function runHealthChecks(root) {
 
   // 4.55 Plugin manifest validity & UTF-8 no BOM
   const pluginIssues = [];
+  const pluginLicenses = [];
   for (const rel of ['plugin.json', '.claude-plugin/plugin.json']) {
     const pFull = path.join(root, rel);
     if (!fs.existsSync(pFull)) continue;
@@ -491,6 +492,7 @@ export function runHealthChecks(root) {
     try {
       const pj = JSON.parse(rawBuf.toString('utf8'));
       if (!pj.name || !pj.version) pluginIssues.push(`${rel}: 缺少 name 或 version`);
+      if (pj.license !== 'SEE LICENSE IN LICENSE') pluginLicenses.push(`${rel}#license=${pj.license || '空'}`);
     } catch (err) {
       pluginIssues.push(`${rel}: JSON 解析失败 (${err.message})`);
     }
@@ -501,6 +503,36 @@ export function runHealthChecks(root) {
     pluginIssues.length === 0,
     'error',
     pluginIssues.length ? pluginIssues.join('；') : 'plugin.json 与 .claude-plugin/plugin.json 合法且无 BOM'
+  );
+
+  // 4.56 Root Community License v2.0 & SEE LICENSE IN LICENSE parity
+  const licPath = path.join(root, 'LICENSE');
+  const licText = readText(licPath);
+  const licIssues = [];
+  if (!licText) {
+    licIssues.push('仓库根目录缺少 LICENSE');
+  } else {
+    if (!/Community License v2\.0/i.test(licText) || !/PolyForm Perimeter/i.test(licText)) {
+      licIssues.push('根 LICENSE 未检出 Community License v2.0 / PolyForm Perimeter 基准');
+    }
+    if (/PolyForm\s+Noncommercial/i.test(licText)) {
+      licIssues.push('根 LICENSE 仍含旧 PolyForm Noncommercial 条款');
+    }
+  }
+  for (const s of skills) {
+    const raw = readText(path.join(root, 'skills', s.id, 'SKILL.md'));
+    const fm = raw ? parseFrontmatter(raw) : null;
+    if (fm && fm.license !== 'SEE LICENSE IN LICENSE') {
+      licIssues.push(`${s.id}: SKILL.md#license (${fm.license || '空'}) 应为 SEE LICENSE IN LICENSE`);
+    }
+  }
+  licIssues.push(...pluginLicenses);
+  add(
+    'root-license',
+    '双轨 Community License v2.0 与 SEE LICENSE IN LICENSE 一致性',
+    licIssues.length === 0,
+    'error',
+    licIssues.length ? licIssues.join('；') : '根 LICENSE 为 Community License v2.0，全部 SKILL.md 与插件清单已统一 SEE LICENSE IN LICENSE'
   );
 
   // 4.6 Trigger Eval
@@ -679,6 +711,7 @@ function runNegativeSelfTest() {
     fs.writeFileSync(path.join(sandbox, 'skills', 'bad-skill', 'references', 'orphan.md'), '# Orphan\n', 'utf8');
     fs.writeFileSync(path.join(sandbox, 'skills', 'unregistered-skill', 'SKILL.md'), '---\nname: unregistered-skill\n---\n', 'utf8');
     fs.writeFileSync(path.join(sandbox, 'SKILLS_INDEX.md'), '# Stale Index\n', 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'LICENSE'), 'PolyForm Noncommercial 1.0.0\n', 'utf8');
 
     const rep = runHealthChecks(sandbox);
     const mustFailIds = [
@@ -687,6 +720,7 @@ function runNegativeSelfTest() {
       'skill-links',
       'compliance-secrets',
       'local-path-leak',
+      'root-license',
       'trigger-eval',
       'index-ssot-sync'
     ];

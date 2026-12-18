@@ -1,7 +1,7 @@
 ---
 name: computer-use-and-e2e
 description: Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, and execution-based post-state verification. Use when automating Windows/macOS/Web GUIs, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts. 适用于跨系统电脑控制、浏览器与桌面端到端自动化测试、UI 视觉定位与稳定性门禁审计。
-license: MapleSky-Community-1.0
+license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（审计脚本零 npm 依赖）与 Playwright / Windows UIA / macOS Accessibility 宿主
 metadata:
   author: hongmaple0820
