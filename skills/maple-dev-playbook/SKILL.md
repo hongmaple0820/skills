@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "2.0.0"
+  version: "2.1.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -40,6 +40,8 @@ metadata:
 
 - **链接与身份不变**：严禁删改发布平台绑定记录、固定项目名与宿主标识（如存在 `references/release-and-multiplatform.local.md`，以其中本机通道约束为准）。
 - **安全与权限边界**：严禁提交 `.env`、`secrets/`、Token、Cookie 与本机隐私路径；本地管理端默认仅绑 `127.0.0.1`；未经用户明确确认不擅自 `git push`、打标签或发正式包。
+- **CI-First 发版与双托管部署**：分拆/GitHub 发版必须先本地轻量预检 → 推分支与 Tag 触发 CI（`waitCi` 默认开启，缺 `gh` CLI 拒绝盲发 npm）→ 校验 Release `SHA256SUMS.txt` 必需资产齐全后再 `npm publish` → 清理临时 `dist/`，配 `release.ps1` 及 `<project-root>/scripts/release.{mjs,test.mjs}`；站点支持 GitHub Pages 与 Cloudflare 直接部署 + 自定义域名（无 Wrangler 配置用 `cf` CLI，有配置用 `wrangler`）。
+- **绝对路径脚本交付**：向用户汇报可执行脚本命令时必须展开真实绝对路径；仓库可公开提交的源码与文档内仍用 `<project-root>` 占位符守住零泄漏门禁。
 - **品牌与命名一致**：作者统一署名「鸿枫 / hongmaple」，严禁误写为 `huangmaple` / `黄枫`；作者官网与项目官网必须分列；「协议 + 作者 + 知识库 + 更多产品 + 赞赏 + 社群」统一命名「社区 / Community」。
 
 ## 4. 交付前标准闭环
@@ -48,6 +50,5 @@ metadata:
    ```bash
    node scripts/workspace-audit.mjs --root "<项目根目录>"
    ```
-2. 执行项目自有门禁（`npm run preflight` / `docs:health` + 负向自测 / `check-site-sync` / `npm test`）。
-3. 清理 `_tmp_*` / `_verify_*` / `_probe_*` / `_diag*` / `vite*.timestamp-*` / `*.bak-*` 残留，核验 `git status --short` 仅含预期改动。
-4. 清理 `_tmp_*` / `_verify_*` / `_probe_*` / `_diag*` / `vite*.timestamp-*` / `*.bak-*` 残留，核验 `git status --short` 仅含预期改动。
+2. 执行项目自有门禁（`npm run preflight` / `docs:health` + 负向自测 / `check-site-sync` / `npm test` / 发版脚本 `node --test` 单测）。
+3. 清理 `_tmp_*` / `_verify_*` / `_probe_*` / `_diag*` / `vite*.timestamp-*` / `*.bak-*` 与临时 `dist/` 残留，核验 `git status --short` 仅含预期改动。

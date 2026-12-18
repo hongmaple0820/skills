@@ -154,7 +154,18 @@ export function runReleaseSurfaceAudit(root) {
   const hasRoadmap = fs.existsSync(path.join(root, 'ROADMAP.md'));
   const clRaw = readText(path.join(root, 'CHANGELOG.md'));
   const releasesJs = readText(path.join(root, 'docs', 'releases.js'));
-  const pkgVer = pkg?.version ? String(pkg.version).trim() : '';
+  const pkgVer = (() => {
+    if (pkg?.version) return String(pkg.version).trim();
+    const pluginRaw = readText(path.join(root, 'plugin.json'));
+    if (pluginRaw) {
+      try {
+        const pJson = JSON.parse(pluginRaw);
+        if (pJson?.version) return String(pJson.version).trim();
+      } catch {}
+    }
+    return '';
+  })();
+  const verSrc = pkg?.version ? 'package.json' : 'plugin.json';
   const clVerMatch = clRaw ? /^##\s+\[?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]?(?:\s|$)/m.exec(clRaw) : null;
   const clVer = clVerMatch ? clVerMatch[1] : '';
   const relJsMatch = releasesJs ? /\bcurrent\s*:\s*['"]v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)['"]/.exec(releasesJs) : null;
@@ -163,8 +174,8 @@ export function runReleaseSurfaceAudit(root) {
   const verIssues = [];
   if (!hasRoadmap) verIssues.push('缺少 ROADMAP.md');
   if (!clRaw) verIssues.push('缺少 CHANGELOG.md');
-  if (pkgVer && clVer && pkgVer !== clVer) verIssues.push(`package.json (v${pkgVer}) !== CHANGELOG.md (v${clVer})`);
-  if (pkgVer && relJsVer && pkgVer !== relJsVer) verIssues.push(`package.json (v${pkgVer}) !== docs/releases.js#current (v${relJsVer})`);
+  if (pkgVer && clVer && pkgVer !== clVer) verIssues.push(`${verSrc} (v${pkgVer}) !== CHANGELOG.md (v${clVer})`);
+  if (pkgVer && relJsVer && pkgVer !== relJsVer) verIssues.push(`${verSrc} (v${pkgVer}) !== docs/releases.js#current (v${relJsVer})`);
   add(
     'r6-r9-version-sync',
     'R6/R9 路线图/日志完备与版本三方一致',
@@ -220,6 +231,28 @@ export function runReleaseSurfaceAudit(root) {
     docsResidue.length ? `docs/ 存在临时文件残留: ${docsResidue.join(', ')}` : 'docs/ 无临时截图或调试文件残留'
   );
 
+  // 7. R12 CI-First release guard & dual-host deploy scripts (when scripts/release.mjs is present)
+  const relScriptPath = path.join(root, 'scripts', 'release.mjs');
+  const relScriptRaw = readText(relScriptPath);
+  if (relScriptRaw !== null) {
+    const r12Issues = [];
+    if (!/\bwaitCi\b/.test(relScriptRaw)) r12Issues.push('scripts/release.mjs 缺少 waitCi 默认等待 CI 防线');
+    if (!/\bverifyGithubReleaseAssets\b/.test(relScriptRaw) || !/SHA256SUMS\.txt/.test(relScriptRaw)) {
+      r12Issues.push('scripts/release.mjs 缺少 verifyGithubReleaseAssets / SHA256SUMS.txt 核验');
+    }
+    if (!fs.existsSync(path.join(root, 'release.ps1'))) r12Issues.push('缺少配套 release.ps1');
+    if (!fs.existsSync(path.join(root, 'scripts', 'release.test.mjs'))) r12Issues.push('缺少配套 scripts/release.test.mjs');
+    add(
+      'r12-release-guard',
+      'R12 CI-First 发版防线、SHA256SUMS 核验与发版单测',
+      r12Issues.length === 0,
+      'error',
+      r12Issues.length ? r12Issues.join('；') : '已配备 CI-First release.mjs、SHA256SUMS 核验、release.ps1 与 release.test.mjs'
+    );
+  } else {
+    add('r12-release-guard', 'R12 CI-First 发版防线、SHA256SUMS 核验与发版单测', true, 'info', '无 scripts/release.mjs（跳过）');
+  }
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { root, ok: errors === 0, errors, warnings, checks };
@@ -231,6 +264,8 @@ function runNegativeSelfTest() {
     fs.mkdirSync(path.join(sandbox, '.github'), { recursive: true });
     fs.mkdirSync(path.join(sandbox, 'packages', 'sub'), { recursive: true });
     fs.mkdirSync(path.join(sandbox, 'docs'), { recursive: true });
+    fs.mkdirSync(path.join(sandbox, 'scripts'), { recursive: true });
+    fs.writeFileSync(path.join(sandbox, 'scripts', 'release.mjs'), 'console.log("blind npm publish");\n', 'utf8');
 
     fs.writeFileSync(path.join(sandbox, 'package.json'), JSON.stringify({ name: 'demo', version: '2.0.0', license: 'MIT' }), 'utf8');
     fs.writeFileSync(path.join(sandbox, 'LICENSE'), 'PolyForm Noncommercial 1.0.0\n', 'utf8');
@@ -255,7 +290,8 @@ function runNegativeSelfTest() {
       'r4-community-naming',
       'r6-r9-version-sync',
       'r3-r10-docs-site',
-      'docs-residue'
+      'docs-residue',
+      'r12-release-guard'
     ];
     const missed = mustFail.filter(id => {
       const item = rep.checks.find(c => c.id === id);

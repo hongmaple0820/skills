@@ -39,3 +39,9 @@
    - **① 专业统计服务（如 51.la）**：只采集看后台报；官方域名引入 + `try/catch` + SDK 存在性校验 + 拦截静默降级；
    - **② 公共计数接口（如 Vercount）**：无后端静态站前台展示首选；主备端点（`events.vercount.one` → `cn.vercount.one`）降级 + `sessionStorage` 短缓存，双端失败留中性占位 `—`，无 Loading 残留；
    - **③ 同源第一方接口（CF Pages Functions + D1，anti-hijack 最优）**：页面零第三方 `<script>`、匿名加盐哈希按日去重不写 Cookie、历史基数一次性种子且与增量分离；客户端/离线/失败时**静默隐藏整个统计组件**不露「统计不可用」文案；`functions/` 须进发布白名单。
+
+### 4.5 R12 双托管部署与自定义域名验收（GitHub Pages + Cloudflare 直接部署）
+
+- **GitHub Pages 托管**：通过 `.github/workflows/pages.yml` 部署零构建 `docs/` 目录；自定义域名时在发布根目录写入单行 `CNAME` 并开启 Enforce HTTPS；
+- **Cloudflare 直接部署 + 自定义域名**：项目无 `wrangler.toml`/`wrangler.jsonc` 时默认使用 **`cf` CLI**，存在 Wrangler 配置时用 `wrangler`；直接推送静态/构建产物后绑定自定义域名与代理 DNS CNAME（SSL `Full (strict)`），并验证自定义域名 HTTPS 200 与线上 Hash 一致；
+- **统一入口**：仓库配备 `deploy-site.ps1` + `scripts/deploy-site.mjs`（支持 `--target github-pages|cloudflare`、`--project`、`--domain`、`--dry-run`、`--verify-url`），并在向用户交付命令时展开脚本真实绝对路径。

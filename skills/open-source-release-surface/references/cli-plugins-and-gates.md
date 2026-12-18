@@ -28,6 +28,12 @@
 - **双语与 8 大必写章节**：每个插件包及宿主导出目录（Claude Code / Codex / Antigravity / ZCode 等）均自带 `README.md` + `README.zh-CN.md`（顶部互切 + 语言匹配锚点 + 自动注入版本号）及 `assets/preview-{en,zh}.svg`（无实拍图时须明示示意图）。固定 8 节：插件阐述 / 工具与界面 / 快速上手 / 多平台安装 / 配置与数据 / 自检排查 / 国际化 / 社区（含作者、双官网、协议与温和 Star 引导）。
 - **元数据与打包契约**：各 `plugin.json` / `package.json` 含 `author` / `homepage` / `repository` / `license`；npm 子包 `files` 必含 `README.md`、`README.zh-CN.md`、`assets`；`prepublishOnly` 顺序为「先 build/sync，再 `docs:health`」；打包后用 `npm pack --dry-run` / `unzip -l` 验收文件入包与体积上限。
 
+### 3.5 R12 CI-First 发版防线、双托管与绝对路径脚本契约
+
+- **发版顺序反转**：先本地轻量预检/白名单检查（早失败）→ 再推分支与 Tag 触发 GitHub Actions → `split`/`github` 模式默认 `waitCi = true`（缺 `gh` CLI 拒绝盲发 npm，仅 `--no-wait-ci` 可显式跳过）→ `verifyGithubReleaseAssets` 拉取 Release `SHA256SUMS.txt` 逐项核对 `REQUIRED_RELEASE_ASSETS`（缺失或 HTTP 404 立刻阻断，仅 `--skip-release-verify` 可应急放行）→ 全部绿灯后再 `npm publish` → `finally` 清理临时 `dist/`。
+- **脚本三件套与单测**：标配 `scripts/release.mjs`、`release.ps1`（暴露 `-NoWaitCi`、`-SkipReleaseVerify`）与零依赖 `scripts/release.test.mjs`（`node --test --test-reporter=spec` 覆盖模式默认值、参数解析、全量通过/缺项拦截/HTTP 404 拦截）；演练必跑 `node scripts/release.mjs --dry-run --skip-tests` 验证新顺序输出与临时 `dist/` 清理。
+- **向用户交付绝对路径命令**：每次向用户输出一键发版、部署或巡检命令时，必须提供可直接粘贴运行的**真实脚本绝对路径**命令；仓库内可公开文本保留 `<project-root>` 占位符。
+
 ## 4. 交付前总验收与交付格式
 
 1. **自动化门禁全绿**：`node --check`、i18n `zh == en`、`release-surface-audit.mjs` + `--negative-test`、项目 `docs:health` / `site-check` / `npm test`、主+子包 `LICENSE` SHA-256 一致、全库 `grep` 旧条款/旧命名（`Noncommercial` / `非商用免费` / `License & Support`）为 0。

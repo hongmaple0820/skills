@@ -43,6 +43,36 @@
 | 发布成功但线上仍是旧内容 | 沙箱复用旧产物；强制重建 `dist/` + 在线 Hash 比对 |
 | 上传体积 413 / CF 代理 `ECONNRESET` | 原生大缓存临时 `mv` 出项目根再移回；代理环境保留 `HTTPS_PROXY` 并走 3 次重试 |
 
+### 2.3 双部署方式规范（GitHub 托管 vs Cloudflare 直接部署 + 自定义域名）
+
+所有静态官网 / 文档站 / SPA 均须通过统一部署脚本（如 `deploy-site.ps1` + `scripts/deploy-site.mjs`）支持两种托管通道，并支持 `--dry-run` 预演与部署后 HTTPS 200 验证：
+
+| 部署方式 | 适用场景 | 标准化执行流与自定义域名契约 |
+| :--- | :--- | :--- |
+| **GitHub Pages 托管** | 零构建 `docs/` 静态官网、开源项目默认主站 | 通过 `.github/workflows/pages.yml`（`actions/upload-pages-artifact` + `actions/deploy-pages@v4`）发布 `docs/`；若绑定自定义域名，在发布目录放置单行 `CNAME` 并启用 Enforce HTTPS；推送后校验目标 URL HTTP 200 + 新版特征串 |
+| **Cloudflare 直接部署 + 自定义域名** | 全球边缘加速、独立自定义域名（如 `<sub.domain.tld>`）、带 Functions 边缘统计 | **工具选择红线**：项目根**无** `wrangler.toml`/`wrangler.jsonc` 时默认使用 **`cf` CLI**，仅当项目已存在 Wrangler 配置文件时才用 `wrangler`；直接上传构建/静态目录 → 绑定自定义域名与 DNS CNAME（Proxy On，SSL `Full (strict)`）→ 发布后 `curl`/GET 自定义域名核验 HTTPS 200、资源 `Content-Type` 与页面 Hash 一致，异常用版本回滚命令即时回退 |
+
+### 2.4 双通道 / 分拆发版防线（CI-First + `SHA256SUMS.txt` 资产核验 + 自动化单测）
+
+凡是存在原生/多平台云端构建资产、插件包或 GitHub Release + npm 联动发布的项目，发版脚本（`scripts/release.mjs` + `release.ps1` + `scripts/release.test.mjs`）**必须固化以下防线**，彻底消灭「npm 已发、GitHub Release 还没生成导致用户 404」的时间窗口：
+
+1. **顺序反转（早失败 + CI-First）**：
+   - 先在本地运行健康检查/单测（除非显式 `--skip-tests`），并打包轻量本地产物做体积上限与白名单预检；
+   - 再推分支（`main`/`master`）与版本标签（`<prefix>v<ver>` 或 `v<ver>`）触发 GitHub Actions 云端多平台构建与 Release 发布；
+   - **默认等待 CI（`waitCi`）**：`split` 与 `github` 模式默认 `waitCi = true`（仅 `pack` 本地模式默认为 `false`）；若未安装/未授权 `gh` CLI，直接**拒绝盲发 npm** 并输出排查指引（仅当应急明确传入 `--no-wait-ci` / `-NoWaitCi` 时允许跳过）。
+2. **发布前强制核验 `SHA256SUMS.txt`（`verifyGithubReleaseAssets`）**：
+   - CI 绿灯后自动拉取目标 GitHub Release 的 `SHA256SUMS.txt`；
+   - 逐项核对 `REQUIRED_RELEASE_ASSETS` 全部必需产物存在且摘要格式合法，**缺失任一项或 HTTP 404 立刻阻断发 npm**（仅当显式传入 `--skip-release-verify` / `-SkipReleaseVerify` 作为应急开关时才可绕过）；
+   - 全部资产核验通过后，再执行 `npm publish`（或次级通道发布），并在 `finally` 中清理临时 `dist/` 目录。
+3. **PowerShell 入口与自动化单测契约**：
+   - 根 `release.ps1` 同步暴露 `-Mode`、`-DryRun`、`-SkipTests`、`-NoWaitCi`、`-SkipReleaseVerify`（并在脚本头部注释明确默认等待 CI 与释放核验行为）；
+   - `scripts/release.test.mjs` 使用零依赖 `node --test` 覆盖：`github`/`split`/`pack` 的 `waitCi` 默认值、`--no-wait-ci` / `--skip-release-verify` 解析，以及 `verifyGithubReleaseAssets` 的全量通过、缺项拦截与 HTTP 404 拦截。
+
+### 2.5 一键脚本绝对路径交付规范
+
+- 面向用户汇报或交付「一键发版 / 一键部署 / 一键体检」命令时，**必须展开真实完整的脚本绝对路径**（如 `powershell -NoProfile -ExecutionPolicy Bypass -File "<project-root-expanded>\release.ps1"` 或 `node "<project-root-expanded>\scripts\release.mjs"`），让用户在任意工作目录可直接复制执行，避免「找不到脚本」；
+- 仓库内可公开提交的 Markdown、代码与配置依然严格使用 `<project-root>` 等逻辑占位符，确保零本机路径泄漏门禁通过。
+
 ## 3. 数据统计三方案与运行时可观测性
 
 所有统计遵循「**实测驱动、严禁写死或本地自增伪造、离线/拦截静默降级、不残留 Loading**」：

@@ -1,18 +1,18 @@
 ---
 name: open-source-release-surface
-description: Standardizes open-source release surfaces (R1-R11) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, and plugin docs. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步及合规审计。
+description: Standardizes open-source release surfaces (R1-R12) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, and CI-first release with dual-host deploy. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署及合规审计。
 license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
 
 # open-source-release-surface
 
-将开源项目的「协议、三份 README、零构建官网、CLI 交互、多宿主插件包文档与自动化门禁」一次做到可交付、防漂移、可验收的标准化发布面体系（整合 `open-source-upgrade-prompt.md` v2.2 R1–R11 与 `OPEN_SOURCE_GUIDELINES.md` v2.5 12 项规范）。
+将开源项目的「协议、三份 README、零构建官网、CLI 交互、多宿主插件包文档、CI-First 发版防线与双托管部署门禁」一次做到可交付、防漂移、可验收的标准化发布面体系（整合 `open-source-upgrade-prompt.md` v2.3 R1–R12 与 `OPEN_SOURCE_GUIDELINES.md` v2.5）。
 
 ## 1. 五步标准执行流
 
@@ -28,10 +28,10 @@ metadata:
 | :--- | :--- |
 | **R1 / R2 / R4 / R5**：双轨 Community License v2.0、三份 README 样板、社区命名与作者/二维码唯一常量 | `references/license-and-readme.md` |
 | **R3 / R6 / R8 / R10**：工程手册官网、路线图筛选与 Milestones 镜像、教程/FAQ、站内阅读器、双源留言板与统计三方案 | `references/site-and-docs.md` |
-| **R7 / R9 / R11**：品牌化交互 CLI、文档准确性与 `doctor` 门禁、插件包 SSOT 双语文档与交付验收清单 | `references/cli-plugins-and-gates.md` |
-| **通用升级提示词模板（v2.2）**：可直接替换占位符投喂 Agent 执行 R1–R11 发布面升级 | `templates/upgrade-prompt.md` |
+| **R7 / R9 / R11 / R12**：品牌化交互 CLI、`doctor` 门禁、插件包 SSOT 文档、CI-First 发版防线与交付清单 | `references/cli-plugins-and-gates.md` |
+| **通用升级提示词模板（v2.3）**：可直接替换占位符投喂 Agent 执行 R1–R12 发布面升级 | `templates/upgrade-prompt.md` |
 
-> 需要一次性对整个开源项目执行 R1–R11 发布面改造或逐条对照验收时，加载 `templates/upgrade-prompt.md`。
+> 需要一次性对整个开源项目执行 R1–R12 发布面改造或逐条对照验收时，加载 `templates/upgrade-prompt.md`。
 
 ## 3. 绝对硬边界（违反即失败）
 
