@@ -1,0 +1,14 @@
+{
+  "should_trigger": [
+    "Design REST API idempotency keys, RBAC multi-tenant authorization, and SQL injection protection across Java and Go services",
+    "Implement Redis distributed locks with fencing tokens, Outbox distributed transactions, and microservice circuit breakers",
+    "帮我设计企业级后端接口幂等、防 SQL 注入、多租户 RBAC 鉴权、分布式事务、动态多数据源与开放平台 HMAC 签名",
+    "Audit our backend handlers for hardcoded JWT secrets, unbounded SELECT *, and missing outbound HTTP timeouts",
+    "Build anti-SMS-bombing captcha rate limits and third-party payment reconciliation hardening"
+  ],
+  "should_not_trigger": [
+    "Record a 2K QHD product promo video using Chrome CDP screencast",
+    "Audit CSS tokens and 390px narrow-viewport responsive layout",
+    "Sync open-source READMEs and upgrade LICENSE to Community License v2.0"
+  ]
+}

@@ -1,5 +1,6 @@
 * { backdrop-filter: blur(80px); }
 .hero { background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 0 24px #a855f7; }
+@keyframes shimmer { from { opacity: 0.4; } to { opacity: 1; } }
 @media (max-width: 900px) {
   .nav-links { display: none; }
 }

@@ -8,7 +8,7 @@ Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root READM
 
 ---
 
-## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (7 Core Skills)
+## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (9 Core Skills)
 
 Zero-dependency engineering skill suite compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [SKILLS_INDEX.md](../SKILLS_INDEX.md).
 
@@ -17,8 +17,10 @@ Zero-dependency engineering skill suite compliant with `agentskills.io/v1`, pack
 | [`maple-dev-playbook`](../skills/maple-dev-playbook/SKILL.md) | `engineering` | Cross-project delivery, CI-first release guards & dual-host deploy | `skills/maple-dev-playbook/scripts/workspace-audit.mjs` |
 | [`computer-use-and-e2e`](../skills/computer-use-and-e2e/SKILL.md) | `testing` | Cross-OS UIA/SoM computer use & OSWorld post-state E2E discipline | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
 | [`agentic-workflow-and-swarm`](../skills/agentic-workflow-and-swarm/SKILL.md) | `workflow` | SWE-agent ACI search, 3-tier memory, compiled prompts & Anti-MAST swarms | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
-| [`fe-design-discipline`](../skills/fe-design-discipline/SKILL.md) | `design` | Engineering-manual & liquid-glass UI system with 390px audit | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
+| [`fe-design-discipline`](../skills/fe-design-discipline/SKILL.md) | `design` | Anti-template UI, multi-OS UX, double-submit/scroll locks & anti-scrape security | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
 | [`multi-provider-architect`](../skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 capability tiers, honest fallback intersections & cross-process smoke | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
+| [`enterprise-backend-architect`](../skills/enterprise-backend-architect/SKILL.md) | `backend` | Multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/tx & Open API HMAC | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
+| [`ops-telemetry-and-hygiene`](../skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | Web/app analytics, JSON TraceID logs, RED/USE alerts & retention cleanup | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
 | [`open-source-release-surface`](../skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R12 compliance, CI-first release & dual-host website audit | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`promo-video-2k`](../skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding & dual-track TTS QA | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
 

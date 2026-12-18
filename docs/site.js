@@ -25,8 +25,8 @@
       id: 'fe-design-discipline',
       category: 'design',
       script: 'scripts/fe-design-audit.mjs',
-      zh: { title: '去 AI 模板味前端设计与窄屏验收', desc: '工程手册风 / 液态玻璃规范，单强调色纪律、390px 导航防隐藏与浅深双语对比度静态检查。' },
-      en: { title: 'Anti-Template Frontend & Narrow Audit', desc: 'Engineering-manual & liquid-glass UI discipline with 390px visible navigation and theme parity audits.' },
+      zh: { title: '去 AI 模板味、多端交互与前端安全', desc: '工程手册/液态玻璃、多端安全区与返回键、回顶吸底与防重锁、骨架屏及 XSS/防爬静态审计。' },
+      en: { title: 'Anti-Template UI, Multi-OS UX & Security', desc: 'Manual/glass UI, safe-area/back-key UX, scroll/double-submit locks, skeleton loaders, and XSS/anti-scrape audits.' },
     },
     {
       id: 'multi-provider-architect',
@@ -34,6 +34,20 @@
       script: 'scripts/provider-config-audit.mjs',
       zh: { title: '多供应商容错与能力分级', desc: 'L1/L2/L3 能力分级、降级链能力交集诚实原则、单源失败隔离与密钥零泄漏校验。' },
       en: { title: 'Multi-Provider Resilience Architect', desc: 'L1/L2/L3 capability tiering, honest fallback chain intersections, single-source isolation, and secret hygiene.' },
+    },
+    {
+      id: 'enterprise-backend-architect',
+      category: 'backend',
+      script: 'scripts/backend-enterprise-audit.mjs',
+      zh: { title: '企业级后端多语言架构、安全与分布式', desc: 'Java/Go/Node/Py/Rust 契约、幂等、防注入与 RBAC、分布式锁/事务、多数据源及开放接口审计。' },
+      en: { title: 'Enterprise Backend, Security & Distributed', desc: 'Multi-lang APIs, idempotency, SQLi/RBAC defense, Redis locks, Outbox/Saga/TCC, and HMAC Open API audits.' },
+    },
+    {
+      id: 'ops-telemetry-and-hygiene',
+      category: 'operations',
+      script: 'scripts/ops-telemetry-audit.mjs',
+      zh: { title: '全端数据统计、可观测性与生产运维清理', desc: 'Web/App 埋点、TraceID JSON 日志脱敏、RED/USE 告警、冷热清理、容器限额与备份恢复演练。' },
+      en: { title: 'Telemetry, Observability & Ops Hygiene', desc: 'Web/app analytics, JSON TraceID logs, RED/USE alerts, DB/OSS retention cleanup, and restore drills.' },
     },
     {
       id: 'open-source-release-surface',
@@ -84,7 +98,7 @@
       'hero.ctaInstall': '快速安装与部署',
       'hero.ctaRepo': 'GitHub 源码仓',
       'hero.ctaAuthor': '作者官网 · scale-os',
-      'sec.catalog': '7 个核心工程技能与静态门禁',
+      'sec.catalog': '9 个核心工程技能与静态门禁',
       'sec.install': '安装插件、CI-First 发版与双托管部署',
       'sec.roadmap': '演进路线图与 GitHub Milestones 镜像',
       'sec.changelog': '版本更新日志',
@@ -121,7 +135,7 @@
       'hero.ctaInstall': 'Quick Install & Deploy',
       'hero.ctaRepo': 'GitHub Repository',
       'hero.ctaAuthor': 'Author Site · scale-os',
-      'sec.catalog': '7 Core Engineering Skills & Static Audits',
+      'sec.catalog': '9 Core Engineering Skills & Static Audits',
       'sec.install': 'Plugin Install, CI-First Release & Dual Hosting',
       'sec.roadmap': 'Roadmap & GitHub Milestones Mirror',
       'sec.changelog': 'Changelog',
@@ -294,6 +308,23 @@
       lb.addEventListener('click', () => lb.setAttribute('aria-hidden', 'true'));
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') lb.setAttribute('aria-hidden', 'true');
+      });
+    }
+
+    const backToTopBtn = document.getElementById('backToTop');
+    if (backToTopBtn) {
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          backToTopBtn.hidden = window.scrollY < 600;
+          ticking = false;
+        });
+      }, { passive: true });
+      backToTopBtn.addEventListener('click', () => {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       });
     }
   });

@@ -2,7 +2,7 @@
 
 本仓库包含两套互不干扰的资产：
 1. **Python Skills Platform v2.0**（既有核心：`src/`、`templates/`、`data/`、`tests/`、`scripts/*.py`）——保持向后兼容，维护 Agent Skills 时**禁止改动既有 Python 代码与测试**。
-2. **个人可复用 Agent Skills 注册库与 `maple-skills` 插件**（`skills/<skill-name>/SKILL.md` + `skills-catalog.json` + `SKILLS_INDEX.md` + `plugin.json` + `.claude-plugin/plugin.json` + `scripts/*.mjs`）——遵循 `agentskills.io/v1`，当前收录 7 个核心技能。
+2. **个人可复用 Agent Skills 注册库与 `maple-skills` 插件**（`skills/<skill-name>/SKILL.md` + `skills-catalog.json` + `SKILLS_INDEX.md` + `plugin.json` + `.claude-plugin/plugin.json` + `scripts/*.mjs`）——遵循 `agentskills.io/v1`，当前收录 9 个核心技能。
 
 ## 常用维护命令（零外部 npm 依赖，Node >= 18）
 

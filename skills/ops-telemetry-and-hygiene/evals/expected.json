@@ -1,0 +1,11 @@
+{
+  "script": "scripts/ops-telemetry-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": [
+    "no-pii-in-telemetry",
+    "no-fake-telemetry-counter",
+    "no-unbounded-bulk-delete",
+    "docker-log-rotation",
+    "redis-ttl-discipline"
+  ]
+}

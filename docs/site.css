@@ -94,6 +94,30 @@ pre { background: var(--code-bg); border: 1px solid var(--border); padding: 14px
 .lightbox[aria-hidden="false"] { display: grid; }
 .lightbox img { max-width: min(92vw, 420px); border-radius: 8px; background: #fff; padding: 10px; }
 
+.back-to-top {
+  position: fixed;
+  right: 18px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.back-to-top:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media (max-width: 720px) {
   .community-grid { grid-template-columns: 1fr; }
   .topbar-inner { padding: 10px 14px; }

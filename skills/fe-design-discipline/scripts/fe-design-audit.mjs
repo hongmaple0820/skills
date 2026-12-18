@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * fe-design-discipline 前端视觉与窄屏反模式静态审计脚本（零 npm 依赖 ESM，Node >= 18）
+ * fe-design-discipline 前端视觉与企业级交互静态审计脚本（零 npm 依赖 ESM，Node >= 18）
  *
- * 检查项（6 项静态门禁）：
+ * 检查项（8 项静态门禁）：
  *   1. narrow-nav-visible：检测 @media (max-width: ...) 中将主导航（.nav/.nav-links/.site-nav/.top-nav/header nav）
  *      直接 display:none 且页面无移动端菜单开关/抽屉兜底的反模式
  *   2. no-ai-slop-gradient：在工程手册/文档站模式（manual）拦截典型 AI 紫蓝霓虹渐变与荧光阴影（支持 design-exception 豁免）
@@ -10,6 +10,8 @@
  *   4. html-a11y-and-qr：校验 <meta name="viewport">（禁 user-scalable=no / maximum-scale=1）、零重复 DOM id、favicon 声明与二维码禁用 loading="lazy"
  *   5. no-copy-tech-leak：拦截 HTML 正文泄露数据库表/SQL（tb_user_ / SELECT * FROM）或 Lorem ipsum 占位文案
  *   6. gpu-blur-discipline：拦截通配符 * 使用 backdrop-filter 或 blur(>=60px) 导致的 GPU 掉帧风险
+ *   7. fe-security-hygiene：拦截 target="_blank" 缺 noopener、javascript: 伪协议、document.write/eval 及生产公开 sourceMappingURL
+ *   8. ux-motion-discipline：当 CSS 使用 @keyframes 或 scroll-behavior: smooth 时要求同步声明 prefers-reduced-motion 降级
  *
  * 用法：
  *   node scripts/fe-design-audit.mjs --root <项目根目录> [--mode auto|manual|glass] [--json]
@@ -265,6 +267,56 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     blurHits.length ? blurHits.join('；') : '无通配符 backdrop-filter 或超大半径模糊风险'
   );
 
+  // 7. Frontend security hygiene (HTML + JS/TS/Vue)
+  const codeFiles = collectFiles(targetDir, new Set(['.js', '.ts', '.jsx', '.tsx', '.vue']));
+  const allCode = codeFiles.map(f => ({ file: path.relative(targetDir, f), content: fs.readFileSync(f, 'utf8') }));
+  const secHits = [];
+  for (const { file, content } of allHtml) {
+    const lines = content.split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      if (/audit-ignore|design-exception/i.test(ln)) return;
+      if (/<a\b[^>]*target=["']_blank["'](?![^>]*rel=["'][^"']*noopener)/i.test(ln)) {
+        secHits.push(`${file}:${idx + 1} (target="_blank" 缺少 rel="noopener noreferrer")`);
+      }
+      if (/href\s*=\s*["']\s*javascript:/i.test(ln)) {
+        secHits.push(`${file}:${idx + 1} (禁止 href="javascript:")`);
+      }
+    });
+  }
+  for (const { file, content } of [...allHtml, ...allCode, ...allCss]) {
+    const lines = content.split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      if (/audit-ignore|design-exception/i.test(ln)) return;
+      if (/\b(?:document\.write|eval)\s*\(/.test(ln)) {
+        secHits.push(`${file}:${idx + 1} (高危 DOM/动态执行 document.write 或 eval)`);
+      }
+      if (/sourceMappingURL\s*=/i.test(ln)) {
+        secHits.push(`${file}:${idx + 1} (公开源码映射 sourceMappingURL=)`);
+      }
+    });
+  }
+  add(
+    'fe-security-hygiene',
+    '前端安全基线（Tabnabbing/Eval/SourceMap 零暴露）',
+    secHits.length === 0,
+    'error',
+    secHits.length ? secHits.slice(0, 5).join('；') : `已核验 ${allHtml.length + allCode.length + allCss.length} 个前端文件，0 处高危外链/Eval/SourceMap 泄漏`
+  );
+
+  // 8. Motion & scroll reduced-motion discipline
+  const usesMotion = /@keyframes\b|scroll-behavior\s*:\s*smooth/i.test(combinedCss);
+  const hasReducedMotion = /@media\s*\([^)]*prefers-reduced-motion\s*:\s*reduce\b/i.test(combinedCss);
+  const motionOk = !usesMotion || hasReducedMotion;
+  add(
+    'ux-motion-discipline',
+    '动效与平滑滚动 prefers-reduced-motion 降级支持',
+    motionOk,
+    'error',
+    motionOk
+      ? (usesMotion ? '已配置 @media (prefers-reduced-motion: reduce) 降级规则' : '未使用自定义动画或平滑滚动（合规）')
+      : '检测到 @keyframes 或 scroll-behavior: smooth 但缺少 @media (prefers-reduced-motion: reduce) 降级规则'
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
@@ -280,7 +332,7 @@ function runNegativeSelfTest() {
         '<html><head>',
         '<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">',
         '</head><body>',
-        '<header><nav class="nav-links"><a href="#a">A</a></nav></header>',
+        '<header><nav class="nav-links"><a href="https://example.com" target="_blank">A</a></nav></header>',
         '<div id="dup">Lorem ipsum dolor</div><div id="dup">tb_user_daily_score.emotion_score</div>',
         '<img src="assets/wechat-mp.png" loading="lazy">',
         '</body></html>'
@@ -288,10 +340,16 @@ function runNegativeSelfTest() {
       'utf8'
     );
     fs.writeFileSync(
+      path.join(sandbox, 'app.js'),
+      'eval("1+1");\n//# sourceMappingURL=app.js.map\n',
+      'utf8'
+    );
+    fs.writeFileSync(
       path.join(sandbox, 'site.css'),
       [
         '* { backdrop-filter: blur(80px); }',
         '.hero { background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 0 24px #a855f7; }',
+        '@keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }',
         '@media (max-width: 900px) { .nav-links { display: none; } }'
       ].join('\n'),
       'utf8'
@@ -304,7 +362,9 @@ function runNegativeSelfTest() {
       'theme-tokens-and-parity',
       'html-a11y-and-qr',
       'no-copy-tech-leak',
-      'gpu-blur-discipline'
+      'gpu-blur-discipline',
+      'fe-security-hygiene',
+      'ux-motion-discipline'
     ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);
@@ -336,7 +396,7 @@ function main() {
       console.log('\n=== fe-design-audit 负向自测 ===');
       console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
       console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
-      console.log(`结论: ${neg.ok ? 'PASS（6 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+      console.log(`结论: ${neg.ok ? 'PASS（8 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
     }
     process.exit(neg.ok ? 0 : 1);
   }

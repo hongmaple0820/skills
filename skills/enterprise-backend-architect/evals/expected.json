@@ -1,0 +1,12 @@
+{
+  "script": "scripts/backend-enterprise-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": [
+    "no-sql-injection",
+    "no-weak-crypto-and-hardcoded-auth",
+    "no-outbound-without-timeout",
+    "no-unbounded-select-star",
+    "no-secret-in-logs",
+    "no-plaintext-captcha-or-eval"
+  ]
+}

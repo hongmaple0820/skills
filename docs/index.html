@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Maple Skills · Engineering Skills &amp; Dual-Host Plugin</title>
-  <meta name="description" content="Curated 7-skill engineering suite with zero-dependency static audits, two-layer evals, dual-host packaging, and CI-first release guards." />
+  <meta name="description" content="Curated 9-skill engineering suite with zero-dependency static audits, two-layer evals, dual-host packaging, enterprise backend/ops standards, and CI-first release guards." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b63a2b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='serif' fill='%23fff'%3E%C2%A7%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="site.css" />
 </head>
 <body>
@@ -53,7 +54,7 @@
     <section id="catalog" class="section">
       <div class="sec-head">
         <span class="sec-num">01 / CATALOG</span>
-        <h2 data-i18n="sec.catalog">7 个核心工程技能与静态门禁</h2>
+        <h2 data-i18n="sec.catalog">9 个核心工程技能与静态门禁</h2>
       </div>
       <div id="skillsGrid" class="cards-grid"></div>
     </section>
@@ -171,6 +172,8 @@ node scripts/deploy-site.mjs --target cloudflare --project maple-skills --domain
   <div id="qrLightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
     <img id="qrLightboxImg" alt="微信公众号：鸿枫技术栈" />
   </div>
+
+  <button id="backToTop" class="back-to-top" type="button" aria-label="返回顶部" hidden>↑</button>
 
   <script src="releases.js"></script>
   <script src="site.js"></script>

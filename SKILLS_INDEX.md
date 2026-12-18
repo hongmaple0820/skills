@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 已上线 Skills（7 个）
+## 1. 已上线 Skills（9 个）
 
 | Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -16,9 +16,11 @@
 | [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.0.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.2.0` | `release` | 开源发布面 R1–R12 升级与门禁审计 | refs: 3 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.0.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
-| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v1.0.0` | `design` | 去 AI 模板味前端设计与窄屏验收 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.0.0` | `design` | 去 AI 模板味、多端交互与前端安全规范 | refs: 5 / scripts: 1 | ✓ 已启用 |
 | [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.0.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 2 / scripts: 1 | ✓ 已启用 |
+| [`enterprise-backend-architect`](./skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | 企业级后端多语言架构、安全与分布式规范 | refs: 4 / scripts: 1 | ✓ 已启用 |
+| [`ops-telemetry-and-hygiene`](./skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.0.0` | `operations` | 全端数据统计、可观测性与生产运维清理 | refs: 3 / scripts: 1 | ✓ 已启用 |
 
 ### 技能明细与文档清单
 
@@ -51,10 +53,10 @@
 - **配套脚本**：[`scripts/provider-config-audit.mjs`](./skills/multi-provider-architect/scripts/provider-config-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
-#### `fe-design-discipline`（v1.0.0）
-- **定位**：Anti-template frontend design system and responsive audit covering engineering-manual and liquid-glass aesthetics, 390px narrow-viewport navigation, light/dark bilingual parity, and GPU blur limits. Use when designing or reviewing landing pages, dashboards, CSS tokens, mobile navigation, or running UI anti-pattern checks. 适用于前端视觉去 AI 模板味、窄屏 390px 导航适配、双主题对比度与响应式界面验收。
-- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `a11y` · `qa`
-- **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
+#### `fe-design-discipline`（v2.0.0）
+- **定位**：Anti-template frontend design system, multi-platform responsive UX, and security/anti-scrape discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, skeleton loaders, XSS/CSRF/CSP security, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, loading/scroll interactions, or frontend security gates. 适用于前端去 AI 模板味、多端多系统自适应、回顶吸底与防重点击、骨架屏加载、前端安全防爬与 390px 验收。
+- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa`
+- **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/enterprise-ux-and-multiplatform.md`](./skills/fe-design-discipline/references/enterprise-ux-and-multiplatform.md)、[`references/frontend-security-and-antiscrape.md`](./skills/fe-design-discipline/references/frontend-security-and-antiscrape.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
 - **配套脚本**：[`scripts/fe-design-audit.mjs`](./skills/fe-design-discipline/scripts/fe-design-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
@@ -71,6 +73,20 @@
 - **参考文档**：[`references/aci-search-and-memory.md`](./skills/agentic-workflow-and-swarm/references/aci-search-and-memory.md)、[`references/prompt-and-swarm-governance.md`](./skills/agentic-workflow-and-swarm/references/prompt-and-swarm-governance.md)
 - **配套脚本**：[`scripts/workflow-contract-audit.mjs`](./skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/memloom`、`https://github.com/hongmaple0820/skills`
+
+#### `enterprise-backend-architect`（v1.0.0）
+- **定位**：Enterprise multi-language backend engineering standard covering Java, Go, Node, Python, and Rust API contracts, idempotency, SQL injection and attack defense, RBAC multi-tenant authorization, captcha anti-abuse, caching and query optimization, dynamic multi-datasources, Redis distributed locks, Outbox/Saga/TCC distributed transactions, microservices resilience, HMAC Open APIs, and outbound call hardening. Use when designing backend services, reviewing API security, or running backend audits. 适用于企业级后端多语言接口设计、幂等防重、防 SQL 注入与 RBAC 鉴权、验证码防刷、分布式锁与事务、多数据源及开放接口审计。
+- **标签**：`backend` · `api-design` · `idempotency` · `security` · `rbac` · `distributed-lock` · `distributed-transaction` · `microservices` · `open-api` · `qa`
+- **参考文档**：[`references/api-contract-and-idempotency.md`](./skills/enterprise-backend-architect/references/api-contract-and-idempotency.md)、[`references/distributed-perf-and-datasources.md`](./skills/enterprise-backend-architect/references/distributed-perf-and-datasources.md)、[`references/openapi-and-external-calls.md`](./skills/enterprise-backend-architect/references/openapi-and-external-calls.md)、[`references/security-rbac-and-antifraud.md`](./skills/enterprise-backend-architect/references/security-rbac-and-antifraud.md)
+- **配套脚本**：[`scripts/backend-enterprise-audit.mjs`](./skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs)
+- **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
+
+#### `ops-telemetry-and-hygiene`（v1.0.0）
+- **定位**：Full-stack analytics telemetry, observability, and production maintenance standard covering web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。
+- **标签**：`telemetry` · `analytics` · `logging` · `tracing` · `alerting` · `cleanup` · `retention` · `backup` · `operations` · `qa`
+- **参考文档**：[`references/analytics-web-and-app.md`](./skills/ops-telemetry-and-hygiene/references/analytics-web-and-app.md)、[`references/logging-tracing-and-alerting.md`](./skills/ops-telemetry-and-hygiene/references/logging-tracing-and-alerting.md)、[`references/production-cleanup-and-maintenance.md`](./skills/ops-telemetry-and-hygiene/references/production-cleanup-and-maintenance.md)
+- **配套脚本**：[`scripts/ops-telemetry-audit.mjs`](./skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs)
+- **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
 ---
 
