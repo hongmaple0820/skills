@@ -13,6 +13,7 @@
 - 打包并安装插件（Antigravity / Claude Code）：`node scripts/install-plugin.mjs --target antigravity --target claude`
 - 跨宿主可发现性自检：`node scripts/skills-discover.mjs --json`
 - 清理 `~/.agents/skills` 旧联接：`node scripts/link-skills.mjs --unlink`
+- 全局技能精选瘦身（无损可逆归档）：`node scripts/curate-global-skills.mjs --apply --scale-config "<scale-engine>/.scale/skills.json"`
 - 单项目只读巡检：`node skills/maple-dev-playbook/scripts/workspace-audit.mjs --root "<项目根目录>"`
 
 ## 新增 / 迭代 Skill 铁律
