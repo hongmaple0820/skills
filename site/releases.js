@@ -84,7 +84,7 @@ window.MAPLE_SKILLS_RELEASES = {
           '采用 Monorepo 三区隔离（packages/agent-skills、apps/workflow-platform、site/），并新增零构建工程手册风双语官网，覆盖 10 个核心 Skill、安装部署、路线图筛选与 GitHub Milestones 只读镜像、FAQ、回顶及公众号二维码灯箱。',
           '新增 enterprise-backend-architect（Java/Go/Node/Py/Rust 接口、幂等、防 SQL 注入与 RBAC、分布式锁/事务、多数据源与 HMAC 开放接口 + 6 项静态审计）与 ops-telemetry-and-hygiene（全端统计埋点、TraceID 日志脱敏、生产大表/OSS/容器清理与备份恢复演练 + 5 项静态审计）。',
           '补齐三份开源 README（含 .github/README.md 与 README.zh-CN.md）、ROADMAP.md 与 CHANGELOG.md，严格分列作者官网与项目官网。',
-          '落地 R12 CI-First 发版防线与双托管部署流水线（scripts/release.mjs、release.ps1、scripts/release.test.mjs、scripts/deploy-site.mjs、deploy-site.ps1、scripts/setup-secrets.{mjs,cmd,test.mjs}、scripts/release-both.cmd、release.yml、pages.yml 与 deploy-cloudflare-pages.yml）。',
+          '打包 @hongmaple0820/maple-skills npm 包与品牌 CLI（bin/maple-skills.mjs），并升级 CI-First split 发版与双托管部署流水线（先本地 npm pack 预检 → 推 Tag 触发 CI → 核验 SHA256SUMS.txt → 最后 npm publish）。',
         ],
         changed: [
           'maple-dev-playbook 升级至 v2.2.0（新增 GitHub Pages + Cloudflare 双部署、setup-secrets + release-both 双端联动、CI-First + SHA256SUMS.txt 核验与绝对路径脚本交付规范）。',
@@ -98,7 +98,7 @@ window.MAPLE_SKILLS_RELEASES = {
           'Adopted a cleanly isolated Monorepo layout (packages/agent-skills, apps/workflow-platform, site/) and shipped the zero-build bilingual portal featuring all 10 core skills, roadmap filtering, GitHub Milestones mirror, FAQ, back-to-top, and QR lightbox.',
           'Added enterprise-backend-architect (multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/transactions, multi-datasources, HMAC Open APIs + 6-rule audit) and ops-telemetry-and-hygiene (web/app analytics, JSON TraceID logs, retention cleanup & restore drills + 5-rule audit).',
           'Completed R2 three-README family (.github/README.md, .github/README.zh-CN.md), ROADMAP.md, and CHANGELOG.md with separated Author and Project Websites.',
-          'Implemented R12 CI-First release guards, setup-secrets onboarding, and dual-host deploy pipeline (scripts/release.mjs, release.ps1, scripts/release.test.mjs, scripts/deploy-site.mjs, deploy-site.ps1, scripts/setup-secrets.{mjs,cmd,test.mjs}, scripts/release-both.cmd, release.yml, pages.yml, deploy-cloudflare-pages.yml).',
+          'Packaged @hongmaple0820/maple-skills for npm with branded CLI (bin/maple-skills.mjs) and CI-First split release pipeline (npm pack preflight -> tag CI -> SHA256SUMS.txt verify -> npm publish).',
         ],
         changed: [
           'Upgraded maple-dev-playbook to v2.2.0 with GitHub Pages / Cloudflare dual-host deploy, setup-secrets Actions onboarding, CI-first SHA256SUMS.txt verification, and absolute-path CLI delivery.',

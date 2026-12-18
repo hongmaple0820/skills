@@ -338,6 +338,15 @@ export function runHealthChecks(root) {
       }
     }
   }
+  const repoBinDir = path.join(root, 'bin');
+  if (fs.existsSync(repoBinDir)) {
+    for (const f of walkFilesRecursive(repoBinDir, 'bin')) {
+      if (/\.(?:m?js)$/i.test(f.rel)) {
+        const res = checkNodeSyntax(f.full);
+        if (!res.ok) syntaxErrors.push(`${f.rel}: ${res.error}`);
+      }
+    }
+  }
 
   const evalSkills = [];
 
@@ -445,7 +454,12 @@ export function runHealthChecks(root) {
       if (/\.(?:m?js)$/i.test(f.rel)) leakCandidates.push(f);
     }
   }
-  for (const rootFile of ['README.md', 'AGENTS.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'plugin.json']) {
+  if (fs.existsSync(repoBinDir)) {
+    for (const f of walkFilesRecursive(repoBinDir, 'bin')) {
+      if (/\.(?:m?js)$/i.test(f.rel)) leakCandidates.push(f);
+    }
+  }
+  for (const rootFile of ['README.md', 'README.zh-CN.md', 'AGENTS.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'plugin.json', 'package.json']) {
     const full = path.join(root, rootFile);
     if (fs.existsSync(full) && fs.statSync(full).isFile()) {
       leakCandidates.push({ rel: rootFile, full });
@@ -485,7 +499,7 @@ export function runHealthChecks(root) {
   // 4.55 Plugin manifest validity & UTF-8 no BOM
   const pluginIssues = [];
   const pluginLicenses = [];
-  for (const rel of ['plugin.json', '.claude-plugin/plugin.json']) {
+  for (const rel of ['plugin.json', '.claude-plugin/plugin.json', 'package.json']) {
     const pFull = path.join(root, rel);
     if (!fs.existsSync(pFull)) continue;
     const rawBuf = fs.readFileSync(pFull);

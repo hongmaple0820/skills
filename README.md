@@ -41,7 +41,12 @@
 ### 安装、门禁、发版与双托管部署（Node >= 18）
 
 ```bash
-# 1. 打包并安装插件到 Antigravity 与 Claude Code
+# 0. 通过 npm 直接使用（无需克隆仓库）
+npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills discover --json
+npx @hongmaple0820/maple-skills doctor --json
+
+# 1. 本地仓打包并安装插件到 Antigravity 与 Claude Code
 node packages/agent-skills/scripts/install-plugin.mjs --target antigravity --target claude
 node packages/agent-skills/scripts/curate-global-skills.mjs --apply --preset all
 node packages/agent-skills/scripts/skills-discover.mjs --json

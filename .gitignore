@@ -7,6 +7,7 @@ __pycache__/
 
 .atomcode/
 .claude/
+.cursor/
 
 apps/workflow-platform/data/reports/*.png
 apps/workflow-platform/data/reports/*.svg

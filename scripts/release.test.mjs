@@ -7,20 +7,24 @@ import {
   verifyGithubReleaseAssets,
 } from './release.mjs';
 
-test('waitCi defaults are enabled for github and split modes and disabled for pack', () => {
+test('waitCi defaults are enabled for github and split modes and disabled for npm-only and pack', () => {
   assert.equal(resolveDefaultWaitCi('github'), true);
   assert.equal(resolveDefaultWaitCi('split'), true);
+  assert.equal(resolveDefaultWaitCi('npm-only'), false);
   assert.equal(resolveDefaultWaitCi('pack'), false);
+  assert.equal(parseArgs([]).mode, 'split');
   assert.equal(parseArgs(['--mode', 'github']).waitCi, true);
   assert.equal(parseArgs(['--mode', 'split']).waitCi, true);
+  assert.equal(parseArgs(['--mode', 'npm-only']).waitCi, false);
   assert.equal(parseArgs(['--mode', 'pack']).waitCi, false);
 });
 
-test('parses --no-wait-ci, --skip-release-verify, and --scope overrides cleanly', () => {
+test('parses --no-wait-ci, --skip-release-verify, --otp, and --scope overrides cleanly', () => {
   assert.equal(parseArgs([]).scope, 'all');
-  const opts = parseArgs(['--mode', 'split', '--scope', 'agent-skills', '--no-wait-ci', '--skip-release-verify', '--dry-run']);
+  const opts = parseArgs(['--mode', 'split', '--scope', 'agent-skills', '--otp', '123456', '--no-wait-ci', '--skip-release-verify', '--dry-run']);
   assert.equal(opts.mode, 'split');
   assert.equal(opts.scope, 'agent-skills');
+  assert.equal(opts.otp, '123456');
   assert.equal(opts.waitCi, false);
   assert.equal(opts.skipReleaseVerify, true);
   assert.equal(opts.dryRun, true);

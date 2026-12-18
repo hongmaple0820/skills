@@ -37,7 +37,8 @@
 ### 安装、CI-First 发版与双托管部署（Node >= 18）
 
 ```bash
-node packages/agent-skills/scripts/install-plugin.mjs --target antigravity --target claude
+npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills doctor --json
 node packages/agent-skills/scripts/skills-health.mjs
 node packages/agent-skills/scripts/skills-health.mjs --negative-test
 node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs

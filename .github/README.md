@@ -37,7 +37,8 @@ Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant wit
 ### Install, Release & Dual-Host Website Deploy (Node >= 18)
 
 ```bash
-node packages/agent-skills/scripts/install-plugin.mjs --target antigravity --target claude
+npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills doctor --json
 node packages/agent-skills/scripts/skills-health.mjs
 node packages/agent-skills/scripts/skills-health.mjs --negative-test
 node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .

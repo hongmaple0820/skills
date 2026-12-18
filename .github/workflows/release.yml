@@ -26,6 +26,7 @@ jobs:
           node packages/agent-skills/scripts/skills-health.mjs --negative-test
           node packages/agent-skills/skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
           node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs
+          (cd packages/agent-skills && npm pack --dry-run)
       - name: Run Python unit tests
         working-directory: apps/workflow-platform
         run: |
@@ -38,7 +39,8 @@ jobs:
           OUT_DIR="release-out"
           STAGE="${OUT_DIR}/maple-skills"
           mkdir -p "${STAGE}/.claude-plugin" "${STAGE}/site/assets" "${STAGE}/scripts/lib"
-          cp packages/agent-skills/plugin.json packages/agent-skills/LICENSE packages/agent-skills/README.md packages/agent-skills/SKILLS_INDEX.md packages/agent-skills/skills-catalog.json "${STAGE}/"
+          cp packages/agent-skills/package.json packages/agent-skills/plugin.json packages/agent-skills/LICENSE packages/agent-skills/README.md packages/agent-skills/README.zh-CN.md packages/agent-skills/SKILLS_INDEX.md packages/agent-skills/skills-catalog.json "${STAGE}/"
+          cp -r packages/agent-skills/bin "${STAGE}/"
           cp AGENTS.md README.md "${STAGE}/"
           cp packages/agent-skills/.claude-plugin/plugin.json "${STAGE}/.claude-plugin/plugin.json"
           cp site/assets/wechat-mp.png "${STAGE}/site/assets/wechat-mp.png"

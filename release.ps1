@@ -10,10 +10,11 @@ Default behavior:
 - Temporary `dist/` artifacts created during preflight are always cleaned up.
 #>
 param(
-  [ValidateSet('github', 'split', 'pack')]
-  [string]$Mode = 'github',
+  [ValidateSet('split', 'github', 'npm-only', 'pack')]
+  [string]$Mode = 'split',
   [ValidateSet('all', 'agent-skills', 'workflow-platform')]
   [string]$Scope = 'all',
+  [string]$Otp = '',
   [switch]$DryRun,
   [switch]$SkipTests,
   [switch]$NoWaitCi,
@@ -29,6 +30,7 @@ if (-not (Test-Path $scriptPath)) {
 }
 
 $nodeArgs = @($scriptPath, '--mode', $Mode, '--scope', $Scope)
+if ($Otp) { $nodeArgs += @('--otp', $Otp) }
 if ($DryRun) { $nodeArgs += '--dry-run' }
 if ($SkipTests) { $nodeArgs += '--skip-tests' }
 if ($NoWaitCi) { $nodeArgs += '--no-wait-ci' }

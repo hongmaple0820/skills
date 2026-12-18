@@ -68,9 +68,9 @@
         <article class="spec-card">
           <div class="spec-tag">VERIFIED · PLUGIN</div>
           <h3 data-i18n="install.pluginTitle">双宿主插件安装与健康门禁</h3>
-          <pre><code>node packages/agent-skills/scripts/install-plugin.mjs --target antigravity --target claude
+          <pre><code>npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills doctor --json
 node packages/agent-skills/scripts/curate-global-skills.mjs --apply --preset all
-node packages/agent-skills/scripts/skills-discover.mjs --json
 node packages/agent-skills/scripts/skills-health.mjs
 node packages/agent-skills/scripts/skills-health.mjs --negative-test</code></pre>
         </article>

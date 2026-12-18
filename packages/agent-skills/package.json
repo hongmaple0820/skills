@@ -1,0 +1,54 @@
+{
+  "name": "@hongmaple0820/maple-skills",
+  "version": "1.2.0",
+  "description": "Curated 10-skill engineering suite & dual-host plugin by hongmaple (Antigravity / Claude Code) with zero-dep static audits, two-layer evals, and CLI doctor.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "鸿枫 (hongmaple) <2496155694@qq.com> (https://scale-os.hongmaple.top/)",
+  "homepage": "https://hongmaple0820.github.io/skills/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hongmaple0820/skills.git",
+    "directory": "packages/agent-skills"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "maple-skills": "./bin/maple-skills.mjs"
+  },
+  "files": [
+    "bin/",
+    "plugin.json",
+    ".claude-plugin/",
+    "skills-catalog.json",
+    "SKILLS_INDEX.md",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "skills/",
+    "scripts/",
+    "!skills/**/evals/fixtures/**",
+    "!**/*.local.*"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "antigravity",
+    "agentskills",
+    "engineering-playbook",
+    "code-audit",
+    "hongmaple"
+  ],
+  "scripts": {
+    "health": "node scripts/skills-health.mjs",
+    "health:neg": "node scripts/skills-health.mjs --negative-test",
+    "install-plugin": "node scripts/install-plugin.mjs --target antigravity --target claude",
+    "discover": "node scripts/skills-discover.mjs --json",
+    "prepublishOnly": "node scripts/skills-health.mjs && node scripts/skills-health.mjs --negative-test"
+  }
+}

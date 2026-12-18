@@ -21,7 +21,7 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_REPO = 'hongmaple0820/skills';
 const MAX_BUNDLE_BYTES = 25 * 1024 * 1024;
-const VALID_MODES = new Set(['github', 'split', 'pack']);
+const VALID_MODES = new Set(['split', 'github', 'npm-only', 'pack']);
 const VALID_SCOPES = new Set(['all', 'agent-skills', 'workflow-platform']);
 const AGENT_SKILLS_DIR = path.join(REPO_ROOT, 'packages', 'agent-skills');
 const WORKFLOW_APP_DIR = path.join(REPO_ROOT, 'apps', 'workflow-platform');
@@ -31,13 +31,14 @@ export function REQUIRED_RELEASE_ASSETS_FOR(version) {
 }
 
 export function resolveDefaultWaitCi(mode) {
-  return mode !== 'pack';
+  return mode === 'split' || mode === 'github';
 }
 
 export function parseArgs(argv) {
   const opts = {
-    mode: 'github',
+    mode: 'split',
     scope: 'all',
+    otp: '',
     dryRun: false,
     skipTests: false,
     waitCi: null,
@@ -58,10 +59,12 @@ export function parseArgs(argv) {
     else if (a.startsWith('--mode=')) opts.mode = a.slice('--mode='.length).trim().toLowerCase();
     else if (a === '--scope' && argv[i + 1]) opts.scope = String(argv[++i]).trim().toLowerCase();
     else if (a.startsWith('--scope=')) opts.scope = a.slice('--scope='.length).trim().toLowerCase();
+    else if (a === '--otp' && argv[i + 1]) opts.otp = String(argv[++i]).trim();
+    else if (a.startsWith('--otp=')) opts.otp = a.slice('--otp='.length).trim();
     else throw new Error(`未知参数: ${a}`);
   }
   if (!VALID_MODES.has(opts.mode)) {
-    throw new Error(`无效 --mode "${opts.mode}"，允许值: github | split | pack`);
+    throw new Error(`无效 --mode "${opts.mode}"，允许值: split | github | npm-only | pack`);
   }
   if (!VALID_SCOPES.has(opts.scope)) {
     throw new Error(`无效 --scope "${opts.scope}"，允许值: all | agent-skills | workflow-platform`);
@@ -115,6 +118,29 @@ function runCommand(cmd, args, cwd = REPO_ROOT) {
   execFileSync(cmd, args, { cwd, stdio: 'inherit', shell: false });
 }
 
+function runNpm(args, cwd = AGENT_SKILLS_DIR, { capture = false } = {}) {
+  const execOpts = {
+    cwd,
+    encoding: 'utf8',
+    stdio: capture ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+    shell: false,
+  };
+  if (process.platform === 'win32') {
+    const npmCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+    if (fs.existsSync(npmCli)) {
+      return execFileSync(process.execPath, [npmCli, ...args], execOpts);
+    }
+    return execFileSync('cmd.exe', ['/d', '/s', '/c', 'npm', ...args], execOpts);
+  }
+  return execFileSync('npm', args, execOpts);
+}
+
+function sleepSync(ms) {
+  const buf = new SharedArrayBuffer(4);
+  const view = new Int32Array(buf);
+  Atomics.wait(view, 0, 0, ms);
+}
+
 function hasGhCli() {
   try {
     execFileSync('gh', ['--version'], { stdio: 'ignore', shell: false });
@@ -130,7 +156,7 @@ function stageLightweightPreflightPack(root, version) {
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(stageDir, { recursive: true });
 
-  const pkgEntries = ['plugin.json', '.claude-plugin', 'LICENSE', 'README.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'skills'];
+  const pkgEntries = ['package.json', 'bin', 'plugin.json', '.claude-plugin', 'LICENSE', 'README.md', 'README.zh-CN.md', 'SKILLS_INDEX.md', 'skills-catalog.json', 'skills'];
   const rootEntries = ['AGENTS.md', 'CHANGELOG.md', 'ROADMAP.md'];
   let totalBytes = 0;
   let fileCount = 0;
@@ -165,18 +191,40 @@ function stageLightweightPreflightPack(root, version) {
     throw new Error(`轻量包体积超限: ${(totalBytes / (1024 * 1024)).toFixed(2)} MiB > 25 MiB`);
   }
   const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(stageDir, 'LICENSE'))).digest('hex');
-  return { distDir, fileCount, totalBytes, licenseSha256: sha };
+
+  // Verify npm tarball whitelist & size if package.json exists in packages/agent-skills
+  let npmFileCount = 0;
+  let npmTarBytes = 0;
+  if (fs.existsSync(path.join(AGENT_SKILLS_DIR, 'package.json'))) {
+    const rawPack = runNpm(['pack', '--dry-run', '--json'], AGENT_SKILLS_DIR, { capture: true });
+    const parsedPack = JSON.parse(String(rawPack || '[]'));
+    const entry = Array.isArray(parsedPack) ? parsedPack[0] : parsedPack;
+    const packedFiles = (entry?.files || []).map((f) => String(f.path || ''));
+    npmFileCount = packedFiles.length;
+    npmTarBytes = Number(entry?.size || 0);
+    if (npmFileCount === 0) throw new Error('npm pack --dry-run 未包含任何文件');
+    if (npmTarBytes > MAX_BUNDLE_BYTES) throw new Error(`npm tarball 超限: ${npmTarBytes} > ${MAX_BUNDLE_BYTES}`);
+    const requiredTar = ['package.json', 'LICENSE', 'plugin.json', 'bin/maple-skills.mjs', 'README.md', 'README.zh-CN.md'];
+    const missingTar = requiredTar.filter((p) => !packedFiles.includes(p));
+    if (missingTar.length) throw new Error(`npm pack 缺少必需文件: ${missingTar.join(', ')}`);
+    const leakedTar = packedFiles.filter((p) => /\.local\.|evals\/fixtures\//i.test(p));
+    if (leakedTar.length) throw new Error(`npm pack 禁止包含私有或测试脏样本: ${leakedTar.join(', ')}`);
+  }
+
+  return { distDir, fileCount, totalBytes, licenseSha256: sha, npmFileCount, npmTarBytes };
 }
 
 export async function runRelease(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   if (opts.help) {
-    console.log('用法: node scripts/release.mjs [--mode github|split|pack] [--scope all|agent-skills|workflow-platform] [--dry-run] [--skip-tests] [--no-wait-ci] [--skip-release-verify] [--json]');
+    console.log('用法: node scripts/release.mjs [--mode split|github|npm-only|pack] [--scope all|agent-skills|workflow-platform] [--otp <code>] [--dry-run] [--skip-tests] [--no-wait-ci] [--skip-release-verify] [--json]');
     return { ok: true, help: true };
   }
 
   const pluginJson = JSON.parse(fs.readFileSync(path.join(AGENT_SKILLS_DIR, 'plugin.json'), 'utf8'));
-  const version = String(pluginJson.version || '').trim();
+  const pkgJsonPath = path.join(AGENT_SKILLS_DIR, 'package.json');
+  const pkgJson = fs.existsSync(pkgJsonPath) ? JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8')) : null;
+  const version = String(pkgJson?.version || pluginJson.version || '').trim();
   const tag = `v${version}`;
   const requiredAssets = REQUIRED_RELEASE_ASSETS_FOR(version);
   const logs = [];
@@ -191,7 +239,7 @@ export async function runRelease(argv = process.argv.slice(2)) {
   try {
     log(`模式=${opts.mode} | 范围=${opts.scope} | 版本=${version} | 标签=${tag} | waitCi=${opts.waitCi} | dryRun=${opts.dryRun}`);
 
-    // 1. Fail-fast local checks + lightweight whitelist/size preflight pack
+    // 1. Fail-fast local checks + lightweight whitelist/size & npm pack preflight
     if (!opts.skipTests) {
       log('Step 1a: 运行 Monorepo 本地健康检查、开源合规审计与发布单元测试...');
       if (opts.scope === 'all' || opts.scope === 'agent-skills') {
@@ -210,55 +258,80 @@ export async function runRelease(argv = process.argv.slice(2)) {
       log('Step 1a: 按 --skip-tests 跳过前置测试');
     }
 
-    log('Step 1b: 本地打轻量包执行白名单与体积预检（早失败）...');
+    log('Step 1b: 本地打轻量包 & npm pack 预检执行白名单与体积校验（早失败）...');
     const packInfo = stageLightweightPreflightPack(REPO_ROOT, version);
-    log(`轻量预检包通过: ${packInfo.fileCount} 个文件, ${(packInfo.totalBytes / 1024).toFixed(1)} KB, LICENSE=${packInfo.licenseSha256.slice(0, 12)}`);
+    log(`轻量预检包通过: ${packInfo.fileCount} 个文件, ${(packInfo.totalBytes / 1024).toFixed(1)} KB | npm tarball=${packInfo.npmFileCount} 文件 / ${(packInfo.npmTarBytes / 1024).toFixed(1)} KB | LICENSE=${packInfo.licenseSha256.slice(0, 12)}`);
 
     if (opts.mode === 'pack') {
-      log('pack 模式完成本地校验（跳过远端推送与 Release 校验）。');
+      log('pack 模式完成本地校验（跳过远端推送与发布）。');
       if (opts.json) console.log(JSON.stringify({ ok: true, mode: opts.mode, version, tag, logs }, null, 2));
       return { ok: true, mode: opts.mode, version, tag, logs };
     }
 
-    // 2. Ensure gh CLI available when waitCi is true
-    const ghPresent = hasGhCli();
-    if (opts.waitCi && !ghPresent) {
-      throw new Error('waitCi 默认开启，但未检测到 gh CLI；拒绝盲发。请安装并授权 gh，或显式传 --no-wait-ci。');
+    const doGithub = opts.mode === 'split' || opts.mode === 'github';
+    const doNpm = opts.mode === 'split' || opts.mode === 'npm-only';
+
+    if (doGithub) {
+      // 2. Ensure gh CLI available when waitCi is true
+      const ghPresent = hasGhCli();
+      if (opts.waitCi && !ghPresent) {
+        throw new Error('waitCi 默认开启，但未检测到 gh CLI；拒绝盲发。请安装并授权 gh，或显式传 --no-wait-ci。');
+      }
+
+      // 3. Push main + tag first to trigger GitHub Actions
+      if (opts.dryRun) {
+        log(`[dry-run] Step 2: git push origin main && git tag -a ${tag} && git push origin ${tag}（触发 GitHub Actions 编译打包）`);
+        if (opts.waitCi) {
+          log(`[dry-run] Step 3: gh run watch 等待 ${tag} 云端 Workflow 全部绿灯`);
+        } else {
+          log('[dry-run] Step 3: 已按 --no-wait-ci 跳过 CI 等待');
+        }
+        if (!opts.skipReleaseVerify) {
+          log(`[dry-run] Step 4: verifyGithubReleaseAssets 核验 ${DEFAULT_REPO}@${tag} SHA256SUMS.txt 必需资产 (${requiredAssets.join(', ')})`);
+        } else {
+          log('[dry-run] Step 4: 已按 --skip-release-verify 跳过 Release SHA256SUMS.txt 校验');
+        }
+      } else {
+        log(`Step 2: 推送 main 与标签 ${tag} 到 origin 触发云端构建...`);
+        const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+        if (dirty) throw new Error('工作区存在未提交改动，拒绝打正式发布标签');
+        const hasTag = execFileSync('git', ['tag', '-l', tag], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+        if (!hasTag) runCommand('git', ['tag', '-a', tag, '-m', `Release Maple Skills ${tag}`]);
+        runCommand('git', ['push', 'origin', 'main']);
+        runCommand('git', ['push', 'origin', tag]);
+
+        if (opts.waitCi) {
+          log(`Step 3: 等待 ${tag} GitHub Actions 完成...`);
+          let runId = '';
+          for (let attempt = 0; attempt < 10; attempt++) {
+            runId = execFileSync(
+              'gh',
+              ['run', 'list', '--repo', DEFAULT_REPO, '--branch', tag, '--limit', '1', '--json', 'databaseId', '--jq', '.[0].databaseId // empty'],
+              { cwd: REPO_ROOT, encoding: 'utf8' },
+            ).trim();
+            if (runId) break;
+            sleepSync(3000);
+          }
+          if (!runId) throw new Error(`未查到标签 ${tag} 触发的 GitHub Actions 运行记录`);
+          runCommand('gh', ['run', 'watch', runId, '--repo', DEFAULT_REPO, '--exit-status']);
+        }
+
+        if (!opts.skipReleaseVerify) {
+          log(`Step 4: 核验 GitHub Release ${tag} SHA256SUMS.txt 必需资产...`);
+          const verified = await verifyGithubReleaseAssets({ repo: DEFAULT_REPO, tag, requiredAssets });
+          log(`Release 资产核验通过: ${verified.requiredVerified}/${requiredAssets.length} 项在列`);
+        }
+      }
     }
 
-    // 3. Push main + tag first to trigger GitHub Actions
-    if (opts.dryRun) {
-      log(`[dry-run] Step 2: git push origin main && git tag -a ${tag} && git push origin ${tag}（触发 GitHub Actions 编译打包）`);
-      if (opts.waitCi) {
-        log(`[dry-run] Step 3: gh run watch 等待 ${tag} 云端 Workflow 全部绿灯`);
+    if (doNpm) {
+      const pubArgs = ['publish', '--access', 'public', '--registry=https://registry.npmjs.org/'];
+      if (opts.otp) pubArgs.push('--otp', opts.otp);
+      if (opts.dryRun) {
+        log(`[dry-run] Step 5: npm ${pubArgs.join(' ')} (cwd=packages/agent-skills)`);
       } else {
-        log('[dry-run] Step 3: 已按 --no-wait-ci 跳过 CI 等待');
-      }
-      if (!opts.skipReleaseVerify) {
-        log(`[dry-run] Step 4: verifyGithubReleaseAssets 核验 ${DEFAULT_REPO}@${tag} SHA256SUMS.txt 必需资产 (${requiredAssets.join(', ')})`);
-      } else {
-        log('[dry-run] Step 4: 已按 --skip-release-verify 跳过 Release SHA256SUMS.txt 校验');
-      }
-    } else {
-      log(`Step 2: 推送 main 与标签 ${tag} 到 origin 触发云端构建...`);
-      const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-      if (dirty) throw new Error('工作区存在未提交改动，拒绝打正式发布标签');
-      const hasTag = execFileSync('git', ['tag', '-l', tag], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-      if (!hasTag) runCommand('git', ['tag', '-a', tag, '-m', `Release Maple Skills ${tag}`]);
-      runCommand('git', ['push', 'origin', 'main']);
-      runCommand('git', ['push', 'origin', tag]);
-
-      if (opts.waitCi) {
-        log(`Step 3: 等待 ${tag} GitHub Actions 完成...`);
-        const runId = execFileSync('gh', ['run', 'list', '--repo', DEFAULT_REPO, '--branch', tag, '--limit', '1', '--json', 'databaseId', '--jq', '.[0].databaseId'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-        if (!runId) throw new Error(`未查到标签 ${tag} 触发的 GitHub Actions 运行记录`);
-        runCommand('gh', ['run', 'watch', runId, '--repo', DEFAULT_REPO, '--exit-status']);
-      }
-
-      if (!opts.skipReleaseVerify) {
-        log(`Step 4: 核验 GitHub Release ${tag} SHA256SUMS.txt 必需资产...`);
-        const verified = await verifyGithubReleaseAssets({ repo: DEFAULT_REPO, tag, requiredAssets });
-        log(`Release 资产核验通过: ${verified.requiredVerified}/${requiredAssets.length} 项在列`);
+        log(`Step 5: 发布 ${pkgJson?.name || '@hongmaple0820/maple-skills'}@${version} 至 npm...`);
+        runNpm(pubArgs, AGENT_SKILLS_DIR);
       }
     }
 
