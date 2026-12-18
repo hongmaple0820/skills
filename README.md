@@ -1,4 +1,55 @@
-# Skills Platform v2.0
+# Maple Skills & Skills Platform
+
+> **作者**：鸿枫 / [hongmaple](https://scale-os.hongmaple.top/) · **仓库**：https://github.com/hongmaple0820/skills  
+> **许可证**：[Maple Skills Community License v2.0](LICENSE)（制品免费含商用 · 源码商用需授权）  
+> **作者官网**：https://scale-os.hongmaple.top/ · **项目主页**：https://github.com/hongmaple0820/skills · **商业授权**：`2496155694@qq.com`
+
+本仓库包含两部分独立资产：
+- **Part A · Agent Skills 与 `maple-skills` 跨宿主插件**（`skills/`、`plugin.json`、`.claude-plugin/plugin.json`、`scripts/*.mjs`）
+- **Part B · Python Skills Platform v2.0**（`src/`、`templates/`、`data/`、`tests/`）
+
+---
+
+## Part A · Agent Skills & `maple-skills` 插件（7 个核心技能）
+
+遵循 `agentskills.io/v1` 规范的零依赖工程技能库，打包为 `maple-skills` 插件，支持 **Antigravity** 与 **Claude Code** 等宿主一键部署与可发现性校验。完整明细见 [SKILLS_INDEX.md](SKILLS_INDEX.md)。
+
+| Skill ID | 分类 | 定位 | 配套可执行审计脚本 |
+| :--- | :--- | :--- | :--- |
+| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `engineering` | 跨项目全流程开发、发版、清理与合规指南 | `scripts/workspace-audit.mjs` |
+| [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `testing` | 跨系统电脑控制（UIA/SoM）与 OSWorld 后置状态 E2E 规范 | `scripts/e2e-aci-audit.mjs` |
+| [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `workflow` | SWE-agent ACI 检索、三层记忆、编译提示词与反 MAST 多 Agent 治理 | `scripts/workflow-contract-audit.mjs` |
+| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `design` | 去 AI 模板味视觉体系（工程手册风/液态玻璃）与 390px 窄屏验收 | `scripts/fe-design-audit.mjs` |
+| [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 能力分级、降级链交集诚实原则与跨进程烟测 | `scripts/provider-config-audit.mjs` |
+| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `release` | 开源发布面 R1–R11 标准化升级、双轨授权与升级提示词模板 | `scripts/release-surface-audit.mjs` |
+| [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `media` | 2K CDP Q96 录屏、GPU NVENC 编码与双轨 TTS 成片质检 | `scripts/promo-qa-check.mjs` |
+
+### 安装、可发现性与健康门禁（Node >= 18，零 npm 依赖）
+
+```bash
+# 1. 打包并安装插件到 Antigravity 与 Claude Code
+node scripts/install-plugin.mjs --target antigravity --target claude
+
+# 2. 清理 ~/.agents/skills 中的旧版联接（防上下文过载）
+node scripts/link-skills.mjs --unlink
+
+# 3. 校验跨宿主可发现性与哈希一致性
+node scripts/skills-discover.mjs --json
+
+# 4. 运行全量健康门禁（含本机路径零泄漏、两层 Eval）与负向自测
+node scripts/skills-health.mjs
+node scripts/skills-health.mjs --negative-test
+```
+
+### 公私分层与两层 Eval 说明
+
+- **公私分层**：可公开方法论统一使用 `<project-root>` 占位符；本机项目台账、私有通道绑定与本机路径配置隔离在被 `.gitignore` 忽略的 `*.local.md` / `*.local.json` 中，公开文件零本机路径泄漏。
+- **触发 Eval**：`scripts/lib/trigger-score.mjs` 基于英文词元 + 中文二元组做零依赖确定性词法近似回归（阈值 `0.35`，要求召回率 `>= 0.8` 且误触发为 `0`），用于回归守护 `description` 清晰度；它属于词法近似检查，而非宿主大模型的语义路由本身。
+- **行为 Eval**：每个带静态审计脚本的 Skill 均在 `evals/fixtures/bad/` 配备脏样本与 `evals/expected.json`，验证脚本真能拦截对应规则 ID；`promo-video-2k` 依赖真实 MP4 与 `ffmpeg/ffprobe`，在健康门禁中显式输出 `WARN` 说明原因，绝不静默跳过。
+
+---
+
+## Part B · Python Skills Platform v2.0
 
 个人技能管理与工作流系统。当前代码库已经从早期的日报记录工具，演进为一套以 `Pydantic` 模型、`StorageManager` 存储层和 YAML 工作流执行引擎为核心的本地工作流平台。
 
@@ -146,8 +197,8 @@ python scripts/verify_models.py
 
 详细说明见：
 
-- [模型架构说明](F:/project/skills/docs/architecture/model-architecture.md)
-- [日报渲染指南](F:/project/skills/docs/daily-report-rendering.md)
+- [模型架构说明](docs/architecture/model-architecture.md)
+- [日报渲染指南](docs/daily-report-rendering.md)
 
 ## 当前约束
 
@@ -163,7 +214,22 @@ python scripts/verify_models.py
 
 ## 相关文档
 
-- [架构评估](F:/project/skills/docs/architecture_assessment_v2.md)
-- [实施计划](F:/project/skills/docs/implementation_plan_v2.md)
-- [模型架构](F:/project/skills/docs/architecture/model-architecture.md)
-- [日报渲染指南](F:/project/skills/docs/daily-report-rendering.md)
+- [架构评估](docs/architecture_assessment_v2.md)
+- [实施计划](docs/implementation_plan_v2.md)
+- [模型架构](docs/architecture/model-architecture.md)
+- [日报渲染指南](docs/daily-report-rendering.md)
+
+---
+
+## 社区 / Community
+
+- **版权归属**：`Copyright 2026 鸿枫 (hongmaple)`
+- **作者官网**：https://scale-os.hongmaple.top/
+- **商业授权邮箱**：`2496155694@qq.com`
+- **微信 / QQ**：`mapleCx330` / `2496155694`
+- **QQ 技术交流群**：`628043364`（仅限技术交流，商业授权请走邮箱、官网或联系作者微信/QQ）
+- **X (Twitter)**：https://x.com/hongmaple0820
+- **B 站（Bilibili）**：https://space.bilibili.com/435181713
+- **微信公众号**：「鸿枫技术栈」
+
+<img src="docs/assets/wechat-mp.png" alt="微信公众号：鸿枫技术栈" width="180">
