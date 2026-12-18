@@ -3,7 +3,7 @@
 Maple Skills Dual-Host Website Deploy Wrapper (GitHub Pages & Cloudflare + Custom Domain)
 #>
 param(
-  [ValidateSet('github-pages', 'cloudflare')]
+  [ValidateSet('github-pages', 'cloudflare', 'both')]
   [string]$Target = 'github-pages',
   [string]$Project = 'maple-skills',
   [string]$Domain = '',

@@ -32,6 +32,7 @@
 
 - **发版顺序反转**：先本地轻量预检/白名单检查（早失败）→ 再推分支与 Tag 触发 GitHub Actions → `split`/`github` 模式默认 `waitCi = true`（缺 `gh` CLI 拒绝盲发 npm，仅 `--no-wait-ci` 可显式跳过）→ `verifyGithubReleaseAssets` 拉取 Release `SHA256SUMS.txt` 逐项核对 `REQUIRED_RELEASE_ASSETS`（缺失或 HTTP 404 立刻阻断，仅 `--skip-release-verify` 可应急放行）→ 全部绿灯后再 `npm publish` → `finally` 清理临时 `dist/`。
 - **脚本三件套与单测**：标配 `scripts/release.mjs`、`release.ps1`（暴露 `-NoWaitCi`、`-SkipReleaseVerify`）与零依赖 `scripts/release.test.mjs`（`node --test --test-reporter=spec` 覆盖模式默认值、参数解析、全量通过/缺项拦截/HTTP 404 拦截）；演练必跑 `node scripts/release.mjs --dry-run --skip-tests` 验证新顺序输出与临时 `dist/` 清理。
+- **Secrets 初始化与双端联动**：若启用 GitHub Actions 自动部署 Cloudflare Pages，需配 `<project-root>/scripts/setup-secrets.{mjs,cmd}`（GCM `repo admin` 校验 + 隐藏输入 CF Token + `/user/tokens/verify` 自动取 `Account ID` + Actions 公钥 PyNaCl `SealedBox` 加密写 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` + 触发工作流 + `--dry-run`）及 `<project-root>/scripts/release-both.cmd`，并在启用后核验 Actions 运行记录真实执行而非跳过。
 - **向用户交付绝对路径命令**：每次向用户输出一键发版、部署或巡检命令时，必须提供可直接粘贴运行的**真实脚本绝对路径**命令；仓库内可公开文本保留 `<project-root>` 占位符。
 
 ## 4. 交付前总验收与交付格式

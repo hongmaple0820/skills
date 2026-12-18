@@ -12,9 +12,9 @@
 
 | Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.1.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 1 | ✓ 已启用 |
+| [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.2.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 1 | ✓ 已启用 |
 | [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.0.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 3 / scripts: 1 | ✓ 已启用 |
-| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.1.0` | `release` | 开源发布面 R1–R12 升级与门禁审计 | refs: 3 / scripts: 1 / templates: 1 | ✓ 已启用 |
+| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.2.0` | `release` | 开源发布面 R1–R12 升级与门禁审计 | refs: 3 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.0.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v1.0.0` | `design` | 去 AI 模板味前端设计与窄屏验收 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.0.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
@@ -22,7 +22,7 @@
 
 ### 技能明细与文档清单
 
-#### `maple-dev-playbook`（v2.1.0）
+#### `maple-dev-playbook`（v2.2.0）
 - **定位**：End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。
 - **标签**：`engineering` · `playbook` · `multi-platform` · `release` · `multi-provider` · `compliance` · `i18n` · `promo-video`
 - **参考文档**：[`references/compliance-and-promotion.md`](./skills/maple-dev-playbook/references/compliance-and-promotion.md)、[`references/engineering-standards.md`](./skills/maple-dev-playbook/references/engineering-standards.md)、[`references/project-catalog.md`](./skills/maple-dev-playbook/references/project-catalog.md)、[`references/release-and-multiplatform.md`](./skills/maple-dev-playbook/references/release-and-multiplatform.md)、[`references/sourcing-and-architecture.md`](./skills/maple-dev-playbook/references/sourcing-and-architecture.md)
@@ -36,7 +36,7 @@
 - **配套脚本**：[`scripts/promo-qa-check.mjs`](./skills/promo-video-2k/scripts/promo-qa-check.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/skills`
 
-#### `open-source-release-surface`（v1.1.0）
+#### `open-source-release-surface`（v1.2.0）
 - **定位**：Standardizes open-source release surfaces (R1-R12) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, and CI-first release with dual-host deploy. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署及合规审计。
 - **标签**：`open-source` · `release-surface` · `license` · `readme` · `docs-site` · `cli` · `i18n` · `qa`
 - **参考文档**：[`references/cli-plugins-and-gates.md`](./skills/open-source-release-surface/references/cli-plugins-and-gates.md)、[`references/license-and-readme.md`](./skills/open-source-release-surface/references/license-and-readme.md)、[`references/site-and-docs.md`](./skills/open-source-release-surface/references/site-and-docs.md)

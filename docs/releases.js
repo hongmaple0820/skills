@@ -83,11 +83,11 @@ window.MAPLE_SKILLS_RELEASES = {
         added: [
           '新增零构建工程手册风双语官网（docs/index.html、site.css、site.js、releases.js），覆盖 7 个核心 Skill、安装部署、路线图筛选与 GitHub Milestones 只读镜像、FAQ 及公众号二维码灯箱。',
           '补齐三份开源 README（含 .github/README.md 与 README.zh-CN.md）、ROADMAP.md 与 CHANGELOG.md，严格分列作者官网与项目官网。',
-          '落地 R12 CI-First 发版防线与双托管部署流水线（scripts/release.mjs、release.ps1、scripts/release.test.mjs、scripts/deploy-site.mjs、deploy-site.ps1、.github/workflows/release.yml 与 pages.yml）。',
+          '落地 R12 CI-First 发版防线与双托管部署流水线（scripts/release.mjs、release.ps1、scripts/release.test.mjs、scripts/deploy-site.mjs、deploy-site.ps1、scripts/setup-secrets.{mjs,cmd,test.mjs}、scripts/release-both.cmd、release.yml、pages.yml 与 deploy-cloudflare-pages.yml）。',
         ],
         changed: [
-          'maple-dev-playbook 升级至 v2.1.0（新增 GitHub Pages + Cloudflare 双部署、CI-First + SHA256SUMS.txt 核验与用户端绝对路径脚本交付规范）。',
-          'open-source-release-surface 升级至 v1.1.0（模板 v2.3 新增 R12，审计脚本新增 plugin.json 三方版本一致性与 r12-release-guard 负向拦截）。',
+          'maple-dev-playbook 升级至 v2.2.0（新增 GitHub Pages + Cloudflare 双部署、setup-secrets + release-both 双端联动、CI-First + SHA256SUMS.txt 核验与绝对路径脚本交付规范）。',
+          'open-source-release-surface 升级至 v1.2.0（模板 v2.4 新增 R12 Secrets 初始化与双端联动，审计脚本新增 plugin.json 三方版本一致性与 r12-release-guard 负向拦截）。',
         ],
       },
       en: {
@@ -95,11 +95,11 @@ window.MAPLE_SKILLS_RELEASES = {
         added: [
           'Shipped zero-build engineering-manual bilingual website (docs/index.html, site.css, site.js, releases.js) featuring all 7 core skills, install & dual-deploy commands, roadmap status filtering, GitHub Milestones mirror, FAQ, and QR lightbox.',
           'Completed R2 three-README family (.github/README.md, .github/README.zh-CN.md), ROADMAP.md, and CHANGELOG.md with separated Author and Project Websites.',
-          'Implemented R12 CI-First release guards and dual-host site deploy pipeline (scripts/release.mjs, release.ps1, scripts/release.test.mjs, scripts/deploy-site.mjs, deploy-site.ps1, release.yml, pages.yml).',
+          'Implemented R12 CI-First release guards, setup-secrets onboarding, and dual-host deploy pipeline (scripts/release.mjs, release.ps1, scripts/release.test.mjs, scripts/deploy-site.mjs, deploy-site.ps1, scripts/setup-secrets.{mjs,cmd,test.mjs}, scripts/release-both.cmd, release.yml, pages.yml, deploy-cloudflare-pages.yml).',
         ],
         changed: [
-          'Upgraded maple-dev-playbook to v2.1.0 with GitHub Pages / Cloudflare custom-domain deploy rules, CI-first SHA256SUMS.txt verification, and absolute-path CLI delivery.',
-          'Upgraded open-source-release-surface to v1.1.0 (R12 prompt template v2.3 + plugin.json 3-way version sync + r12-release-guard negative test).',
+          'Upgraded maple-dev-playbook to v2.2.0 with GitHub Pages / Cloudflare dual-host deploy, setup-secrets Actions onboarding, CI-first SHA256SUMS.txt verification, and absolute-path CLI delivery.',
+          'Upgraded open-source-release-surface to v1.2.0 (R12 prompt template v2.4 + plugin.json 3-way version sync + r12-release-guard negative test).',
         ],
       },
     },

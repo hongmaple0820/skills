@@ -40,8 +40,9 @@
    - **② 公共计数接口（如 Vercount）**：无后端静态站前台展示首选；主备端点（`events.vercount.one` → `cn.vercount.one`）降级 + `sessionStorage` 短缓存，双端失败留中性占位 `—`，无 Loading 残留；
    - **③ 同源第一方接口（CF Pages Functions + D1，anti-hijack 最优）**：页面零第三方 `<script>`、匿名加盐哈希按日去重不写 Cookie、历史基数一次性种子且与增量分离；客户端/离线/失败时**静默隐藏整个统计组件**不露「统计不可用」文案；`functions/` 须进发布白名单。
 
-### 4.5 R12 双托管部署与自定义域名验收（GitHub Pages + Cloudflare 直接部署）
+### 4.5 R12 双托管部署、Secrets 一键初始化与自定义域名验收
 
 - **GitHub Pages 托管**：通过 `.github/workflows/pages.yml` 部署零构建 `docs/` 目录；自定义域名时在发布根目录写入单行 `CNAME` 并开启 Enforce HTTPS；
 - **Cloudflare 直接部署 + 自定义域名**：项目无 `wrangler.toml`/`wrangler.jsonc` 时默认使用 **`cf` CLI**，存在 Wrangler 配置时用 `wrangler`；直接推送静态/构建产物后绑定自定义域名与代理 DNS CNAME（SSL `Full (strict)`），并验证自定义域名 HTTPS 200 与线上 Hash 一致；
-- **统一入口**：仓库配备 `deploy-site.ps1` + `scripts/deploy-site.mjs`（支持 `--target github-pages|cloudflare`、`--project`、`--domain`、`--dry-run`、`--verify-url`），并在向用户交付命令时展开脚本真实绝对路径。
+- **双端自动联动（`push main` + `<project-root>/scripts/release-both.cmd`）**：主站走 `.github/workflows/deploy-cloudflare-pages.yml`（自定义域名），镜像走 `.github/workflows/pages.yml`；配备 `deploy-site.ps1` + `scripts/deploy-site.mjs`（支持 `--target github-pages|cloudflare|both`）并在交付用户命令时展开真实绝对路径；
+- **Actions Secrets 一键初始化（`<project-root>/scripts/setup-secrets.mjs` + `<project-root>/scripts/setup-secrets.cmd`）**：仅需用户按最小权限（`Account: Cloudflare Pages Edit` + `Account Settings Read`，可选 `Zone: DNS Edit` + `Zone Read`）创建 Cloudflare Custom API Token 并粘贴一次（隐藏输入），脚本自动用本机 Git Credential Manager 验证仓库 `admin` 权限、校验 Token 并提取 `Account ID`、以 GitHub Actions 公钥 + PyNaCl SealedBox 加密写入 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID` 并触发 `Deploy to Cloudflare Pages`；本地必测 `--dry-run`，初始化后在 GitHub Actions 核验真实运行而非「跳过部署」。

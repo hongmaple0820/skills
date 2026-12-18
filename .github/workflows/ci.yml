@@ -22,6 +22,8 @@ jobs:
         run: node skills/open-source-release-surface/scripts/release-surface-audit.mjs --root .
       - name: Run release defense tests
         run: node --test --test-reporter=spec scripts/release.test.mjs
+      - name: Run setup-secrets unit tests
+        run: node --test --test-reporter=spec scripts/setup-secrets.test.mjs
 
   python-tests:
     name: Python Skills Platform Tests

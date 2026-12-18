@@ -231,23 +231,33 @@ export function runReleaseSurfaceAudit(root) {
     docsResidue.length ? `docs/ 存在临时文件残留: ${docsResidue.join(', ')}` : 'docs/ 无临时截图或调试文件残留'
   );
 
-  // 7. R12 CI-First release guard & dual-host deploy scripts (when scripts/release.mjs is present)
+  // 7. R12 CI-First release guard & dual-host deploy / setup-secrets scripts
   const relScriptPath = path.join(root, 'scripts', 'release.mjs');
   const relScriptRaw = readText(relScriptPath);
-  if (relScriptRaw !== null) {
+  const setupSecretsPath = path.join(root, 'scripts', 'setup-secrets.mjs');
+  const setupSecretsRaw = readText(setupSecretsPath);
+  if (relScriptRaw !== null || setupSecretsRaw !== null) {
     const r12Issues = [];
-    if (!/\bwaitCi\b/.test(relScriptRaw)) r12Issues.push('scripts/release.mjs 缺少 waitCi 默认等待 CI 防线');
-    if (!/\bverifyGithubReleaseAssets\b/.test(relScriptRaw) || !/SHA256SUMS\.txt/.test(relScriptRaw)) {
-      r12Issues.push('scripts/release.mjs 缺少 verifyGithubReleaseAssets / SHA256SUMS.txt 核验');
+    if (relScriptRaw !== null) {
+      if (!/\bwaitCi\b/.test(relScriptRaw)) r12Issues.push('scripts/release.mjs 缺少 waitCi 默认等待 CI 防线');
+      if (!/\bverifyGithubReleaseAssets\b/.test(relScriptRaw) || !/SHA256SUMS\.txt/.test(relScriptRaw)) {
+        r12Issues.push('scripts/release.mjs 缺少 verifyGithubReleaseAssets / SHA256SUMS.txt 核验');
+      }
+      if (!fs.existsSync(path.join(root, 'release.ps1'))) r12Issues.push('缺少配套 release.ps1');
+      if (!fs.existsSync(path.join(root, 'scripts', 'release.test.mjs'))) r12Issues.push('缺少配套 scripts/release.test.mjs');
     }
-    if (!fs.existsSync(path.join(root, 'release.ps1'))) r12Issues.push('缺少配套 release.ps1');
-    if (!fs.existsSync(path.join(root, 'scripts', 'release.test.mjs'))) r12Issues.push('缺少配套 scripts/release.test.mjs');
+    if (setupSecretsRaw !== null) {
+      if (!/--dry-run/.test(setupSecretsRaw)) r12Issues.push('scripts/setup-secrets.mjs 缺少 --dry-run 预演支持');
+      if (!/CLOUDFLARE_API_TOKEN/.test(setupSecretsRaw) || !/CLOUDFLARE_ACCOUNT_ID/.test(setupSecretsRaw)) {
+        r12Issues.push('scripts/setup-secrets.mjs 缺少 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 加密写入');
+      }
+    }
     add(
       'r12-release-guard',
       'R12 CI-First 发版防线、SHA256SUMS 核验与发版单测',
       r12Issues.length === 0,
       'error',
-      r12Issues.length ? r12Issues.join('；') : '已配备 CI-First release.mjs、SHA256SUMS 核验、release.ps1 与 release.test.mjs'
+      r12Issues.length ? r12Issues.join('；') : '已配备 CI-First release.mjs、SHA256SUMS 核验、release.ps1、release.test.mjs 与 setup-secrets'
     );
   } else {
     add('r12-release-guard', 'R12 CI-First 发版防线、SHA256SUMS 核验与发版单测', true, 'info', '无 scripts/release.mjs（跳过）');

@@ -45,12 +45,14 @@
 
 ### 2.3 双部署方式规范（GitHub 托管 vs Cloudflare 直接部署 + 自定义域名）
 
-所有静态官网 / 文档站 / SPA 均须通过统一部署脚本（如 `deploy-site.ps1` + `scripts/deploy-site.mjs`）支持两种托管通道，并支持 `--dry-run` 预演与部署后 HTTPS 200 验证：
+所有静态官网 / 文档站 / SPA 均须通过统一部署脚本（如 `deploy-site.ps1` + `scripts/deploy-site.mjs`）支持两种托管通道与双端联动模式（`--target github-pages|cloudflare|both`），并支持 `--dry-run` 预演与部署后 HTTPS 200 验证：
 
 | 部署方式 | 适用场景 | 标准化执行流与自定义域名契约 |
 | :--- | :--- | :--- |
 | **GitHub Pages 托管** | 零构建 `docs/` 静态官网、开源项目默认主站 | 通过 `.github/workflows/pages.yml`（`actions/upload-pages-artifact` + `actions/deploy-pages@v4`）发布 `docs/`；若绑定自定义域名，在发布目录放置单行 `CNAME` 并启用 Enforce HTTPS；推送后校验目标 URL HTTP 200 + 新版特征串 |
 | **Cloudflare 直接部署 + 自定义域名** | 全球边缘加速、独立自定义域名（如 `<sub.domain.tld>`）、带 Functions 边缘统计 | **工具选择红线**：项目根**无** `wrangler.toml`/`wrangler.jsonc` 时默认使用 **`cf` CLI**，仅当项目已存在 Wrangler 配置文件时才用 `wrangler`；直接上传构建/静态目录 → 绑定自定义域名与 DNS CNAME（Proxy On，SSL `Full (strict)`）→ 发布后 `curl`/GET 自定义域名核验 HTTPS 200、资源 `Content-Type` 与页面 Hash 一致，异常用版本回滚命令即时回退 |
+
+**双端自动联动（`push main` + `<project-root>/scripts/release-both.cmd` / `deploy-site.ps1 -Target both`）**：推送 `main` 分支（触发 `.github/workflows/deploy-cloudflare-pages.yml` 与 `.github/workflows/pages.yml`）或执行 `<project-root>/scripts/release-both.cmd` 时，同时更新 **Cloudflare Pages 自定义域名主站** 与 **GitHub Pages 镜像**；Secrets 初始化后必须在 GitHub Actions 中核验 `Deploy to Cloudflare Pages` 真实执行并成功，而不是输出「跳过部署」提示。
 
 ### 2.4 双通道 / 分拆发版防线（CI-First + `SHA256SUMS.txt` 资产核验 + 自动化单测）
 
@@ -72,6 +74,23 @@
 
 - 面向用户汇报或交付「一键发版 / 一键部署 / 一键体检」命令时，**必须展开真实完整的脚本绝对路径**（如 `powershell -NoProfile -ExecutionPolicy Bypass -File "<project-root-expanded>\release.ps1"` 或 `node "<project-root-expanded>\scripts\release.mjs"`），让用户在任意工作目录可直接复制执行，避免「找不到脚本」；
 - 仓库内可公开提交的 Markdown、代码与配置依然严格使用 `<project-root>` 等逻辑占位符，确保零本机路径泄漏门禁通过。
+
+### 2.6 GitHub Actions Cloudflare Secrets 一键初始化（`setup-secrets` 规范）
+
+当项目需要通过 GitHub Actions 在 `push main` 或手动工作流时自动部署 Cloudflare Pages，仓库需配备 `<project-root>/scripts/setup-secrets.mjs` + `<project-root>/scripts/setup-secrets.cmd` + `<project-root>/scripts/setup-secrets.test.mjs`，把繁琐的配置压缩为用户「点一次创建 Token + 粘贴一次」：
+
+- **为何保留这 1 步手工创建 Token**：`wrangler` OAuth 登录授权不包含「Create API Token」权限，脚本无法代用户生成 Cloudflare API Token；用户只需在 Cloudflare 控制台创建并粘贴一次，其余步骤全自动完成。
+- **Cloudflare Custom API Token 最小权限清单**（Cloudflare 控制台 → My Profile → API Tokens → Create Token → Create Custom Token）：
+  - **必需权限**：`Account → Cloudflare Pages → Edit`、`Account → Account Settings → Read`，`Account resources` 选择目标账号；
+  - **可选权限**（需要脚本自动管理子域名 DNS / 自定义域名绑定时勾选）：`Zone → DNS → Edit`、`Zone → Zone → Read`，`Zone resources` 选择目标根域名（如 `<domain.tld>`）。
+- **标准化自动化流程（`<project-root>/scripts/setup-secrets.mjs` + `<project-root>/scripts/setup-secrets.cmd`）**：
+  1. **读取并核验本机 GitHub 凭据**：通过本机 Git Credential Manager（`git credential fill` 匹配 `https://github.com`，回退 `gh auth token`）获取授权，向 GitHub API 核验当前账号具备目标仓库 `admin` 权限；
+  2. **隐藏输入 Cloudflare API Token**：终端隐藏/掩码输入（无回显），严禁通过 `argv` 传参或明文写盘；
+  3. **校验 Token 并自动获取 Account ID**：调用 Cloudflare `/user/tokens/verify` 与 `/accounts` 校验 Token 有效性并自动提取 `Account ID`（多账号时支持 `--account-id` 精确指定）；
+  4. **PyNaCl 公钥加密写入仓库 Secrets**：拉取仓库 GitHub Actions 公钥，通过探针依次定位带 `nacl.public` 的 Python 解释器（如 `py -3.12` / `py -3` / `python3` / `python`），经 **`stdin` JSON** 传入明文并用 `SealedBox` 加密后，写入仓库 Secrets `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`；
+  5. **自动触发部署工作流**：立即触发 `Deploy to Cloudflare Pages` 工作流（`workflow_dispatch`）并打印状态确认；
+  6. **强制 `--dry-run` 预演**：本地必测 `setup-secrets --dry-run`，确认 GitHub API 可达、仓库 admin 权限与 Actions 公钥获取成功、两项 Secret 加密成功且**未向远端上传任何内容**。
+- **初始化后验收**：前往 GitHub 仓库 Actions 页面，确认 `Deploy to Cloudflare Pages` 真实运行记录成功（而不是之前的「跳过部署」提示），且 Cloudflare Pages 自定义域名主站与 GitHub Pages 镜像双端均返回 HTTP 200。
 
 ## 3. 数据统计三方案与运行时可观测性
 

@@ -37,9 +37,10 @@ node skills/open-source-release-surface/scripts/release-surface-audit.mjs --root
 node --test --test-reporter=spec scripts/release.test.mjs
 node scripts/release.mjs --dry-run --skip-tests
 
-# Deploy project website (GitHub Pages or Cloudflare + Custom Domain)
-node scripts/deploy-site.mjs --target github-pages --dry-run
-node scripts/deploy-site.mjs --target cloudflare --project maple-skills --domain skills.hongmaple.top --dry-run
+# Deploy project website (GitHub Pages, Cloudflare + Custom Domain, or both)
+node scripts/deploy-site.mjs --target both --project maple-skills --domain skills.hongmaple.top --dry-run
+node scripts/setup-secrets.mjs --dry-run
+node --test --test-reporter=spec scripts/setup-secrets.test.mjs
 ```
 
 ---

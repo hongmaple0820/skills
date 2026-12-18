@@ -37,8 +37,8 @@ function parseArgs(argv) {
     else if (a === '--verify-url' && argv[i + 1]) opts.verifyUrl = String(argv[++i]).trim();
     else throw new Error(`未知参数: ${a}`);
   }
-  if (!['github-pages', 'cloudflare'].includes(opts.target)) {
-    throw new Error(`无效 --target "${opts.target}"，允许值: github-pages | cloudflare`);
+  if (!['github-pages', 'cloudflare', 'both'].includes(opts.target)) {
+    throw new Error(`无效 --target "${opts.target}"，允许值: github-pages | cloudflare | both`);
   }
   return opts;
 }
@@ -59,10 +59,61 @@ async function verifyHttps200(url) {
   return { url, status: res.status };
 }
 
+async function executeCloudflareTarget(opts, steps) {
+  const toolUsed = detectCloudflareTool(REPO_ROOT);
+  const relDir = path.relative(REPO_ROOT, opts.dir) || 'docs';
+  const targetUrl = opts.verifyUrl || (opts.domain ? `https://${opts.domain}/` : `https://${opts.project}.pages.dev/`);
+  if (toolUsed === 'cf') {
+    steps.push(`[Cloudflare] 未检测到 Wrangler 配置文件，按全局规范选用 cf CLI 直接部署 ${relDir} -> ${opts.project}`);
+    if (opts.domain) steps.push(`[Cloudflare] cf Pages/DNS 绑定自定义域名: ${opts.domain} (SSL Full Strict)`);
+  } else {
+    steps.push(`[Cloudflare] 检测到 Wrangler 配置文件，使用 wrangler pages deploy ${relDir} --project-name=${opts.project}`);
+    if (opts.domain) steps.push(`[Cloudflare] 绑定自定义域名 ${opts.domain} -> ${opts.project}.pages.dev (SSL Full Strict)`);
+  }
+  steps.push(`[Cloudflare] HTTPS 200 核验: ${targetUrl}`);
+
+  if (!opts.dryRun) {
+    if (toolUsed === 'cf') {
+      runCmd('cf', ['pages', 'deploy', relDir, '--project-name', opts.project]);
+      if (opts.domain) runCmd('cf', ['pages', 'domains', 'add', opts.project, opts.domain]);
+    } else {
+      runCmd('npx', ['wrangler', 'pages', 'deploy', relDir, '--project-name', opts.project]);
+    }
+    const check = await verifyHttps200(targetUrl);
+    steps.push(`[Cloudflare] 验证通过: HTTP ${check.status}`);
+  }
+  return toolUsed;
+}
+
+async function executeGithubPagesTarget(opts, steps) {
+  const mirrorUrl =
+    opts.target === 'github-pages' && opts.verifyUrl
+      ? opts.verifyUrl
+      : opts.target === 'github-pages' && opts.domain
+        ? `https://${opts.domain}/`
+        : 'https://hongmaple0820.github.io/skills/';
+  steps.push(`[GitHub Pages] 校验发布目录 ${path.relative(REPO_ROOT, opts.dir) || '.'}/index.html 存在`);
+  if (opts.target === 'github-pages' && opts.domain) {
+    steps.push(`[GitHub Pages] 配置自定义域名 CNAME: ${opts.domain}`);
+  }
+  steps.push('[GitHub Pages] 触发 GitHub Pages workflow (.github/workflows/pages.yml)');
+  steps.push(`[GitHub Pages] HTTPS 200 核验: ${mirrorUrl}`);
+
+  if (!opts.dryRun) {
+    if (opts.target === 'github-pages' && opts.domain) {
+      fs.writeFileSync(path.join(opts.dir, 'CNAME'), `${opts.domain}\n`, 'utf8');
+    }
+    runCmd('gh', ['workflow', 'run', 'pages.yml', '--repo', 'hongmaple0820/skills']);
+    const check = await verifyHttps200(mirrorUrl);
+    steps.push(`[GitHub Pages] 验证通过: HTTP ${check.status}`);
+  }
+  return 'gh';
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('用法: node scripts/deploy-site.mjs --target <github-pages|cloudflare> [--project <name>] [--domain <fqdn>] [--dir <docs>] [--verify-url <url>] [--dry-run] [--json]');
+    console.log('用法: node scripts/deploy-site.mjs --target <github-pages|cloudflare|both> [--project <name>] [--domain <fqdn>] [--dir <docs>] [--verify-url <url>] [--dry-run] [--json]');
     return;
   }
 
@@ -72,50 +123,16 @@ async function main() {
   }
 
   const steps = [];
-  let toolUsed = 'gh';
+  const tools = [];
 
-  if (opts.target === 'github-pages') {
-    const targetUrl = opts.verifyUrl || (opts.domain ? `https://${opts.domain}/` : 'https://hongmaple0820.github.io/skills/');
-    steps.push(`校验发布目录 ${path.relative(REPO_ROOT, opts.dir) || '.'}/index.html 存在`);
-    if (opts.domain) steps.push(`配置自定义域名 CNAME: ${opts.domain}`);
-    steps.push('触发 GitHub Pages workflow (.github/workflows/pages.yml) 并等待完成');
-    steps.push(`HTTPS 200 核验: ${targetUrl}`);
-
-    if (!opts.dryRun) {
-      if (opts.domain) {
-        fs.writeFileSync(path.join(opts.dir, 'CNAME'), `${opts.domain}\n`, 'utf8');
-      }
-      runCmd('gh', ['workflow', 'run', 'pages.yml', '--repo', 'hongmaple0820/skills']);
-      const check = await verifyHttps200(targetUrl);
-      steps.push(`验证通过: HTTP ${check.status}`);
-    }
-  } else {
-    toolUsed = detectCloudflareTool(REPO_ROOT);
-    const relDir = path.relative(REPO_ROOT, opts.dir) || 'docs';
-    const targetUrl = opts.verifyUrl || (opts.domain ? `https://${opts.domain}/` : `https://${opts.project}.pages.dev/`);
-    if (toolUsed === 'cf') {
-      steps.push(`未检测到 Wrangler 配置文件，按全局规范选用 cf CLI 直接部署 ${relDir} -> ${opts.project}`);
-      if (opts.domain) steps.push(`cf Pages/DNS 绑定自定义域名: ${opts.domain} (SSL Full Strict)`);
-    } else {
-      steps.push(`检测到 Wrangler 配置文件，使用 wrangler pages deploy ${relDir} --project-name=${opts.project}`);
-      if (opts.domain) steps.push(`绑定自定义域名 ${opts.domain} -> ${opts.project}.pages.dev (SSL Full Strict)`);
-    }
-    steps.push(`HTTPS 200 核验: ${targetUrl}`);
-
-    if (!opts.dryRun) {
-      if (toolUsed === 'cf') {
-        runCmd('cf', ['pages', 'deploy', relDir, '--project-name', opts.project]);
-        if (opts.domain) {
-          runCmd('cf', ['pages', 'domains', 'add', opts.project, opts.domain]);
-        }
-      } else {
-        runCmd('npx', ['wrangler', 'pages', 'deploy', relDir, '--project-name', opts.project]);
-      }
-      const check = await verifyHttps200(targetUrl);
-      steps.push(`验证通过: HTTP ${check.status}`);
-    }
+  if (opts.target === 'cloudflare' || opts.target === 'both') {
+    tools.push(await executeCloudflareTarget(opts, steps));
+  }
+  if (opts.target === 'github-pages' || opts.target === 'both') {
+    tools.push(await executeGithubPagesTarget(opts, steps));
   }
 
+  const toolUsed = tools.join('+');
   const out = { ok: true, target: opts.target, tool: toolUsed, project: opts.project, domain: opts.domain || null, dryRun: opts.dryRun, steps };
   if (opts.json) {
     console.log(JSON.stringify(out, null, 2));

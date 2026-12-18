@@ -30,7 +30,9 @@ node scripts/skills-health.mjs
 node scripts/skills-health.mjs --negative-test
 node --test --test-reporter=spec scripts/release.test.mjs
 node scripts/release.mjs --dry-run --skip-tests
-node scripts/deploy-site.mjs --target cloudflare --project maple-skills --domain skills.hongmaple.top --dry-run
+node scripts/deploy-site.mjs --target both --project maple-skills --domain skills.hongmaple.top --dry-run
+node scripts/setup-secrets.mjs --dry-run
+node --test --test-reporter=spec scripts/setup-secrets.test.mjs
 ```
 
 ---
