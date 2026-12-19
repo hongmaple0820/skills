@@ -4,8 +4,8 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.0',
-  lastUpdated: '2026-12-18',
+  current: '1.2.1',
+  lastUpdated: '2026-12-19',
   roadmap: {
     now: [
       {
@@ -76,10 +76,36 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
+      version: '1.2.1',
+      date: '2026-12-19',
+      zh: {
+        tag: '当前版本',
+        added: [
+          'CLI 升级为 R7 满血交互式全生命周期：无参数 TTY 进入品牌菜单，新增 update 与 uninstall 安全子命令（预览清单、默认保留自定义技能、--purge-data 无 --yes 阻断），补充 scripts/cli-ux.test.mjs 单测并接入 CI。',
+          'release-surface-audit.mjs 新增 r11-subpackage-hygiene，扫描 packages/*/dist 拦截硬编码本机路径泄漏。',
+        ],
+        changed: [
+          'maple-dev-playbook 升至 v2.3.0（沉淀 Windows git ETIMEDOUT 单次 spawn 规避模式与 SemVer Tag 不可变纪律）。',
+          'open-source-release-surface 升至 v1.3.0（沉淀子包 portable 离线兜底、R7 CLI 全生命周期与 30 秒宿主速查表规范）。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'Upgraded @hongmaple0820/maple-skills CLI to full R7 interactive lifecycle: zero-arg TTY menu, new update and uninstall commands with dry-run previews and --purge-data safety guards, plus cli-ux.test.mjs wired into CI.',
+          'Added r11-subpackage-hygiene check to release-surface-audit.mjs scanning packages/*/dist for leaked local machine paths.',
+        ],
+        changed: [
+          'Bumped maple-dev-playbook to v2.3.0 (distilled Windows git ETIMEDOUT single-spawn fix and SemVer tag immutability rule).',
+          'Bumped open-source-release-surface to v1.3.0 (distilled portable offline subpackage bundles, R7 CLI lifecycle, and 30s host selector table).',
+        ],
+      },
+    },
+    {
       version: '1.2.0',
       date: '2026-12-18',
       zh: {
-        tag: '当前版本',
+        tag: '稳定版',
         added: [
           '采用 Monorepo 三区隔离（packages/agent-skills、apps/workflow-platform、site/），并新增零构建工程手册风双语官网，覆盖 10 个核心 Skill、安装部署、路线图筛选与 GitHub Milestones 只读镜像、FAQ、回顶及公众号二维码灯箱。',
           '新增 enterprise-backend-architect（Java/Go/Node/Py/Rust 接口、幂等、防 SQL 注入与 RBAC、分布式锁/事务、多数据源与 HMAC 开放接口 + 6 项静态审计）与 ops-telemetry-and-hygiene（全端统计埋点、TraceID 日志脱敏、生产大表/OSS/容器清理与备份恢复演练 + 5 项静态审计）。',
@@ -93,7 +119,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         added: [
           'Adopted a cleanly isolated Monorepo layout (packages/agent-skills, apps/workflow-platform, site/) and shipped the zero-build bilingual portal featuring all 10 core skills, roadmap filtering, GitHub Milestones mirror, FAQ, back-to-top, and QR lightbox.',
           'Added enterprise-backend-architect (multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/transactions, multi-datasources, HMAC Open APIs + 6-rule audit) and ops-telemetry-and-hygiene (web/app analytics, JSON TraceID logs, retention cleanup & restore drills + 5-rule audit).',

@@ -66,6 +66,7 @@
    - CI 绿灯后自动拉取目标 GitHub Release 的 `SHA256SUMS.txt`；
    - 逐项核对 `REQUIRED_RELEASE_ASSETS` 全部必需产物存在且摘要格式合法，**缺失任一项或 HTTP 404 立刻阻断发 npm**（仅当显式传入 `--skip-release-verify` / `-SkipReleaseVerify` 作为应急开关时才可绕过）；
    - 全部资产核验通过后，再执行 `npm publish`（或次级通道发布），并在 `finally` 中清理临时 `dist/` 目录。
+   - **SemVer Tag 不可变纪律**：`vX.Y.Z` 标签一旦推送远端或已关联 GitHub Release，新提交落地后**严禁覆盖/移动旧标签**，必须递增补丁版本 `vX.Y.Z+1` 并同步刷新文档/清单/伴生包后走全新原子发布。
 3. **PowerShell 入口与自动化单测契约**：
    - 根 `release.ps1` 同步暴露 `-Mode`、`-DryRun`、`-SkipTests`、`-NoWaitCi`、`-SkipReleaseVerify`（并在脚本头部注释明确默认等待 CI 与释放核验行为）；
    - `scripts/release.test.mjs` 使用零依赖 `node --test` 覆盖：`github`/`split`/`pack` 的 `waitCi` 默认值、`--no-wait-ci` / `--skip-release-verify` 解析，以及 `verifyGithubReleaseAssets` 的全量通过、缺项拦截与 HTTP 404 拦截。

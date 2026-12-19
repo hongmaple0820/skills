@@ -12,16 +12,16 @@
 
 ## 插件阐述
 
-`@hongmaple0820/maple-skills`（当前 `v1.2.0`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **10 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
+`@hongmaple0820/maple-skills`（当前 `v1.2.1`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **10 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
 
 ## 收录技能与静态审计（10 项）
 
 | Skill ID | 版本 | 分类 | 随包资产 | 配套审计 / Eval 脚本 |
 | :--- | :--- | :--- | :--- | :--- |
-| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.2.0` | `engineering` | refs:5 / scripts:1 | `skills/maple-dev-playbook/scripts/workspace-audit.mjs` |
+| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.3.0` | `engineering` | refs:5 / scripts:1 | `skills/maple-dev-playbook/scripts/workspace-audit.mjs` |
 | [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | refs:3 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
-| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.2.0` | `release` | refs:3 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
+| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.3.0` | `release` | refs:3 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.0.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
 | [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.0.0` | `design` | refs:5 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
 | [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.0.0` | `testing` | refs:2 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
@@ -31,10 +31,12 @@
 
 ## 快速上手
 
-1. 一键安装插件到 Antigravity 与 Claude Code：
+1. 一键安装插件到 Antigravity 与 Claude Code（或在交互式终端直接运行无参数 `npx @hongmaple0820/maple-skills` 进入菜单）：
 
 ```bash
 npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills update --check-only --json
+npx @hongmaple0820/maple-skills uninstall --dry-run
 ```
 
 2. 核验双宿主可发现性与本地运行时诊断：

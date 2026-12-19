@@ -128,10 +128,12 @@ ${rows}
 
 ## Quick Start
 
-1. Install the dual-host plugin bundle (Antigravity & Claude Code):
+1. Install the dual-host plugin bundle (or run \`npx @hongmaple0820/maple-skills\` with no arguments in TTY for the interactive menu):
 
 \`\`\`bash
 npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills update --check-only --json
+npx @hongmaple0820/maple-skills uninstall --dry-run
 \`\`\`
 
 2. Verify host discovery and runtime environment health (clean JSON mode available):
@@ -229,10 +231,12 @@ ${rows}
 
 ## 快速上手
 
-1. 一键安装插件到 Antigravity 与 Claude Code：
+1. 一键安装插件到 Antigravity 与 Claude Code（或在交互式终端直接运行无参数 \`npx @hongmaple0820/maple-skills\` 进入菜单）：
 
 \`\`\`bash
 npx @hongmaple0820/maple-skills install --target antigravity --target claude
+npx @hongmaple0820/maple-skills update --check-only --json
+npx @hongmaple0820/maple-skills uninstall --dry-run
 \`\`\`
 
 2. 核验双宿主可发现性与本地运行时诊断：

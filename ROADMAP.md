@@ -1,6 +1,6 @@
 # Roadmap / 路线图
 
-> **Current Version / 当前版本**：`v1.2.0` · **Updated / 更新日期**：`2026-12-18`  
+> **Current Version / 当前版本**：`v1.2.1` · **Updated / 更新日期**：`2026-12-19`  
 > 官网交互式路线图与 GitHub Milestones 镜像：<https://hongmaple0820.github.io/skills/#roadmap>  
 > 已上线变更统一归档于 [CHANGELOG.md](CHANGELOG.md)。
 

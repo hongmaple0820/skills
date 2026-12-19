@@ -1,16 +1,32 @@
 #!/usr/bin/env node
 /**
  * @hongmaple0820/maple-skills CLI (zero npm deps ESM, Node >= 18)
+ * 遵循 R7：TTY 无参数进入带品牌横幅的交互式菜单；非 TTY / --json 保持纯净机器可读输出。
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  askSelect,
+  cancellationMessage,
+  createPromptSession,
+  createStyler,
+  isCliCancelledError,
+  isInteractiveTty,
+  renderBrandBanner,
+  renderBrandFooter,
+  renderStepHeading,
+} from '../scripts/lib/cli-ux.mjs';
+import { runUpdate } from '../scripts/update-plugin.mjs';
+import { runUninstall } from '../scripts/uninstall-plugin.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
+
+const COMMANDS = ['install', 'update', 'uninstall', 'discover', 'health', 'curate', 'list', 'doctor'];
 
 function readPackageMeta() {
   return JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
@@ -27,26 +43,17 @@ function shouldShowBanner(argv) {
   return true;
 }
 
-function renderBrandBanner(pkg) {
-  const plain = Boolean(process.env.NO_COLOR || process.env.TERM === 'dumb');
-  const title = `Maple Skills CLI v${pkg.version} (@hongmaple0820/maple-skills)`;
-  const lines = [
-    plain ? `=== ${title} ===` : `\x1b[1m${title}\x1b[0m`,
-    '作者: 鸿枫 / hongmaple | 作者官网: https://scale-os.hongmaple.top/',
-    `项目官网: ${pkg.homepage || 'https://hongmaple0820.github.io/skills/'} | 协议: Maple Skills Community License v2.0`,
-    '',
-  ];
-  return lines.join('\n');
-}
-
 function printHelp(pkg, argv) {
   if (shouldShowBanner(argv)) {
     process.stdout.write(renderBrandBanner(pkg));
   }
-  console.log('用法: maple-skills <command> [options]');
+  console.log('用法: maple-skills [command] [options]');
   console.log('');
   console.log('可用命令:');
-  console.log('  install     打包并安装 plugin 至 Antigravity / Claude Code');
+  console.log('  (无参数)    在交互式终端进入安装 / 更新 / 诊断 / 卸载向导菜单');
+  console.log('  install     打包并安装 plugin 至 Antigravity / Claude Code / ~/.agents/skills');
+  console.log('  update      检查当前/最新/宿主版本并同步插件 (--check-only | --yes | --json)');
+  console.log('  uninstall   安全预览并卸载已安装的 maple-skills (--dry-run | --purge-data | --yes)');
   console.log('  discover    核验跨宿主插件可发现性与版本一致性');
   console.log('  health      运行 Skills 仓库健康门禁与两层 Eval');
   console.log('  curate      管理并精简全局 ~/.agents/skills 上下文预算');
@@ -121,7 +128,55 @@ function runDoctor(pkg, asJson) {
   process.exit(ok ? 0 : 1);
 }
 
-function main() {
+async function runInteractiveHub(pkg) {
+  const styler = createStyler();
+  const session = createPromptSession();
+  try {
+    process.stdout.write(renderBrandBanner(pkg, { styler }));
+    for (;;) {
+      const action = await askSelect(session, {
+        title: '请选择要执行的操作：',
+        defaultValue: 'exit',
+        choices: [
+          { value: 'install', label: '安装 / 同步到双宿主', hint: 'Antigravity & Claude Code（10 项技能）' },
+          { value: 'update', label: '检查更新并同步', hint: '对比本地/宿主/npm 版本' },
+          { value: 'doctor', label: '环境体检与目录发现', hint: 'Node/ABI + 10 项技能健康状态' },
+          { value: 'curate', label: '整理全局重复技能', hint: '预览并瘦身 ~/.agents/skills' },
+          { value: 'uninstall', label: '安全卸载插件', hint: '默认保留自定义技能目录' },
+          { value: 'exit', label: '退出', hint: '不改动任何文件' },
+        ],
+      });
+      if (action === 'exit') break;
+      if (action === 'install') {
+        forwardToScript('scripts/install-plugin.mjs', ['--target', 'antigravity', '--target', 'claude']);
+      } else if (action === 'update') {
+        await runUpdate([], { session });
+      } else if (action === 'doctor') {
+        console.log(renderStepHeading(1, 2, '检查运行时与插件完整度', styler));
+        try {
+          execFileSync(process.execPath, [__filename, 'doctor'], { cwd: PKG_ROOT, stdio: 'inherit', shell: false });
+        } catch { /* reported by doctor */ }
+        console.log(renderStepHeading(2, 2, '核验双宿主发现状态', styler));
+        forwardToScript('scripts/skills-discover.mjs', ['--json']);
+      } else if (action === 'curate') {
+        forwardToScript('scripts/curate-global-skills.mjs', ['--preset', 'all']);
+      } else if (action === 'uninstall') {
+        await runUninstall([], { session });
+      }
+    }
+    process.stdout.write(renderBrandFooter(pkg, { styler }));
+  } catch (err) {
+    if (isCliCancelledError(err)) {
+      process.stdout.write(cancellationMessage());
+      process.exit(130);
+    }
+    throw err;
+  } finally {
+    session.close();
+  }
+}
+
+async function main() {
   const argv = process.argv.slice(2);
   const pkg = readPackageMeta();
   const cmd = argv[0] || '';
@@ -132,11 +187,23 @@ function main() {
     console.log(pkg.version);
     return;
   }
+  if (!cmd && isInteractiveTty() && !asJson && !argv.includes('--yes')) {
+    await runInteractiveHub(pkg);
+    return;
+  }
   if (!cmd || cmd === '--help' || cmd === '-h') {
     printHelp(pkg, argv);
     return;
   }
   if (cmd === 'install') return forwardToScript('scripts/install-plugin.mjs', rest);
+  if (cmd === 'update') {
+    await runUpdate(rest);
+    return;
+  }
+  if (cmd === 'uninstall') {
+    await runUninstall(rest);
+    return;
+  }
   if (cmd === 'discover') return forwardToScript('scripts/skills-discover.mjs', rest);
   if (cmd === 'health') return forwardToScript('scripts/skills-health.mjs', rest);
   if (cmd === 'curate') return forwardToScript('scripts/curate-global-skills.mjs', rest);
@@ -144,11 +211,14 @@ function main() {
   if (cmd === 'doctor') return runDoctor(pkg, asJson);
 
   if (asJson) {
-    console.log(JSON.stringify({ ok: false, error: `未知命令: ${cmd}`, commands: ['install', 'discover', 'health', 'curate', 'list', 'doctor'] }));
+    console.log(JSON.stringify({ ok: false, error: `未知命令: ${cmd}`, commands: COMMANDS }));
   } else {
-    console.error(`[ERROR] 未知命令 "${cmd}"。可用命令: install | discover | health | curate | list | doctor`);
+    console.error(`[ERROR] 未知命令 "${cmd}"。可用命令: ${COMMANDS.join(' | ')}`);
   }
   process.exit(1);
 }
 
-main();
+main().catch((err) => {
+  console.error(`[ERROR] ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});

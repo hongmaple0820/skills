@@ -1,6 +1,7 @@
-# 开源项目发布面升级 · 通用提示词模板（v2.5）
+# 开源项目发布面升级 · 通用提示词模板（v2.6）
 
 > 用法：把 `<尖括号>` 里的内容替换成目标项目信息，整段丢给 Agent。方括号 `[]` 是可裁剪的可选项。
+> v2.6（2026-12-18）：R12 按 ai-game-box 落地回写四条实战约束——① 零构建静态站的 GitHub Pages 由工作流产物发布时，站点首次必须先 `POST /repos/<owner>/<repo>/pages`（`build_type=workflow`）创建，PUT 会 404；② 直传脚本必须 pin wrangler 版本（`4.176.0` + `cloudflare@5.2.0` 在部分 npm 镜像下会 `cloudflare/shims/web.js MODULE_NOT_FOUND`，`4.160.0` 稳定）；③ CDN 边缘秒级传播会让「首页 SHA-256 逐字一致」刚发完就误报，须重试后再判失败；④ 本机代理 fake-IP DNS 会让 Node `fetch` 抓不到刚绑定的自定义域名，核验需 DoH（Cloudflare DNS JSON）取公网 A + `curl --resolve` SNI 兜底。复用已验证的直传脚本时，双部署脚本只负责参数/域名冲突校验、绑定与 HTTPS 200，不要重复实现上传。
 > v2.5（2026-12-18）：R12 按 memloom 落地回写——双部署脚本必须同时提供 `--domain`（Cloudflare 主站自定义域名）与 `--pages-domain`（GitHub Pages 镜像 CNAME）避免两端域名冲突；Cloudflare Actions 缺 Secrets 必须直接失败而非「静默跳过」，并通过仓库变量 `CLOUDFLARE_PAGES_DOMAIN` 绑定域名；`docs:health` 增加 `dual-deploy` 门禁与负向自测，校验部署脚本 / Secrets / 工作流 / CI-First 发版开关 / npm scripts 契约；向用户交付的一切脚本命令继续保持真实完整绝对路径。
 > v2.4（2026-12-18）：在 **R12** 中补齐 GitHub Actions Cloudflare Secrets 一键初始化（`scripts/setup-secrets.mjs` + `scripts/setup-secrets.cmd`：本机 GCM `repo admin` 授权 + 隐藏输入 CF Custom API Token + 自动获取 Account ID + Actions 公钥 PyNaCl 加密写 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` + 自动触发 `Deploy to Cloudflare Pages` + `--dry-run` 实测）与 `push main` / `scripts/release-both.cmd` 双端自动联动及 Actions 非跳过核验。
 > v2.3（2026-12-18）：新增 **R12 CI-First 发版防线与双托管部署（GitHub Pages + Cloudflare 直接部署/自定义域名）**——固定先本地轻量预检 → 推分支与 Tag 触发 CI → `waitCi` 默认开启（缺 `gh` CLI 拒发 npm）→ `verifyGithubReleaseAssets` 核验 Release `SHA256SUMS.txt` 全量 `REQUIRED_RELEASE_ASSETS`（缺失/404 阻断发 npm）→ 最后 `npm publish` 并清理临时 `dist/`；同步 `release.ps1`、零依赖 `node --test` 单测 `release.test.mjs`、双部署脚本 `deploy-site.ps1`/`deploy-site.mjs` 及向用户交付真实绝对路径命令规范。

@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "72d5cb46e6dc"
+      "hash": "2d7f0816f078"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "1f85300237b5"
+      "hash": "cf28a25e381b"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "b3721424b462"
+      "hash": "e5efd59ba892"
     },
     {
       "slug": "workflow-platform",
@@ -73,7 +73,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "演进路线图（ROADMAP）",
       "titleEn": "Roadmap",
       "file": "ROADMAP.md",
-      "hash": "0b0a75470927"
+      "hash": "4f5568d31992"
     },
     {
       "slug": "changelog",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "cc8cf1879ccc"
+      "hash": "4325c5973ee1"
     },
     {
       "slug": "license",
@@ -95,9 +95,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-maple-dev-playbook",
       "group": "skills",
       "title": "maple-dev-playbook · 跨项目端到端工程开发与发版指南",
-      "titleEn": "maple-dev-playbook (v2.2.0)",
+      "titleEn": "maple-dev-playbook (v2.3.0)",
       "file": "packages/agent-skills/skills/maple-dev-playbook/SKILL.md",
-      "hash": "157354b907a0"
+      "hash": "9b25af82689f"
     },
     {
       "slug": "skill-promo-video-2k",
@@ -119,9 +119,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-open-source-release-surface",
       "group": "skills",
       "title": "open-source-release-surface · 开源发布面 R1–R12 升级与门禁审计",
-      "titleEn": "open-source-release-surface (v1.2.0)",
+      "titleEn": "open-source-release-surface (v1.3.0)",
       "file": "packages/agent-skills/skills/open-source-release-surface/SKILL.md",
-      "hash": "8d65401cc70f"
+      "hash": "d7287a171d21"
     },
     {
       "slug": "skill-multi-provider-architect",
@@ -175,7 +175,7 @@ window.MAPLE_SKILLS_DOCS = {
   "catalog": [
     {
       "id": "maple-dev-playbook",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "category": "engineering",
       "title": "跨项目端到端工程开发与发版指南",
       "enTitle": "Maple Dev Playbook",
@@ -244,7 +244,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "category": "release",
       "title": "开源发布面 R1–R12 升级与门禁审计",
       "enTitle": "Open Source Release Surface",

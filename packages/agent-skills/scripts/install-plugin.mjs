@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createStyler, renderBrandFooter, renderStepHeading } from './lib/cli-ux.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -148,12 +149,17 @@ function main() {
   if (opts.json) {
     console.log(JSON.stringify(out, null, 2));
   } else {
-    console.log(`\n=== maple-skills 插件打包与安装 ===`);
-    console.log(`构建目录: ${buildInfo.distDir} (${buildInfo.skillIds.length} skills)`);
+    const styler = createStyler();
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    console.log(renderStepHeading(1, 3, '打包 maple-skills 插件与双语文档', styler));
+    console.log(`  构建目录: ${buildInfo.distDir} (${buildInfo.skillIds.length} skills)`);
+    console.log(renderStepHeading(2, 3, opts.check ? '预演目标宿主目录（未写盘）' : '同步插件到目标宿主目录', styler));
     for (const a of actions) {
       console.log(`  [${a.status.toUpperCase()}] ${a.target}${a.id ? `/${a.id}` : ''} (${a.mode}) -> ${a.dst}`);
     }
-    console.log('');
+    console.log(renderStepHeading(3, 3, '完成与下一步建议', styler));
+    console.log('  下一步: npx @hongmaple0820/maple-skills discover --json && npx @hongmaple0820/maple-skills doctor --json');
+    process.stdout.write(renderBrandFooter(pkg, { styler }));
   }
 }
 

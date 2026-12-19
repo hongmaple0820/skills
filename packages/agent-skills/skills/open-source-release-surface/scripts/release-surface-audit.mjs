@@ -309,6 +309,47 @@ export function runReleaseSurfaceAudit(root) {
     add('r12-release-guard', 'R12 CI-First 发版防线、SHA256SUMS 核验与发版单测', true, 'info', '无 scripts/release.mjs（跳过）');
   }
 
+  // 8. R11 Subpackage built dist zero local-path leak check (when packages/*/dist exists)
+  const pkgsRoot = path.join(root, 'packages');
+  const distPathLeaks = [];
+  const LOCAL_MACHINE_RE = /[A-Za-z]:[\\/](?:project|Users|Program Files)\b/i;
+  const SCAN_EXTS = new Set(['.js', '.mjs', '.cjs', '.json', '.md', '.txt', '.yml', '.yaml']);
+  let scannedDistPkgs = 0;
+  function walkDist(dir) {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (e.name === 'node_modules') continue;
+        walkDist(full);
+      } else if (e.isFile() && !/\.local\.[^./\\]+$/i.test(e.name) && SCAN_EXTS.has(path.extname(e.name).toLowerCase())) {
+        const txt = readText(full);
+        if (txt && LOCAL_MACHINE_RE.test(txt)) {
+          distPathLeaks.push(path.relative(root, full).replace(/\\/g, '/'));
+        }
+      }
+    }
+  }
+  if (fs.existsSync(pkgsRoot) && fs.statSync(pkgsRoot).isDirectory()) {
+    for (const e of fs.readdirSync(pkgsRoot, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      const d = path.join(pkgsRoot, e.name, 'dist');
+      if (fs.existsSync(d) && fs.statSync(d).isDirectory()) {
+        scannedDistPkgs += 1;
+        walkDist(d);
+      }
+    }
+  }
+  add(
+    'r11-subpackage-hygiene',
+    'R11 子包产物零本机路径泄漏核查',
+    distPathLeaks.length === 0,
+    'error',
+    distPathLeaks.length
+      ? `子包 dist/ 存在硬编码本机路径: ${distPathLeaks.slice(0, 5).join(', ')}`
+      : (scannedDistPkgs ? `已扫描 ${scannedDistPkgs} 个子包 dist/，0 处本机路径泄漏` : '无 packages/*/dist 构建目录（跳过）')
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { root, ok: errors === 0, errors, warnings, checks };

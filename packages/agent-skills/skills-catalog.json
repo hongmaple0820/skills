@@ -11,7 +11,7 @@
   "skills": [
     {
       "id": "maple-dev-playbook",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "status": "active",
       "category": "engineering",
       "title": "跨项目端到端工程开发与发版指南",
@@ -72,7 +72,7 @@
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "active",
       "category": "release",
       "title": "开源发布面 R1–R12 升级与门禁审计",

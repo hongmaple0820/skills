@@ -3,6 +3,17 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.1 - 2026-12-19
+
+### Added / 新增
+
+- **R7 满血交互式 CLI 全生命周期**：新增 `scripts/lib/cli-ux.mjs`、`scripts/update-plugin.mjs` 与 `scripts/uninstall-plugin.mjs`；无参数 `npx @hongmaple0820/maple-skills` 在 TTY 自动进入带品牌横幅的交互菜单（安装 / 更新 / 诊断发现 / 整理去重 / 安全卸载 / 退出），`install` 补充 `[1/3]`–`[3/3]` 步骤与社群页脚，非 TTY 与 `--json` 保持纯净机器输出，配套 `scripts/cli-ux.test.mjs` 单测并接入 CI。
+- **R11 子包产物路径零泄漏审计**：`release-surface-audit.mjs` 新增 `r11-subpackage-hygiene` 核查，扫描 `packages/*/dist` 确保无硬编码本机开发路径。
+
+### Changed / 变更
+
+- **实战经验沉淀**：`maple-dev-playbook` 升至 `v2.3.0`（补充 Windows 并行测试/钩子 `git ETIMEDOUT` 单次 spawn 规避模式与 SemVer Tag 不可变纪律）；`open-source-release-surface` 升至 `v1.3.0`（补充独立子包 `portable` 离线运行时兜底、R7 CLI 全生命周期与首屏 30 秒宿主速查表规范）。
+
 ## 1.2.0 - 2026-12-18
 
 ### Added / 新增

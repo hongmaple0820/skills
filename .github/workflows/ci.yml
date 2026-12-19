@@ -27,7 +27,7 @@ jobs:
       - name: Run public site FE design audit
         run: node packages/agent-skills/skills/fe-design-discipline/scripts/fe-design-audit.mjs --root .
       - name: Run release, secrets & site contract tests
-        run: node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs scripts/site-contract.test.mjs
+        run: node --test --test-reporter=spec scripts/release.test.mjs scripts/setup-secrets.test.mjs scripts/site-contract.test.mjs packages/agent-skills/scripts/cli-ux.test.mjs
 
   python-tests:
     name: Python Workflow Platform Tests

@@ -37,3 +37,4 @@
 - **Windows Git Bash GNU tar 盘符误判**：解压离线包测试时若用 shell `tar` 会把 `C:` 识别为远端主机报错；跨平台脚本统一用 Node 编写，避免依赖 shell 路径拼接。
 - **只读镜像源阻塞 npm publish**：本地 `.npmrc` 指向只读镜像时，发版脚本必须显式传入 `--registry=https://registry.npmjs.org/`；lockfile 里的 `resolved` 也应指回官方源（保留 integrity）。
 - **Node 22 原生 `fetch` keep-alive `ECONNRESET`**：复用被服务端关闭的长连接时偶发重置，仅针对 `ECONNRESET` 做有限次重试，不修改业务逻辑。
+- **Windows 并行测试/钩子中的 `git ETIMEDOUT`**：禁止在 Stop hook 或高频检查中先循环执行 `git --version` 探测再执行 `git status`（Windows 下并发启动慢会引发 `5s × N` 级联超时）；应跳过绝对路径不存在的候选，直接执行目标 git 命令且仅在 `ENOENT` 时回退下一候选（超时留足 15s）。

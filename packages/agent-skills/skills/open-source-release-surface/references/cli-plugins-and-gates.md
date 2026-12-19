@@ -27,6 +27,8 @@
 - **目录源防覆盖**：存在 `catalog/source.json` 时，导出与发版必须用其覆盖旧模板输出，防止双语市场清单被冲回英文简版。
 - **双语与 8 大必写章节**：每个插件包及宿主导出目录（Claude Code / Codex / Antigravity / ZCode 等）均自带 `README.md` + `README.zh-CN.md`（顶部互切 + 语言匹配锚点 + 自动注入版本号）及 `assets/preview-{en,zh}.svg`（无实拍图时须明示示意图）。固定 8 节：插件阐述 / 工具与界面 / 快速上手 / 多平台安装 / 配置与数据 / 自检排查 / 国际化 / 社区（含作者、双官网、协议与温和 Star 引导）。
 - **元数据与打包契约**：各 `plugin.json` / `package.json` 含 `author` / `homepage` / `repository` / `license`；npm 子包 `files` 必含 `README.md`、`README.zh-CN.md`、`assets`；`prepublishOnly` 顺序为「先 build/sync，再 `docs:health`」；打包后用 `npm pack --dry-run` / `unzip -l` 验收文件入包与体积上限。
+- **独立安装可用性与零本机路径泄漏**：宣称支持独立安装（或 `peerDependenciesMeta.optional: true`）的 npm 子包，**必须**采用 `portable` 模式将离线兜底运行时（如 `dist/bin/offline/*`、`scale-shield-core.mjs`）打进包内；生成的所有 `dist/` 插件产物必须机检零硬编码开发机路径（禁 `[A-Za-z]:[/\\](?:project|Users|Program Files)`）。
+- **R7 全生命周期与 30 秒宿主速查**：CLI 须在无参数 TTY 菜单完整覆盖 `install` / `update` / `uninstall` / `doctor` / 退出；多宿主仓库根 README 首屏放置「30 秒按宿主选入口」表格，避免新手在概念墙中迷失。
 
 ### 3.5 R12 CI-First 发版防线、双托管与绝对路径脚本契约
 
