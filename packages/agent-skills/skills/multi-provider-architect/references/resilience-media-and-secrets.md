@@ -10,6 +10,9 @@
 3. **可执行的 `autoFixCommands`**：
    - 参照 `SetupVerification.ts`，凡可自修复的依赖或原生模块 ABI 失配（如 `NODE_MODULE_VERSION`），将问题显式汇总到 `autoFixCommands: string[]`（例如 `npm rebuild <pkg>`、`gbrain init --pglite --no-embedding`），禁止表面打印 `ok: true` 掩盖缺省能力。
 4. **未就绪数据源如实标注原因**：每个数据源自带 `ready: boolean` 与 `reason`（如「尚未运行对应工作流步骤」），避免用户面对空图表猜测是否系统故障。
+5. **拒绝假阳性工具链探针**：找不到二进制时严禁回退裸命令名（如 `"ffmpeg"`），必须 `statSync` + 执行 `-version` 校验退出码；桌面端便携运行时内置到 `bundled-server/runtime` 并由外壳置顶注入 `PATH` 与专用环境变量（如 `FFMPEG_PATH`）。
+6. **本地引擎集成：读源码胜过猜文档 + 双协议自动识别**：接入本地推理/生成引擎前直读引擎路由与 schema 源码，探测到原生新版协议优先走原生协议与本地 Bearer Token，探测不到再无缝回退标准兼容协议（如 ComfyUI）。
+7. **单卡显存互斥、进程树回收与边缘聚合兜底**：消费级单卡（8GB VRAM）推理与混剪接入统一 `acquireGpuLock` 串行互斥防 OOM；Windows 停用多层 Python 后台服务用 `taskkill /F /T /PID` 清理整棵进程树；边缘聚合接口统一配超时控制、容错缓存与降级数据，让上游抖动只表现为数据降级而非页面崩溃。
 
 ## 2. 高成本外部动作异步治理（`create → run → wait`）
 

@@ -14,12 +14,14 @@
 | **纯颜色区分状态** | 仅靠红/绿圆点区分筛选选中或任务状态 | 文本符号 `[DONE]`/`[WIP]`/`[PLAN]` + `aria-pressed` + 可见边框/底色 |
 | **冗余说明与技术黑话** | 表单下铺满灰色 `form-hint` 或直接写库表字段 `tb_xxx.col` | 原型无字不加，规则入 Tooltip，文案统一业务人话 |
 | **伪造数据与残留 Loading** | 统计数字写死、localStorage 自增、或接口失败卡死骨架屏 | 实测真实数据、失败优雅降级为中性 `—` 或静默隐藏组件 |
+| **标签 `nowrap` 撑爆卡片与破图** | 卡片内 `.chip-*` / 徽章加 `white-space: nowrap` 导致窄屏横向溢出；迁移路径失效产生 `naturalWidth === 0` 破图 | 标签栏允许 `flex-wrap: wrap` + `min-width: 0`；Playwright 必查 `brokenImgs === 0` 与 `scrollWidth <= innerWidth` |
+| **开发者信息裸露主界面** | 欢迎页铺 IPC 连通自检、能力中心报 `not a git repository` 或首开满屏空白 API Key 表单 | 诊断收进设置页折叠区；区分桌面运行态与开发仓态；明确「零密钥即用 vs 云端增强」双卡边界 |
 
 ## 2. Playwright 四档视口自动化验收要点
 
 在静态门禁（`scripts/fe-design-audit.mjs`）之外，发版前跑一次无头浏览器冒烟，至少断言以下 6 条：
 
-1. **零控制台报错与零 4xx/5xx 资源**：监听 `pageerror`、`console.error` 与 `response.status() >= 400`。
+1. **零控制台报错、零 4xx/5xx 与零破图**：监听 `pageerror`、`console.error`、`response.status() >= 400`，并断言页面全部可见图片 `complete && naturalWidth > 0`（`brokenImgs === 0`）。
 2. **四档宽度零横向溢出**：在 `1280`、`820`、`600`、`390` px 下逐一校验 `document.documentElement.scrollWidth <= window.innerWidth`。
 3. **390px 顶部导航可见可达**：断言导航容器 `getComputedStyle(nav).display !== 'none'` 且至少一个主锚点在视口内可点击（或移动端菜单按钮可见且点击后展开导航）。
 4. **四组合视觉快照**：切换 `light/dark` × `zh/en`，保存截图到仓库外临时目录（如 `.tmp-shots/`，验收完删除，**严禁留在 `docs/`**）抽查长标题换行、卡片对齐与对比度。

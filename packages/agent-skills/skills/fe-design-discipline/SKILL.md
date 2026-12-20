@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "2.0.0"
+  version: "2.1.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -22,8 +22,8 @@ metadata:
 4. **骨架屏与 Loading 动画纪律**：`<200ms` 接口不闪现骨架屏；骨架与真实尺寸对齐保证 `CLS < 0.1`；仅用 `transform`/`opacity` 动画且必配 `prefers-reduced-motion: reduce` 降级；失败立刻撤除骨架给重试 CTA，严禁 Loading 僵尸态。
 5. **前端安全与分层防爬**：禁用 `eval`/`document.write`/未清洗 `innerHTML`，外链 `target="_blank"` 必配 `rel="noopener noreferrer"`，生产禁用公开 `.map` SourceMap；Refresh Token 放 `HttpOnly` Cookie，配合 CSP、Edge WAF/Turnstile 挑战、游标分页禁深页码爬库与 Honeypot 蜜罐。
 6. **品牌资产与二维码零敷衍**：logo / `favicon.svg` 源自 `assets/brand/` 且哈希一致；二维码禁用 `loading="lazy"` 并配灯箱放大。
-7. **文案反冗余、反黑话、反泄密**：原型没有的灰色说明小字不加；严禁暴露库表字段（如 `tb_user_*.col`）；四态反馈齐全。
-8. **零新增依赖与组件克制**：静态官网严守零构建 HTML/CSS/JS；业务后台复用既有组件库。
+7. **文案反冗余、去开发化与心智边界**：原型没有的灰色说明小字不加，严禁暴露库表字段（如 `tb_user_*.col`）、技术诊断告警或旧项目名到主界面（诊断工具收纳进设置折叠区）；工具型应用顶部明示「零密钥离线即用 vs 填 Key 云端增强」边界；异常态与空态作为一等公民（缓存秒开 + 明确重试，画布空态提供零密钥预置模板）；用轻量 URL 参数协议串联功能闭环，消灭功能孤岛。
+8. **合规前置与性能体积克制**：小程序与商店端冷启动严禁强弹授权框（用户主动点击按需申最小权限）；重渲染（WebGL2/3D/大 Canvas）与低频重页拆懒加载 chunk 或独立分包并限制 DPR 上限与重绘节流；静态官网严守零构建，业务后台复用既有组件库。
 
 ## 2. 按需加载参考文档
 

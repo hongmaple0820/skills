@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -20,8 +20,8 @@ metadata:
 2. **Capability Tier 三档能力阶梯**：清晰划分 `Level 1 core`（零外部依赖可闭环）→ `Level 2 full`（本地记忆/图谱增强）→ `Level 3 extreme`（外部重引擎满配）；安装与首页状态明确回报「当前在哪一档 + 下一步升级命令」，外源故障绝不连带拖垮 L1 主链。
 3. **能力交集诚实原则**：虚拟降级链对外声明的上下文窗口、输出上限、视觉/工具/JSON 模式等能力，**必须取链内全部成员的交集（数值取 `min`、布尔/能力集取交集）而非并集**，杜绝切备后触发运行时截断或不支持报错。
 4. **单源失败隔离与多源仲裁**：单源超时、403 限流或结构漂移时仅降级该源并标注原因，**绝不用失败源的空数组覆盖其他健康源**；缺失数据标 `unknown` / `null`，绝不伪装成 `0`。
-5. **零静默降级与凭据隔离**：CLI 存在 ≠ 已配置可用；探针失败必须返回真实阻塞原因与可执行 `autoFixCommands`，严禁返回虚假 `ok`；密钥只走环境变量（`apiKeyEnv`）或本机 Vault，绝不落盘进配置快照、日志或前端 JSON。
-6. **真实跨进程烟测（`provider-rehearsal`）**：高可靠外源必须通过「独立进程写入哨兵 → 跨进程读取 → 查询召回 → 清理」演练；未配置远端时明确报 `blocked` 或 `--require-*` 失败，绝不用本地回退替代远端验收。
+5. **零静默降级、真实探针与凭据隔离**：CLI 存在 ≠ 已配置可用；工具链探针必须 `statSync` + 实际执行 `-version` 校验退出码（禁回退裸命令字符串）；接入第三方本地引擎先读真实源码再做双协议自动识别（原生新协议优先、无缝回退兼容协议）；探针失败返回真实阻塞原因与 `autoFixCommands`；密钥仅走环境变量或本机 Vault。
+6. **单卡显存互斥与跨进程烟测（`provider-rehearsal`）**：消费级单卡（8GB VRAM）本地 GPU 推理与混剪统一接入 `acquireGpuLock` 串行互斥，Windows 停用多层 Python 引擎须 `taskkill /F /T /PID` 清整棵进程树；边缘聚合接口统一配超时控制、容错兜底与缓存；高可靠外源必过跨进程读写清理烟测，未配置明确报 `blocked`。
 
 ## 2. 按场景按需加载参考文档
 

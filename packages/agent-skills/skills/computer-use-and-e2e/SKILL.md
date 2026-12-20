@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（审计脚本零 npm 依赖）与 Playwright / Windows UIA / macOS Accessibility 宿主
 metadata:
   author: hongmaple0820
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -21,7 +21,7 @@ metadata:
    - **L2 SoM 视觉编号定位（次选）**：自绘 Canvas/WebGL 或无障碍缺失界面，用 Set-of-Mark 检测框 + 语义编号（`click(id=...)`）替代直接猜测像素坐标。
    - **L3 DPI 锁定坐标兜底**：仅在锁定视口与缩放（`setViewportSize` + `deviceScaleFactor`）后允许坐标交互，严禁无视口约束的裸 `mouse.click(x, y)`。
 2. **OSWorld 式执行后置状态断言（Post-State Verification）**：
-   - 任何导航、点击、提交操作后，必须断言真实目标状态（DOM 变更、HTTP 状态、文件落盘或数据库记录），**严禁把“点击成功”当成“业务完成”**。
+   - 任何导航、点击、提交操作后，必须断言真实目标状态（DOM 变更、HTTP 状态、文件落盘、二进制魔数头或数据库记录），**严禁把“点击成功”或“首页 200”当成“业务完成”**；桌面端必须在**干净孤立的真实运行态**（剥离 `.env`、极简系统 `PATH`、临时 `LOCALAPPDATA`、从 Release 目录起真实可执行文件）验真，并把**退出进程树零残留**纳入必测项。
 3. **零硬编码死等与全量运行时异常捕获**：
    - 严禁 `waitForTimeout(ms)` / `sleep(ms)`；改用 Web-First 自动重试断言或条件事件等待；
    - 测试夹具必须挂载 `pageerror` 与 `console.error` 监听器，零未捕获异常才算通过。
@@ -34,7 +34,7 @@ metadata:
 | 任务场景 | 加载文档 |
 | :--- | :--- |
 | Windows / macOS / Web 三端定位级联、SoM 标注与权限安全边界 | `references/perception-and-grounding.md` |
-| OSWorld 后置状态验证矩阵、四档视口与 Agent S 分层错误恢复 | `references/e2e-verification-patterns.md` |
+| OSWorld 后置状态验证矩阵、桌面孤立验收、全路由 5 指标、部署边界并发验收与 Agent S 恢复 | `references/e2e-verification-patterns.md` |
 
 ## 3. 随包零依赖 E2E 与电脑控制反模式审计脚本
 

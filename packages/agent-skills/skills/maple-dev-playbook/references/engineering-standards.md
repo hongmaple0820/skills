@@ -7,9 +7,9 @@
 | 层次 / 技术栈 | 核心硬约束 | 权威参考路径 |
 | :--- | :--- | :--- |
 | **宪章与跨语言通用层** | 编码风格、实证纪律、Git 提交规范、安全基线、测试规范；可机械阻断的规则通过 `scale rules audit --emit-shield` 下沉为门禁 | `<scale-engine>/standards/constitution.md`、`rules/common/`、`src/prompts/RulesAuditor.ts` |
-| **Node.js / TypeScript** | 原生 ESM（推荐 Node >= 22）、零新增非必要依赖、`node --check` / `tsc --noEmit` / ESLint / `node:test` 或 Vitest；纯逻辑下沉 `lib/`，宿主侧只做薄胶水 | `<scale-engine>/rules/typescript/`、`<dsh-plugin-pack>/docs/SPEC.md` |
-| **Rust 原生端** | Cargo workspace 分层（core 绝不依赖 GUI/Tauri）；发版跑 `cargo build --release` 与 `cargo test --release`；CI 启用 `swatinem/rust-cache@v2`；零 shell 注入 | `<project-root>/AGENTS.md`、`<project-root>/src-tauri/` |
-| **Java / Vue 3 / UniApp** | Spring Boot Controller 严禁写 SQL 与复杂多表编排；Vue `.vue` 组件超过 1 个接口编排或轮询必须抽离至 `composables/` 或 `utils/`；SQL 迁移放 `sql/YYYYMMDD_<主题>.sql` 且保证幂等可重跑 | `<scale-engine>/standards/modules/stack-java-vue-uniapp.md` |
+| **Node.js / TypeScript / UTS** | 原生 ESM（推荐 Node >= 22）、零新增非必要依赖、`tsc --noEmit` → 平台 LSP（如 HBuilderX `cli lsp lint`）→ `node --check` 静态门禁优先；禁宽泛 `as TargetType` 绕过编译检查，字面量显式声明类型，模板传参严分数值绑定（`:block-size="16"` 非 `block-size="16"`），对空值/越界/NaN/异常显式防御；纯逻辑下沉 `lib/` | `<scale-engine>/rules/typescript/`、`<dsh-plugin-pack>/docs/SPEC.md` |
+| **Rust 原生端 / Tauri v2** | Cargo workspace 分层（core 绝不依赖 GUI/Tauri）；发版跑 `cargo build --release` 与 `cargo test --release`；CI 启用 `swatinem/rust-cache@v2`；桌面与浏览器严格隔离原生能力（FS/系统设置/IPC/代理），无原生壳平滑回退；零 shell 注入 | `<project-root>/AGENTS.md`、`<project-root>/src-tauri/` |
+| **Java / Vue 3 / uni-app x** | Spring Boot Controller 禁写 SQL；Vue 组件超 1 个接口编排抽 `composables/`；`uni-app x` 用 `uni.getWindowInfo()` 动态像素替代不一致的 `vh`/`%`，冷启动禁强弹授权框（用户主动点击按需申请最小权限）；WebGL2/3D/大 Canvas 与低频重页拆懒加载 chunk/独立分包并限制 DPR 上限与重绘节流；SQL 迁移幂等可重跑 | `<scale-engine>/standards/modules/stack-java-vue-uniapp.md` |
 | **多 Agent 协作分工** | 通过 `AGENTS.md` 划分 Lane → 文件路径；关键改动由独立模型 `@verifier` 评审签字 `[approved]`；未获明确确认禁止 `git push`、打标签或发包 | `<magpie-plugin-pack>/AGENTS.md`、`.agents/rules/never.md` |
 | **多后端与长任务规格** | 多端/多存储（KV / SQLite / 内存）行为一致并兼容旧数据；长任务用编号需求 `R1…Rn` + 可改/禁改清单 + 最多 3 次试错上限 | `<project-root>/docs/SPEC.md` |
 
@@ -38,3 +38,8 @@
 - **只读镜像源阻塞 npm publish**：本地 `.npmrc` 指向只读镜像时，发版脚本必须显式传入 `--registry=https://registry.npmjs.org/`；lockfile 里的 `resolved` 也应指回官方源（保留 integrity）。
 - **Node 22 原生 `fetch` keep-alive `ECONNRESET`**：复用被服务端关闭的长连接时偶发重置，仅针对 `ECONNRESET` 做有限次重试，不修改业务逻辑。
 - **Windows 并行测试/钩子中的 `git ETIMEDOUT`**：禁止在 Stop hook 或高频检查中先循环执行 `git --version` 探测再执行 `git status`（Windows 下并发启动慢会引发 `5s × N` 级联超时）；应跳过绝对路径不存在的候选，直接执行目标 git 命令且仅在 `ENOENT` 时回退下一候选（超时留足 15s）。
+- **Windows NTFS 冒号 ADS 陷阱**：Next.js 16 默认 Turbopack 会生成带冒号的外部模块分片（如 `[externals]_node:child_process_*.js`），Windows NTFS 会把冒号后写入 Alternate Data Stream 导致主文件 0 字节、拷贝/NSIS 打包后丢失引发 `ChunkLoadError`；须切 `next build --webpack` 并在打包门禁拦截冒号文件名与 0 字节分片。
+- **拒绝假阳性工具链探针与动态系统目录隔离**：找不到命令时严禁回退裸字符串（如 `"ffmpeg"`），须 `statSync` + 执行 `-version` 校验退出码；便携 `node.exe`/`ffmpeg.exe`/`libvips-*.dll` 内置到 `bundled-server/runtime`，桌面壳启动时注入 `FFMPEG_PATH` 并置顶子进程 `PATH`；读取 `%LOCALAPPDATA%` 等动态系统目录须做运行时隔离，防 webpack 构建期静态追踪触发 `EPERM`。
+- **单卡 8GB VRAM 显存互斥与进程树回收**：本地 GPU 推理与混剪统一接入 `acquireGpuLock` 串行互斥防爆显存；Windows 下 Python 后台引擎含多层子进程（主服务 → resident_worker → worker/precompile），仅 `process.kill(pid)` 会留孤儿进程死占显存，必须用 `taskkill /F /T /PID` 清理整棵进程树。
+- **跨机路径重映射、全状态对账与外部富文本全内联化**：SQLite 跨目录/跨 OS 迁移后绝对路径必然失效，统一用 `resolveAssetDiskPath` 按文件名重映射到当前 `ASSET_DIR`，`reconcileAssets` 覆盖 `ready` 与 `review` 全状态并在接口层过滤失效 `coverId`；微信等外部平台编辑器丢弃 `<style>` 和 `class`，输出层必须将表格、代码块、图注样式全内联化。
+- **绝不只信 Dev Server 热更新与磁盘卫生纪律**：Vite/Next 开发态按需编译会掩盖未访问页的构建/类型错误，合入前必跑全部目标端（Web/微信/支付宝/桌面）全量生产构建并核对时间戳、体积与路由注册表；提交坚持 `git add -- <files>` 精准暂存；清理历史目录或大缓存前，先全局搜跨仓引用 → 迁移依赖并用 SHA-256 核对一致 → 补齐 `.gitignore`（如 `*.local.py`）再删原目录。

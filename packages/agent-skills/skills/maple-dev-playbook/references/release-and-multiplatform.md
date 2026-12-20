@@ -8,7 +8,8 @@
 | :--- | :--- | :--- | :--- |
 | **跨宿主 Agent 插件** | 单一 `SharedKernel` + `exportHostBundles` 一键导出 10 宿主离线包与市场清单 | 元数据齐全（author/homepage/repository/license）；原生模块校核 `NODE_MODULE_VERSION` ABI | `scale-engine\scripts\release\build-platform-plugins.mjs`、`dsh-plugin-pack\packages\dsh-agent-pack\lib\adapters.js` |
 | **Web / MCP App 统一面板** | Vite 6 分包或单文件零外链 HTML（同时供浏览器 HTTP 与 SEP-1865 MCP App 内嵌） | 无外部 CDN 断链风险；390px 窄屏无横向溢出且顶部导航不可 `display:none`；SW 采用用户确认 `SKIP_WAITING` 激活 | `scale-engine\scripts\release\build-mcp-app.mjs`、`MapleSky\public\sw.js`、`src\modules\app-updater.js` |
-| **Windows / macOS 桌面端** | Rust + WebView2 原生轻壳（`magpie-hud`）或 Tauri 2（`MapleSky`、`maple-os`） | 透明窗用 `MouseLease` 穿透租约防卡鼠标；私有仓 `macos-latest` + `rust-cache@v2` 产出双架构 `.dmg` + `SHA256SUMS-macos.txt` | `magpie-plugin-pack\plugins\magpie-hud\desktop-rust`、`MapleSky\src-tauri`、`.github\workflows\release-desktop.yml` |
+| **Windows / macOS 桌面端** | Rust + WebView2 原生轻壳（`magpie-hud`）或 Tauri 2（`MapleSky`、`maple-os`） | 透明窗用 `MouseLease` 穿透租约防卡鼠标；Windows NSIS 显式配置中文字体（`Microsoft YaHei UI 9pt`）与高 DPI 感知；私有仓 `macos-latest` + `rust-cache@v2` 产出双架构 `.dmg` + `SHA256SUMS-macos.txt`；归档核验 PE 头 `MZ`、字节数与 `SHA256SUMS.txt` | `magpie-plugin-pack\plugins\magpie-hud\desktop-rust`、`MapleSky\src-tauri`、`.github\workflows\release-desktop.yml` |
+| **桌面打包前四道硬门禁** | `prepare-desktop-bundle.mjs` + 通用门禁模板 `scripts/desktop-prepack-gate.mjs`（在 `makensis` / Tauri 打包前阻断） | ① **种子库清洗**：保留系统预置，清空开发机草稿/失效资产/旧任务并执行 `PRAGMA wal_checkpoint(TRUNCATE)` + `VACUUM`（零 `-wal`/`-shm` 残留、合法 SQLite 3 头、禁 `custom.db`）；② **符号链接解引用 + 零残留断言**（防 NSIS 跳过 symlink 丢 `sharp`）；③ **打包内真烟测**：内置 `node.exe`（PE `MZ` 头 + `-v`）、`ffmpeg.exe -version` 与 `sharp` 1×1 PNG 真实缩放（`SHARP_SMOKE_OK:1`）；④ **瘦身黑名单**（排 `.git`/`.env`/`local-settings.json`/`docs`/`tests`）+ **NTFS 冒号/0 字节分片扫描** + 可选 `--max-bundle-mib` 上限 | `scripts/desktop-prepack-gate.mjs`、`<project-root>/scripts/prepare-desktop-bundle.mjs` |
 | **Android / iOS 移动端** | Capacitor 7（`build-android.mjs` 自动寻 JDK 21/17 + 阿里云镜像 + 直接起 `java.exe` 防 `cmd.exe` 截断 `=`）或 Flutter/Kotlin | 闭源 iOS 走私有仓 Actions + Base64 Secrets 签发推 TestFlight，源码零暴露 | `MapleSky\scripts\build-android.mjs`、`scripts\sync-native-version.mjs` |
 | **9 平台离线整包** | Node 跨平台打包产出 ZIP + 确定性 `manifest.json` + `SHA256SUMS.txt` / `BUNDLE-SHA256SUMS.txt` + `install.ps1`/`install.sh` | 安装器转发统一 Node CLI（TTY 品牌横幅、`--yes`/`--json` 纯机器输出）；按 `BUNDLE-SHA256SUMS.txt` / `manifest.json` 逐文件核对大小与 SHA-256，支持 Ed25519 验签与原子回滚 | `magpie-plugin-pack/scripts/pack-offline.mjs`、`memloom/docs/RELEASE.md` |
 
@@ -31,8 +32,18 @@
 | **D. 自建服务器部署** | 独立 Node/Python 服务 | 遵循项目 `DEPLOY.md` + `verify.mjs` |
 | **E. 本地测试 / 生产隔离灰度** | 推理 / 语音控制台等本地服务 | 独立测试端口部署验证，生产端口默认不动 |
 
+### 四阶段工程交付硬卡点矩阵
+
+| 阶段 | 核心门禁 | 通过标准 |
+| :--- | :--- | :--- |
+| **开发提交前** | 类型检查（`tsc --noEmit`）+ 平台 LSP 静态扫描 + `node --check` + 关键路径回归 | 0 Type/LSP 错误、核心链路与控制台零异常 |
+| **多端构建期** | 全目标端生产打包 + 平台红线（CF 单文件 `<25 MiB` / 小程序主包 / 桌面四门禁） | 全部目标端退出码 0、产物齐全且不超限、零冒号分片/零 symlink 残留 |
+| **部署发布期** | 鉴权与配置校验 + Preview 并发边界验收（CORS/400/实时帧/SEO/直链） | 验收项 100% 通过、无 5xx 或 CORS 缺失 |
+| **发版收尾** | 全端版本号对齐 + Changelog + 附注 Git Tag（`ls-remote` 复核）+ `SHA256SUMS.txt` | 线上 `version.json`、安装包与仓库 Tag 一致且可精确回滚 |
+
 ### 线上验收与故障止损速查
-- **线上验收标准**：全端点 `200` 且 `Content-Type` 正确；`index.html` 与本地 SHA-256 逐字一致；首屏计数等于本地数据总数；带鉴权的站点未传凭据返回 `403` 属正常。
+- **线上边界验收标准（不只看首页 200）**：并发覆盖 `OPTIONS` 预检与 CORS 头、缺参时 `400` 容错、实时数据接口有效帧数与字段、SEO/PWA 元数据文件、二进制安装包直链 `HEAD` 可达性与 `Content-Type`；`index.html` 与本地 SHA-256 逐字一致；带鉴权站点未传凭据返回 `403` 属正常。
+- **可回滚发版节奏**：代码验真 → 同步版本元数据与 Changelog → 打附注 Release Tag → 部署 Preview 地址全项自动验收 → 确认正式域名生效。
 - **常见故障止损**：
 
 | 故障现象 | 标准处置 |
