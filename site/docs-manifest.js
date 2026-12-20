@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "2d7f0816f078"
+      "hash": "58e308137ee0"
     },
     {
       "slug": "pkg-readme-zh",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "24c066cfc830"
+      "hash": "d35fdfd4deb4"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "7cb8ca72784c"
+      "hash": "532129e0df42"
     },
     {
       "slug": "roadmap",
@@ -95,9 +95,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-maple-dev-playbook",
       "group": "skills",
       "title": "maple-dev-playbook · 跨项目端到端工程开发与发版指南",
-      "titleEn": "maple-dev-playbook (v2.3.0)",
+      "titleEn": "maple-dev-playbook (v2.5.0)",
       "file": "packages/agent-skills/skills/maple-dev-playbook/SKILL.md",
-      "hash": "9b25af82689f"
+      "hash": "31b2d6f96f54"
     },
     {
       "slug": "skill-promo-video-2k",
@@ -119,33 +119,33 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-open-source-release-surface",
       "group": "skills",
       "title": "open-source-release-surface · 开源发布面 R1–R12 升级与门禁审计",
-      "titleEn": "open-source-release-surface (v1.3.0)",
+      "titleEn": "open-source-release-surface (v1.4.0)",
       "file": "packages/agent-skills/skills/open-source-release-surface/SKILL.md",
-      "hash": "d7287a171d21"
+      "hash": "319a50fef314"
     },
     {
       "slug": "skill-multi-provider-architect",
       "group": "skills",
       "title": "multi-provider-architect · 多供应商容错与能力分级设计器",
-      "titleEn": "multi-provider-architect (v1.0.0)",
+      "titleEn": "multi-provider-architect (v1.1.0)",
       "file": "packages/agent-skills/skills/multi-provider-architect/SKILL.md",
-      "hash": "3dbe20315c4d"
+      "hash": "3e8cd445e68b"
     },
     {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
       "title": "fe-design-discipline · 去 AI 模板味、多端交互与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.0.0)",
+      "titleEn": "fe-design-discipline (v2.1.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "eea4088b703c"
+      "hash": "2162f302b451"
     },
     {
       "slug": "skill-computer-use-and-e2e",
       "group": "skills",
       "title": "computer-use-and-e2e · 跨系统电脑控制与端到端自动化验收",
-      "titleEn": "computer-use-and-e2e (v1.0.0)",
+      "titleEn": "computer-use-and-e2e (v1.1.0)",
       "file": "packages/agent-skills/skills/computer-use-and-e2e/SKILL.md",
-      "hash": "b7456dd8072d"
+      "hash": "dda12bd8f1ec"
     },
     {
       "slug": "skill-agentic-workflow-and-swarm",
@@ -175,7 +175,7 @@ window.MAPLE_SKILLS_DOCS = {
   "catalog": [
     {
       "id": "maple-dev-playbook",
-      "version": "2.3.0",
+      "version": "2.5.0",
       "category": "engineering",
       "title": "跨项目端到端工程开发与发版指南",
       "enTitle": "Maple Dev Playbook",
@@ -192,9 +192,9 @@ window.MAPLE_SKILLS_DOCS = {
         "promo-video"
       ],
       "refsCount": 5,
-      "scriptsCount": 1,
+      "scriptsCount": 2,
       "templatesCount": 0,
-      "auditScript": "skills/maple-dev-playbook/scripts/workspace-audit.mjs",
+      "auditScript": "skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs",
       "docSlug": "skill-maple-dev-playbook",
       "file": "packages/agent-skills/skills/maple-dev-playbook/SKILL.md"
     },
@@ -244,7 +244,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "category": "release",
       "title": "开源发布面 R1–R12 升级与门禁审计",
       "enTitle": "Open Source Release Surface",
@@ -269,7 +269,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "multi-provider-architect",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "architecture",
       "title": "多供应商容错与能力分级设计器",
       "enTitle": "Multi Provider Architect",
@@ -292,7 +292,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "category": "design",
       "title": "去 AI 模板味、多端交互与前端安全规范",
       "enTitle": "Fe Design Discipline",
@@ -320,7 +320,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "computer-use-and-e2e",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "testing",
       "title": "跨系统电脑控制与端到端自动化验收",
       "enTitle": "Computer Use And E2e",
