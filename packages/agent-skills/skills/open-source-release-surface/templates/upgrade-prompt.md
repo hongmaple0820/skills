@@ -1,6 +1,7 @@
-# 开源项目发布面升级 · 通用提示词模板（v2.6）
+# 开源项目发布面升级 · 通用提示词模板（v2.7）
 
 > 用法：把 `<尖括号>` 里的内容替换成目标项目信息，整段丢给 Agent。方括号 `[]` 是可裁剪的可选项。
+> v2.7（2026-12-19）：R2 / R5 增补「多位开发者贡献者展示（Contributors）」——当项目存在 ≥ 2 位开发者/贡献者时，三份 README 与官网「社区 / Community」区均须展示贡献者列表（头像 + 名称 + 作者仓库/主页地址），官网只读拉取 GitHub API 须配本地静态兜底与头像降级，严禁伪造。
 > v2.6（2026-12-18）：R12 按 ai-game-box 落地回写四条实战约束——① 零构建静态站的 GitHub Pages 由工作流产物发布时，站点首次必须先 `POST /repos/<owner>/<repo>/pages`（`build_type=workflow`）创建，PUT 会 404；② 直传脚本必须 pin wrangler 版本（`4.176.0` + `cloudflare@5.2.0` 在部分 npm 镜像下会 `cloudflare/shims/web.js MODULE_NOT_FOUND`，`4.160.0` 稳定）；③ CDN 边缘秒级传播会让「首页 SHA-256 逐字一致」刚发完就误报，须重试后再判失败；④ 本机代理 fake-IP DNS 会让 Node `fetch` 抓不到刚绑定的自定义域名，核验需 DoH（Cloudflare DNS JSON）取公网 A + `curl --resolve` SNI 兜底。复用已验证的直传脚本时，双部署脚本只负责参数/域名冲突校验、绑定与 HTTPS 200，不要重复实现上传。
 > v2.5（2026-12-18）：R12 按 memloom 落地回写——双部署脚本必须同时提供 `--domain`（Cloudflare 主站自定义域名）与 `--pages-domain`（GitHub Pages 镜像 CNAME）避免两端域名冲突；Cloudflare Actions 缺 Secrets 必须直接失败而非「静默跳过」，并通过仓库变量 `CLOUDFLARE_PAGES_DOMAIN` 绑定域名；`docs:health` 增加 `dual-deploy` 门禁与负向自测，校验部署脚本 / Secrets / 工作流 / CI-First 发版开关 / npm scripts 契约；向用户交付的一切脚本命令继续保持真实完整绝对路径。
 > v2.4（2026-12-18）：在 **R12** 中补齐 GitHub Actions Cloudflare Secrets 一键初始化（`scripts/setup-secrets.mjs` + `scripts/setup-secrets.cmd`：本机 GCM `repo admin` 授权 + 隐藏输入 CF Custom API Token + 自动获取 Account ID + Actions 公钥 PyNaCl 加密写 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` + 自动触发 `Deploy to Cloudflare Pages` + `--dry-run` 实测）与 `push main` / `scripts/release-both.cmd` 双端自动联动及 Actions 非跳过核验。
@@ -43,6 +44,7 @@
 - 联系表补「作者官网（更多产品）」「项目官网」「公开知识库」三行；项目官网与作者官网必须是两条独立记录。
 - 文末新增 `## ⭐ Star History`，**仓库地址必须替换成本项目**，不要照抄别的项目：
   `[![Star History Chart](https://api.star-history.com/svg?repos=<owner>/<repo>&type=Date)](https://star-history.com/#<owner>/<repo>&Date)`
+- 若项目存在多位开发者/贡献者（Git 历史 ≥ 2 位非 Bot 贡献者、`package.json#contributors` 多人或已合入社区 PR），同步新增 `## 👥 贡献者 / Contributors` 区块，逐人展示头像、名称与作者个人仓库/主页地址（`https://github.com/<login>`）。
 - 三份内容保持一致，只有相对路径前缀（`docs/assets/` vs `../docs/assets/`）不同。
 
 **R3 官网重设计（要有自己的设计语言，不能是通用 AI 风）**
@@ -68,6 +70,7 @@
 
 - 作者署名一律「鸿枫 / hongmaple」（版权行 `鸿枫 (hongmaple)`，禁写黄枫/huangmaple）；作者官网 `https://scale-os.hongmaple.top/`；商业授权邮箱 `2496155694@qq.com`；微信 `mapleCx330`；QQ `2496155694`；QQ 群 `628043364`（注明仅限技术交流）；X `https://x.com/<handle>`；B站 `https://space.bilibili.com/435181713`；微信公众号「鸿枫技术栈」二维码放 `docs/assets/`（官网禁用 `loading="lazy"`）。
 - 知识星球若展示，必须写清边界：付费学习社群，**不是**商业授权通道。
+- **多位开发者贡献者展示**：当项目有 ≥ 2 位开发者/贡献者时，官网「社区 / Community」区同样须展示贡献者列表（头像 + 名称 + 作者个人仓库/主页地址），动态拉取 GitHub 公开 API 须无 Token 只读并配本地静态兜底列表与头像 `onerror` 占位兜底，严禁伪造。
 - 官网二维码 / 赞赏图不要只放 120px 缩略图（扫不出来）：加点击放大灯箱（click / Enter 打开、Esc / 点背景关闭、`aria-modal`），并给 `<img>` 加 `data-fallback-src` 指向 raw.githubusercontent 原图，本地 / Pages 路径加载失败时自动回退；仍然**禁用** `loading="lazy"`。图片"加载成功"不等于"用户能看清"，要实测点击放大到原尺寸。
 
 **R6 路线图与更新日志（官网 + 仓库双同步，缺一不可；"仓库有文件但官网不展示"等于没做）**

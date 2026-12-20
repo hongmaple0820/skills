@@ -35,7 +35,8 @@
    - **单源失败隔离**：单源失败仅顶部提示，另一源照常显示；GitHub 列表接口 403 限流时自动回退独立配额的 Search API；
    - **发布表单**：提供 GitHub / Gitee 目标切换器（`name="gbTarget"`）；GitHub 打开预填 new-issue 页；Gitee 如实说明需登录并先复制正文到剪贴板再打开新建页。
 3. **品牌资产哈希一致**：官网 logo / `favicon.svg` 须源自 `assets/brand/` 并在 `docs/assets/` 保留副本，由门禁逐字节比对哈希一致，禁止占位横线或变形。
-4. **浏览量 / 访问统计三方案选型**（文档必须写明采集与展示分别用哪套，避免混称或双套打架）：
+4. **多开发者贡献者展示（`#community`）**：当项目有 ≥ 2 位开发者 / 贡献者时，官网「社区 / Community」区须展示贡献者列表（头像 + 名称 + 作者个人仓库/主页地址 `https://github.com/<login>`）。若动态拉取 GitHub 公开 API（`GET /repos/<owner>/<repo>/contributors?per_page=100`），须**无 Token 只读**并配本地静态兜底列表（如 `docs/contributors.js`），头像固定宽高并带 `onerror` 首字母占位兜底，离线/限流时降级为静态兜底列表，**严禁伪造贡献者或报错留白**。
+5. **浏览量 / 访问统计三方案选型**（文档必须写明采集与展示分别用哪套，避免混称或双套打架）：
    - **① 专业统计服务（如 51.la）**：只采集看后台报；官方域名引入 + `try/catch` + SDK 存在性校验 + 拦截静默降级；
    - **② 公共计数接口（如 Vercount）**：无后端静态站前台展示首选；主备端点（`events.vercount.one` → `cn.vercount.one`）降级 + `sessionStorage` 短缓存，双端失败留中性占位 `—`，无 Loading 残留；
    - **③ 同源第一方接口（CF Pages Functions + D1，anti-hijack 最优）**：页面零第三方 `<script>`、匿名加盐哈希按日去重不写 Cookie、历史基数一次性种子且与增量分离；客户端/离线/失败时**静默隐藏整个统计组件**不露「统计不可用」文案；`functions/` 须进发布白名单。

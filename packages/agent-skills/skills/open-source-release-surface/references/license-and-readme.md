@@ -23,7 +23,11 @@
   3. **第三行**：**作者官网**（`https://scale-os.hongmaple.top/`）+ **项目官网**（`https://hongmaple0820.github.io/<repo>/`）+ 商业授权邮箱（`2496155694@qq.com`）。英文版对应 `Author Website` / `Project Website` / `Commercial Licensing`。
 - **协议小节三行结构**：`✅ 免费——使用制品，无需任何授权` / `💼 付费——使用源码进行商业活动` / `📌 两种情形都适用（署名义务）`。
 - **必备引流区块**：`📚 知识库（公开）`、`🧩 更多产品`、文末 `CHANGELOG.md` / `ROADMAP.md` / 教程 / FAQ 入口，以及指向**本项目自身**的 `## ⭐ Star History` 图表（严禁照抄兄弟仓 repo 名）。
-- **硬门禁**：`site-release-sync` 校验两份 README 顶部 30 行同时包含作者官网与项目官网标签及正确 URL，且无错拼作者名（附负向测试）。
+- **多位开发者贡献者列表（Contributors）**：当项目存在多位开发者 / 贡献者（Git 历史 ≥ 2 位非 Bot 贡献者、`package.json#contributors` 多人或已合入社区 PR）时，三份 README 均须包含 `贡献者 / Contributors` 区块，逐人展示 **头像（Avatar）**、**名称 / 账号名**与**作者个人仓库 / GitHub 主页地址**（`https://github.com/<login>`）。推荐 HTML 头像网格：
+  ```html
+  <a href="https://github.com/<login>"><img src="https://github.com/<login>.png?size=96" width="64" height="64" alt="<name>" /><br /><sub><b><name></b></sub></a>
+  ```
+- **硬门禁**：`site-release-sync` 校验两份 README 顶部 30 行同时包含作者官网与项目官网标签及正确 URL，且无错拼作者名（附负向测试）；`release-surface-audit.mjs` 的 `r5-contributors` 检查多开发者项目的贡献者区块、头像与主页链接。
 
 ## 3. R4 统一命名：社区 / Community
 
@@ -43,3 +47,4 @@
 | 微信公众号 | **鸿枫技术栈**；二维码源 `magpie-plugin-pack/docs/assets/wechat-mp.png` 或 `memloom/docs/assets/wechat-public.jpg`，复制到各仓 `docs/assets/` |
 | 二维码展示规范 | **禁用 `loading="lazy"`**；加点击放大灯箱（click / Enter 开，Esc / 遮罩关，`aria-modal`）与 `data-fallback-src` / `onerror` 指向 `raw.githubusercontent.com` 原图 |
 | 知识星球边界 | 若展示（枫琳agent社群），须显式写明「付费学习社群，**不是**商业授权通道」 |
+| 多开发者贡献者展示 | 当项目存在 ≥ 2 位开发者/贡献者时，README 家族与官网「社区 / Community」区须展示贡献者列表（头像 + 名称 + 作者个人仓库/主页地址）；单人维护项目仅展示主作者 |

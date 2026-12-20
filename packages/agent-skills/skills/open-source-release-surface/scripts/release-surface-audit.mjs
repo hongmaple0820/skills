@@ -17,9 +17,12 @@
  */
 
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+
+const BOT_AUTHOR_RE = /\[bot\]|^dependabot$|^renovate$|^github-actions$|^codecov$|^snyk-bot$/i;
 
 const AUTHOR_WEBSITE = 'https://scale-os.hongmaple.top/';
 const BAD_AUTHOR_RE = /huangmaple|黄枫/i;
@@ -53,6 +56,38 @@ function findOffendingLines(text, re) {
     .split(/\r?\n/)
     .map((line, idx) => ({ line, num: idx + 1 }))
     .filter(({ line }) => re.test(line) && !ALLOW_MENTION_RE.test(line));
+}
+
+function detectDeveloperCount(root, pkg) {
+  const pkgContributors = Array.isArray(pkg?.contributors)
+    ? pkg.contributors.filter(item => item && (typeof item === 'string' ? item.trim() : (item.name || item.email || item.url)))
+    : [];
+  const humanSet = new Set();
+  for (const entry of pkgContributors) {
+    const label = typeof entry === 'string' ? entry.trim() : String(entry.email || entry.name || entry.url).trim();
+    if (label && !BOT_AUTHOR_RE.test(label)) humanSet.add(label.toLowerCase());
+  }
+  if (humanSet.size >= 2) {
+    return { count: humanSet.size, source: 'package.json#contributors' };
+  }
+  try {
+    const out = execFileSync('git', ['shortlog', '-sn', '--all'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 5000,
+    });
+    for (const rawLine of out.split(/\r?\n/)) {
+      const name = rawLine.replace(/^\s*\d+\s+/, '').trim();
+      if (name && !BOT_AUTHOR_RE.test(name)) humanSet.add(name.toLowerCase());
+    }
+    if (humanSet.size >= 2) {
+      return { count: humanSet.size, source: 'git shortlog' };
+    }
+  } catch {
+    // 非 Git 仓或无提交历史时仅依据 package.json#contributors 判定
+  }
+  return { count: humanSet.size, source: pkgContributors.length ? 'package.json#contributors' : 'none' };
 }
 
 export function runReleaseSurfaceAudit(root) {
@@ -350,6 +385,41 @@ export function runReleaseSurfaceAudit(root) {
       : (scannedDistPkgs ? `已扫描 ${scannedDistPkgs} 个子包 dist/，0 处本机路径泄漏` : '无 packages/*/dist 构建目录（跳过）')
   );
 
+  // 9. R5 Multi-developer contributors showcase check
+  const devInfo = detectDeveloperCount(root, pkg);
+  if (devInfo.count < 2) {
+    add(
+      'r5-contributors',
+      'R5 多开发者贡献者展示（列表 / 头像 / 仓库地址）',
+      true,
+      'info',
+      '单人维护项目，无需强制多贡献者列表'
+    );
+  } else {
+    const contribIssues = [];
+    for (const rel of presentReadmes) {
+      const raw = readText(path.join(root, rel)) || '';
+      const hasSection = /contributors|贡献者/i.test(raw);
+      const hasAvatar = /(<img\b[^>]*src=["'][^"']*(?:avatars\.githubusercontent\.com|github\.com\/[^/"']+\.png|contrib\.rocks)[^"']*["']|!\[[^\]]*\]\([^)]*(?:avatars\.githubusercontent\.com|github\.com\/[^/)]+\.png|contrib\.rocks)[^)]*\))/i.test(raw);
+      const hasProfileUrl = /https?:\/\/github\.com\/[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?(?=["')\s/]|$)/i.test(raw);
+      const missing = [];
+      if (!hasSection) missing.push('贡献者区块标题');
+      if (!hasAvatar) missing.push('贡献者头像');
+      if (!hasProfileUrl) missing.push('作者仓库/主页地址');
+      if (missing.length) contribIssues.push(`${rel} 缺少: ${missing.join('、')}`);
+    }
+    if (presentReadmes.length === 0) contribIssues.push('未找到 README 文件');
+    add(
+      'r5-contributors',
+      'R5 多开发者贡献者展示（列表 / 头像 / 仓库地址）',
+      contribIssues.length === 0,
+      'error',
+      contribIssues.length
+        ? `检测到 ${devInfo.count} 位开发者（${devInfo.source}），${contribIssues.join('；')}`
+        : `检测到 ${devInfo.count} 位开发者（${devInfo.source}），README 已包含贡献者区块、头像与作者仓库地址`
+    );
+  }
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { root, ok: errors === 0, errors, warnings, checks };
@@ -364,7 +434,15 @@ function runNegativeSelfTest() {
     fs.mkdirSync(path.join(sandbox, 'scripts'), { recursive: true });
     fs.writeFileSync(path.join(sandbox, 'scripts', 'release.mjs'), 'console.log("blind npm publish");\n', 'utf8');
 
-    fs.writeFileSync(path.join(sandbox, 'package.json'), JSON.stringify({ name: 'demo', version: '2.0.0', license: 'MIT' }), 'utf8');
+    fs.writeFileSync(path.join(sandbox, 'package.json'), JSON.stringify({
+      name: 'demo',
+      version: '2.0.0',
+      license: 'MIT',
+      contributors: [
+        { name: 'alice', url: 'https://github.com/alice' },
+        { name: 'bob', url: 'https://github.com/bob' },
+      ],
+    }), 'utf8');
     fs.writeFileSync(path.join(sandbox, 'LICENSE'), 'PolyForm Noncommercial 1.0.0\n', 'utf8');
     fs.writeFileSync(path.join(sandbox, 'packages', 'sub', 'LICENSE'), 'Different License\n', 'utf8');
     const badAuthor = 'huang' + 'maple'; // typo fixture for negative test
@@ -388,16 +466,31 @@ function runNegativeSelfTest() {
       'r6-r9-version-sync',
       'r3-r10-docs-site',
       'docs-residue',
-      'r12-release-guard'
+      'r12-release-guard',
+      'r5-contributors'
     ];
     const missed = mustFail.filter(id => {
       const item = rep.checks.find(c => c.id === id);
       return !item || item.ok !== false;
     });
+    // 正向复核：补齐贡献者区块、头像与作者仓库地址后 r5-contributors 必须通过
+    const validContribReadme = [
+      '# Demo',
+      '## 贡献者 / Contributors',
+      '<a href="https://github.com/alice"><img src="https://github.com/alice.png?size=96" width="64" height="64" alt="alice" /></a>',
+      '<a href="https://github.com/bob"><img src="https://github.com/bob.png?size=96" width="64" height="64" alt="bob" /></a>',
+    ].join('\n');
+    fs.writeFileSync(path.join(sandbox, 'README.md'), validContribReadme, 'utf8');
+    fs.writeFileSync(path.join(sandbox, '.github', 'README.md'), validContribReadme, 'utf8');
+    fs.writeFileSync(path.join(sandbox, '.github', 'README.zh-CN.md'), validContribReadme, 'utf8');
+    const posRep = runReleaseSurfaceAudit(sandbox);
+    const posContribOk = posRep.checks.find(c => c.id === 'r5-contributors')?.ok === true;
+    if (!posContribOk) missed.push('r5-contributors(positive)');
     return {
       ok: !rep.ok && missed.length === 0,
       expectedFailures: mustFail,
       caughtFailures: rep.checks.filter(c => !c.ok).map(c => c.id),
+      positiveContributorsPass: posContribOk,
       missed
     };
   } finally {
