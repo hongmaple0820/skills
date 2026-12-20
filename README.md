@@ -139,6 +139,26 @@ python -m pytest tests -q
 
 ---
 
+## 贡献者 / Contributors
+
+感谢所有参与共建与反馈的开发者，欢迎通过 Issue / PR 一起完善技能库：
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/hongmaple0820">
+        <img src="https://github.com/hongmaple0820.png?size=96" width="64" height="64" alt="鸿枫 (hongmaple)" /><br />
+        <sub><b>鸿枫 (hongmaple)</b></sub>
+      </a><br />
+      <sub>核心作者 / 维护者</sub>
+    </td>
+  </tr>
+</table>
+
+[![All Contributors](https://contrib.rocks/image?repo=hongmaple0820/skills)](https://github.com/hongmaple0820/skills/graphs/contributors)
+
+---
+
 ## ⭐ Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=hongmaple0820/skills&type=Date)](https://star-history.com/#hongmaple0820/skills&Date)

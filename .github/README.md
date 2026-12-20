@@ -112,6 +112,26 @@ python -m pytest tests -q
 
 ---
 
+## Contributors
+
+Thanks to everyone who contributes to and improves this repository. Issues and PRs are welcome!
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/hongmaple0820">
+        <img src="https://github.com/hongmaple0820.png?size=96" width="64" height="64" alt="hongmaple (鸿枫)" /><br />
+        <sub><b>hongmaple (鸿枫)</b></sub>
+      </a><br />
+      <sub>Creator &amp; Maintainer</sub>
+    </td>
+  </tr>
+</table>
+
+[![All Contributors](https://contrib.rocks/image?repo=hongmaple0820/skills)](https://github.com/hongmaple0820/skills/graphs/contributors)
+
+---
+
 ## ⭐ Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=hongmaple0820/skills&type=Date)](https://star-history.com/#hongmaple0820/skills&Date)
