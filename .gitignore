@@ -28,5 +28,6 @@ _verify_*.py
 *.local.md
 *.local.json
 *.local.py
+.wrangler/
 dist/
 **/dist/
