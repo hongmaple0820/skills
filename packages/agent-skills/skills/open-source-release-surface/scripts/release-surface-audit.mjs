@@ -317,7 +317,7 @@ export function runReleaseSurfaceAudit(root) {
     }
     const deploySiteRaw = readText(path.join(root, 'scripts', 'deploy-site.mjs'));
     if (deploySiteRaw !== null) {
-      for (const needle of ['--target', '--dry-run', '--domain', '--pages-domain', 'CNAME', 'cf', 'wrangler', 'verifyHttps200']) {
+      for (const needle of ['--target', '--dry-run', '--domain', '--pages-domain', 'CNAME', 'cf', 'wrangler@4.160.0', 'subdomain', 'verifyHttps200']) {
         if (!deploySiteRaw.includes(needle)) r12Issues.push(`scripts/deploy-site.mjs 缺少双部署契约: ${needle}`);
       }
     }
@@ -326,9 +326,12 @@ export function runReleaseSurfaceAudit(root) {
       if (!/wrangler-action@v3/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少 wrangler-action@v3');
       if (!/pages deploy/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少 pages deploy 步骤');
       if (!cfWorkflowRaw.includes('exit 1')) r12Issues.push('Cloudflare 工作流缺少 Secrets 缺失时的失败退出');
+      if (/\bpages\s+domain\s+add\b/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流禁止调用不存在的 wrangler pages domain add');
+      if (!/\/pages\/projects\/[^/\s]+\/domains/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少幂等自定义域名 REST API 绑定');
     }
     if (setupSecretsRaw !== null) {
       if (!/--dry-run/.test(setupSecretsRaw)) r12Issues.push('scripts/setup-secrets.mjs 缺少 --dry-run 预演支持');
+      if (!/--prompt/.test(setupSecretsRaw)) r12Issues.push('scripts/setup-secrets.mjs 缺少 --prompt 强制交互覆盖开关');
       if (!/CLOUDFLARE_API_TOKEN/.test(setupSecretsRaw) || !/CLOUDFLARE_ACCOUNT_ID/.test(setupSecretsRaw)) {
         r12Issues.push('scripts/setup-secrets.mjs 缺少 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 加密写入');
       }
