@@ -27,5 +27,6 @@ _verify_*.py
 # Local private overlays & build output
 *.local.md
 *.local.json
+*.local.py
 dist/
 **/dist/
