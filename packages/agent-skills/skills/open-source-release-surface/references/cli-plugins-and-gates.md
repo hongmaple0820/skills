@@ -37,6 +37,7 @@
 - **Secrets 初始化与双端联动**：若启用 GitHub Actions 自动部署 Cloudflare Pages，需配 `<project-root>/scripts/setup-secrets.{mjs,cmd}`（GCM `repo admin` 校验 + 隐藏输入 CF Token + `/user/tokens/verify` 自动取 `Account ID` + Actions 公钥 PyNaCl `SealedBox` 加密写 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` + 触发工作流 + `--dry-run`）及 `<project-root>/scripts/release-both.cmd`，并在启用后核验 Actions 运行记录真实执行而非跳过。Cloudflare Actions 缺 Secrets 必须失败退出，不得静默跳过。
 - **双部署脚本契约**：`deploy-site.ps1` / `deploy-site.sh` / `scripts/deploy-site.mjs` 支持 `--target github-pages|cloudflare|both`、`--dry-run` 与部署后 HTTPS 200 验证；`--domain` 是 Cloudflare 主站域名，`--pages-domain` 才写 GitHub Pages 的 `CNAME`，避免双端同域名冲突；无 Wrangler 配置用 `cf` CLI，有配置才用 `wrangler`；CI 域名绑定通过仓库变量 `CLOUDFLARE_PAGES_DOMAIN` 完成。
 - **双部署门禁**：`docs:health`（或等价门禁）须有 `dual-deploy` 检查与负向自测，覆盖部署脚本 / Secrets / Cloudflare 工作流 / `release.mjs` 的 `waitCi`+`verifyGithubReleaseAssets` / `release.ps1` 的 `-NoWaitCi`+`-SkipReleaseVerify` / `package.json` 的 `deploy:*`、`secrets:dry` 命令。
+- **双站点入口门禁（`site-entries`）**：Cloudflare 主站与 GitHub Pages 镜像必须同时出现在官网页脚（独立区块、PRIMARY/MIRROR 标注、完整域名、双语 aria-label）与三份 README、FAQ、教程、路线图、更新日志、发版指南顶部；`docs/guides.js` 用 `sitePrimary` / `siteMirror` 作单一事实源；`docs:health` 的 `site-entries` 检查校验页脚双域名、i18n 双语键、核心文档双入口与数据一致性，并配删任一契约即失败的负向测试。
 - **向用户交付绝对路径命令**：每次向用户输出一键发版、部署或巡检命令时，必须提供可直接粘贴运行的**真实脚本绝对路径**命令；仓库内可公开文本保留 `<project-root>` 占位符。
 
 ## 4. 交付前总验收与交付格式

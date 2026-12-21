@@ -1,6 +1,7 @@
-# 开源项目发布面升级 · 通用提示词模板（v2.9）
+# 开源项目发布面升级 · 通用提示词模板（v2.10）
 
 > 用法：把 `<尖括号>` 里的内容替换成目标项目信息，整段丢给 Agent。方括号 `[]` 是可裁剪的可选项。
+> v2.10（2026-12-21）：R12 增补**双托管站点入口统一展示（避免失联）**——Cloudflare 主站自定义域名与 GitHub Pages 镜像必须同时出现在官网页脚、三份 README、FAQ、教程、路线图与更新日志中，明确标注 PRIMARY / MIRROR 与各自域名，并说明内容同步、任一不可达切换另一处；`docs/guides.js`（或等价数据文件）提供 `sitePrimary` / `siteMirror` 单一事实源；`docs:health` 增加 `site-entries` 门禁，校验页脚双域名、双语 i18n 键、核心文档双入口与数据文件一致性，并配负向测试。
 > v2.9（2026-12-21）：R12 修正 Cloudflare Actions 域名绑定——**`wrangler pages domain add` 是不存在的子命令**（CI 预装 wrangler 3.90.0 / pin 4.160.0 均报 `Unknown arguments`），CI 里必须改用幂等 REST API `GET/POST https://api.cloudflare.com/client/v4/accounts/{account_id}/pages/projects/{project}/domains`（已绑定则跳过；Token 缺 Pages Read 时降级 warning，由后续 HTTPS 200 兜底，不得因此 fail）；域名首次绑定仍走 `cf pages projects domains create`。`docs:health` 的 dual-deploy 契约同步从 `pages domain add` 改为幂等 API 标记并配负向测试。
 > v2.8（2026-12-21）：R12 的 `setup-secrets` 补充「Token 环境变量优先」契约——用户已在当前终端 `export CLOUDFLARE_API_TOKEN` 时脚本必须直接读取（零交互、不回显、不进命令行参数），Account ID 亦可读 `CLOUDFLARE_ACCOUNT_ID` 否则自动获取；未设置时才走隐藏输入，并提供 `--prompt` 强制隐藏输入以覆盖环境变量。解决工具进程与用户终端会话隔离时取不到 Token 的实际问题。同时明确：交付 `.cmd` 包装脚本命令不得用 `powershell -File`（只接受 `.ps1`），应直接给 `node "<绝对路径>/scripts/xxx.mjs"` 或 PowerShell `&` / `cmd /c` 形式。
 > v2.7（2026-12-19）：R2 / R5 增补「多位开发者贡献者展示（Contributors）」——当项目存在 ≥ 2 位开发者/贡献者时，三份 README 与官网「社区 / Community」区均须展示贡献者列表（头像 + 名称 + 作者仓库/主页地址），官网只读拉取 GitHub API 须配本地静态兜底与头像降级，严禁伪造。
@@ -189,6 +190,7 @@
 - **Cloudflare Actions 非跳过铁律**：`.github/workflows/deploy-cloudflare-pages.yml` 缺少 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 必须 `::error::` + `exit 1`，不得输出「跳过部署」后让 CI 显示成功；部署后必须 `curl` 主站 URL 并确认 HTTP 200。
 - **Cloudflare Pages CI Secrets 一键初始化（`setup-secrets`）**：针对 `wrangler` OAuth 授权缺少「Create API Token」权限的限制，提供 `<project-root>/scripts/setup-secrets.mjs` + `<project-root>/scripts/setup-secrets.cmd` + `<project-root>/scripts/setup-secrets.test.mjs`：① 引导用户按最小权限创建一次 Custom API Token（必需 `Account → Cloudflare Pages → Edit`、`Account → Account Settings → Read`；可选 `Zone → DNS → Edit`、`Zone → Zone → Read`）；② 读取本机 Git Credential Manager（`git credential fill`）校验仓库 `admin` 权限；③ Token 优先读当前终端环境变量 `CLOUDFLARE_API_TOKEN`（零交互、不回显、不进命令行参数），未设置时才隐藏输入粘贴，另提供 `--prompt` 强制隐藏输入覆盖环境变量；Account ID 优先读 `CLOUDFLARE_ACCOUNT_ID`，否则自动校验并获取；④ 用仓库 GitHub Actions 公钥 + PyNaCl 加密写入 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`；⑤ 自动触发 `Deploy to Cloudflare Pages` 工作流；⑥ 强制支持并实测 `--dry-run`（GitHub API 可达、公钥获取与双项加密成功且零上传），初始化后确认 Actions 真实执行而非「跳过部署」。
 - **发布面双部署门禁**：`docs:health`（或项目等价门禁）必须含 `dual-deploy` 检查：部署脚本含三通道 / `--dry-run` / `--domain` / `--pages-domain` / `CNAME` / `cf`+`wrangler` / HTTPS 200 验证；Secrets 脚本含 `--dry-run` 与两项 Secret 名；Cloudflare 工作流含 `wrangler-action`、Secrets、域名绑定与缺 Secrets 失败；`release.mjs` 含 `waitCi` / `verifyGithubReleaseAssets` / `SHA256SUMS.txt` / `--no-wait-ci` / `--skip-release-verify`；`release.ps1` 暴露 `-NoWaitCi` / `-SkipReleaseVerify`；`package.json` 含 `deploy:github` / `deploy:cloudflare` / `deploy:both` / `deploy:dry` / `secrets:dry`。配套负向测试在删任一契约时必须失败。
+- **双托管站点入口统一展示（避免失联）**：Cloudflare 自定义域名主站与 GitHub Pages 镜像两个入口**必须同时可见**——① 官网页脚提供独立区块，逐条标注 `PRIMARY` / `MIRROR`、角色名与完整域名（可点开），并带双语 `aria-label`；② 三份 README、FAQ、教程、路线图、更新日志与发版指南顶部均给出两个域名，说明内容同步、任一不可达切换另一处，站内锚点链接优先指向主站、同时保留镜像链接；③ `docs/guides.js`（或等价数据文件）用 `sitePrimary` / `siteMirror` 作为单一事实源；④ 不要把两个域名混用为同一站点的别名，也不要只保留其中一个导致单点失联。
 - **交付用户命令契约**：汇报里给出的一切一键发版、部署、Secrets 初始化与巡检脚本执行命令，**必须提供脚本真实完整绝对路径**，且解释器与扩展名必须匹配——`powershell -File` 只接受 `.ps1`，`.cmd` 必须用 PowerShell `& "<绝对路径>\x.cmd"` 或 `cmd /c "<绝对路径>\x.cmd"` 调用，最稳妥是直接给 `node "<绝对路径>\scripts\x.mjs"`；仓库源码与文档本身继续保持 `<project-root>` 占位符。
 
 ## 第三步 硬边界（违反任何一条即算失败）
@@ -209,7 +211,8 @@
 - [ ] 截图校验四个组合：浅色×英文、浅色×中文、深色×英文、深色×中文；重点看长标题换行、表格/卡片溢出、中文字重与对比度。
 - [ ] `git status --short` 只剩预期改动文件，无 `??` 杂散产物。
 - [ ] 全库 grep 旧叫法/旧条款关键词（如 `Noncommercial`、`非商用免费`、`License & Support`）为 0 命中。
-- [ ] README 顶部信息块按三行区分作者 / 上游仓库 / 许可证 / 作者官网 / 项目官网 / 商业授权；作者官网与项目官网分别标注且 URL 正确（作者官网 `https://scale-os.hongmaple.top/`，项目官网 `https://hongmaple0820.github.io/<repo>/`），联系表也有独立的项目官网行；英文版用 `Author Website` / `Project Website`；`site-release-sync` 在缺项目官网标签、作者官网写错或出现错误作者名时阻断。
+- [ ] README 顶部信息块按三行区分作者 / 上游仓库 / 许可证 / 作者官网 / 项目官网 / 商业授权；作者官网与项目官网分别标注且 URL 正确（作者官网 `https://scale-os.hongmaple.top/`，项目官网按实际情况为 Cloudflare 自定义域名主站或 `https://hongmaple0820.github.io/<repo>/` 镜像），联系表也有独立的项目官网行；英文版用 `Author Website` / `Project Website`；`site-release-sync` 在缺项目官网标签、作者官网写错或出现错误作者名时阻断。
+- [ ] 双托管站点入口：官网页脚同时列出 Cloudflare 主站与 GitHub Pages 镜像（标注 PRIMARY / MIRROR + 完整域名 + 双语 aria-label），三份 README 与 FAQ / 教程 / 路线图 / 更新日志 / 发版指南顶部同时给出两个域名并说明内容同步、任一不可达切换另一处；`docs/guides.js` 的 `sitePrimary` / `siteMirror` 与实际入口一致；`site-entries` 门禁及负向测试通过。
 - [ ] `ROADMAP.md` 与 `CHANGELOG.md` 存在，`CHANGELOG.md` 最新版本号与 `package.json` 一致；官网 `#roadmap` / `#changelog` 锚点可访问且已进导航，中英两套文案齐全；README 三份均有文末入口。
 - [ ] 官网渲染校验：路线图三态文本标记（如 `[DONE]` / `[WIP]` / `[PLAN]`）、更新日志版本号来自数据文件而非 HTML 硬编码；`[data-version]` 取值等于 `package.json`；浅色/深色、中/英四种组合无溢出。
 - [ ] 官网内容完整度：能力卡数量覆盖 README「核心能力」主干（通常 8–12 张，不是 3 张）；`#learn` 有 3 步快速上手 + 4–6 个指向真实 `docs/` 文件的入口卡；`#faq` 有 6–10 个 `<details>` 双语问答；两者都进导航、章节编号连续；四组合截图确认能力/教程/FAQ 区无溢出。
