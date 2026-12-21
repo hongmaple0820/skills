@@ -2,7 +2,7 @@
 /**
  * fe-design-discipline 前端视觉与企业级交互静态审计脚本（零 npm 依赖 ESM，Node >= 18）
  *
- * 检查项（8 项静态门禁）：
+ * 检查项（9 项静态门禁）：
  *   1. narrow-nav-visible：检测 @media (max-width: ...) 中将主导航（.nav/.nav-links/.site-nav/.top-nav/header nav）
  *      直接 display:none 且页面无移动端菜单开关/抽屉兜底的反模式
  *   2. no-ai-slop-gradient：在工程手册/文档站模式（manual）拦截典型 AI 紫蓝霓虹渐变与荧光阴影（支持 design-exception 豁免）
@@ -12,6 +12,7 @@
  *   6. gpu-blur-discipline：拦截通配符 * 使用 backdrop-filter 或 blur(>=60px) 导致的 GPU 掉帧风险
  *   7. fe-security-hygiene：拦截 target="_blank" 缺 noopener、javascript: 伪协议、document.write/eval 及生产公开 sourceMappingURL
  *   8. ux-motion-discipline：当 CSS 使用 @keyframes 或 scroll-behavior: smooth 时要求同步声明 prefers-reduced-motion 降级
+ *   9. boot-splash-contract：检出启动屏时校验跳过通道（按钮 + Esc）、MIN_VISIBLE_MS 下限常量、按时间强制交接与收尾移除逻辑
  *
  * 用法：
  *   node scripts/fe-design-audit.mjs --root <项目根目录> [--mode auto|manual|glass] [--json]
@@ -29,6 +30,8 @@ const MOBILE_MENU_FALLBACK_RE = /(?:nav-toggle|menu-toggle|mobile-nav|mobile-men
 const NEON_PURPLE_RE = /(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|c026d3|a21caf|764ba2|667eea|d946ef)\b|rgba?\(\s*(?:124,\s*58,\s*237|139,\s*92,\s*246|168,\s*85,\s*247|147,\s*51,\s*234|217,\s*70,\s*239))/i;
 const NEON_BLUE_CYAN_RE = /(?:#(?:3b82f6|06b6d4|22d3ee|6366f1|4f46e5|2563eb|00f5ff)\b|rgba?\(\s*(?:59,\s*130,\s*246|6,\s*182,\s*212|99,\s*102,\s*241))/i;
 const TECH_LEAK_RE = /\btb_[a-z0-9_]+\.[a-z0-9_]+|\bSELECT\s+\*\s+FROM\b|\bLorem\s+ipsum\b/i;
+const SPLASH_MARKUP_RE = /<(?:div|section|main|aside|dialog)\b[^>]*(?:id|class)\s*=\s*["'][^"']*(?:boot|splash|launch-screen|app-loading|loading-screen|splash-screen|preloader)[^"']*["']/i;
+const MIN_VISIBLE_RE = /(?:MIN_VISIBLE_MS|MIN_DISPLAY_MS|MIN_SPLASH_MS|MIN_SPLASH_DURATION|minVisibleMs|minDisplayMs|minSplashMs)\s*=\s*([0-9][0-9_]*)/;
 
 function parseArgs(argv) {
   const opts = { root: '', dir: '', mode: 'auto', json: false, negativeTest: false, help: false };
@@ -203,11 +206,16 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
   // 4. HTML A11y, viewport, favicon & QR non-lazy
   const htmlIssues = [];
   for (const { file, content } of allHtml) {
-    const vpMatch = /<meta\b[^>]*name=["']viewport["'][^>]*>/i.exec(content);
-    if (!vpMatch) {
-      htmlIssues.push(`${file}: 缺少 <meta name="viewport">`);
-    } else if (/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?\b/i.test(vpMatch[0])) {
-      htmlIssues.push(`${file}: viewport 禁止了双指缩放`);
+    // Fragments (splash snippets, partials injected at build time) have no <head>,
+    // so viewport / favicon requirements only apply to real documents.
+    const isDocument = /<!doctype\b|<html\b/i.test(content);
+    if (isDocument) {
+      const vpMatch = /<meta\b[^>]*name=["']viewport["'][^>]*>/i.exec(content);
+      if (!vpMatch) {
+        htmlIssues.push(`${file}: 缺少 <meta name="viewport">`);
+      } else if (/user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1(?:\.0+)?\b/i.test(vpMatch[0])) {
+        htmlIssues.push(`${file}: viewport 禁止了双指缩放`);
+      }
     }
     const idCounts = new Map();
     for (const m of content.matchAll(/\bid="([^"]+)"/g)) {
@@ -219,7 +227,7 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     if (/<img\b[^>]*?(?:wechat|qr|赞赏|公众号)[^>]*?loading=["']lazy["']|<img\b[^>]*?loading=["']lazy["'][^>]*?(?:wechat|qr|赞赏|公众号)/i.test(content)) {
       htmlIssues.push(`${file}: 二维码 <img> 禁止使用 loading="lazy"`);
     }
-    if (!/<link\b[^>]*rel=["'][^"']*icon[^"']*["']/i.test(content)) {
+    if (isDocument && !/<link\b[^>]*rel=["'][^"']*icon[^"']*["']/i.test(content)) {
       htmlIssues.push(`${file}: 缺少 favicon <link rel="icon">`);
     }
   }
@@ -319,6 +327,54 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
       : '检测到 @keyframes 或 scroll-behavior: smooth 但缺少 @media (prefers-reduced-motion: reduce) 降级规则'
   );
 
+  // 9. Boot splash contract (splash -> skeleton -> content)
+  const splashFiles = allHtml.filter(h => SPLASH_MARKUP_RE.test(h.content)).map(h => h.file);
+  const splashIssues = [];
+  let splashMinLabel = '最短展示时长';
+  if (splashFiles.length > 0) {
+    const codeText = allCode.map(c => c.content).join('\n');
+    const cssText = allCss.map(c => c.content).join('\n');
+    const uiText = `${combinedHtml}\n${codeText}`;
+
+    const hasSkipControl = /(?:id|class|data-[a-z-]+)\s*=\s*["'][^"']*skip|aria-label\s*=\s*["'][^"']*(?:skip|跳过)|>\s*跳过\s*</i.test(uiText);
+    if (!hasSkipControl) splashIssues.push('启动屏缺少跳过入口（skip 按钮 / aria-label / 「跳过」文案）');
+
+    const hasEscSkip = /["'](?:Escape|Esc)["']/.test(codeText);
+    if (!hasEscSkip) splashIssues.push('启动屏未绑定 Esc 跳过');
+
+    const minMatch = MIN_VISIBLE_RE.exec(codeText);
+    const minValue = minMatch ? Number(minMatch[1].replace(/_/g, '')) : 0;
+    if (!minMatch) {
+      splashIssues.push('缺少 MIN_VISIBLE_MS 最短展示时长常量');
+    } else if (!(minValue >= 1000)) {
+      splashIssues.push(`最短展示时长过短（${minValue}ms < 1000ms）`);
+    }
+
+    const minName = minMatch ? minMatch[0].split('=')[0].trim() : 'MIN_VISIBLE_MS';
+    if (minMatch) splashMinLabel = `${minName}=${minValue}ms`;
+    const timeBasedHandoff = new RegExp(
+      `(?:elapsed|performance\\.now\\(\\)[^\\n]*)\\s*>=\\s*${minName}|${minName}\\s*\\+\\s*\\d+`,
+    ).test(codeText);
+    if (!timeBasedHandoff) {
+      splashIssues.push('未见按时间强制交接（elapsed >= MIN_VISIBLE_MS 或 MIN_VISIBLE_MS + 兜底定时器）');
+    }
+
+    const hasTeardown = /\.remove\(\)|is-leaving|is-hiding|aria-hidden["']?\s*,\s*["']true/.test(codeText) ||
+      /\.(?:boot|splash|launch|preloader)[^{]*\{[^}]*(?:visibility\s*:\s*hidden|display\s*:\s*none)/i.test(cssText);
+    if (!hasTeardown) splashIssues.push('启动屏缺少收尾移除逻辑（remove() / is-leaving / visibility:hidden）');
+  }
+  add(
+    'boot-splash-contract',
+    '启动态三段式契约（最短时长 + 可跳过 + 收尾交接）',
+    splashIssues.length === 0,
+    'error',
+    splashFiles.length === 0
+      ? '未检出启动屏（不适用，跳过）'
+      : (splashIssues.length
+          ? `启动屏 ${splashFiles.join(', ')} 违反：${splashIssues.join('；')}`
+          : `启动屏 ${splashFiles.join(', ')} 已具备跳过通道、${splashMinLabel} 与收尾交接`)
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
@@ -335,6 +391,7 @@ function runNegativeSelfTest() {
         '<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">',
         '</head><body>',
         '<header><nav class="nav-links"><a href="https://example.com" target="_blank">A</a></nav></header>',
+        '<div id="app-splash" class="app-loading"><span class="logo">Loading</span></div>',
         '<div id="dup">Lorem ipsum dolor</div><div id="dup">tb_user_daily_score.emotion_score</div>',
         '<img src="assets/wechat-mp.png" loading="lazy">',
         '</body></html>'
@@ -343,7 +400,7 @@ function runNegativeSelfTest() {
     );
     fs.writeFileSync(
       path.join(sandbox, 'app.js'),
-      'eval("1+1");\n//# sourceMappingURL=app.js.map\n',
+      'eval("1+1");\nconst MIN_VISIBLE_MS = 9000;\n// no skip button, no Escape handler, no teardown\n//# sourceMappingURL=app.js.map\n',
       'utf8'
     );
     fs.writeFileSync(
@@ -366,7 +423,8 @@ function runNegativeSelfTest() {
       'no-copy-tech-leak',
       'gpu-blur-discipline',
       'fe-security-hygiene',
-      'ux-motion-discipline'
+      'ux-motion-discipline',
+      'boot-splash-contract'
     ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);
@@ -398,7 +456,7 @@ function main() {
       console.log('\n=== fe-design-audit 负向自测 ===');
       console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
       console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
-      console.log(`结论: ${neg.ok ? 'PASS（8 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+      console.log(`结论: ${neg.ok ? 'PASS（9 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
     }
     process.exit(neg.ok ? 0 : 1);
   }

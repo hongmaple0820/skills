@@ -14,12 +14,16 @@
 | **纯颜色区分状态** | 仅靠红/绿圆点区分筛选选中或任务状态 | 文本符号 `[DONE]`/`[WIP]`/`[PLAN]` + `aria-pressed` + 可见边框/底色 |
 | **冗余说明与技术黑话** | 表单下铺满灰色 `form-hint` 或直接写库表字段 `tb_xxx.col` | 原型无字不加，规则入 Tooltip，文案统一业务人话 |
 | **伪造数据与残留 Loading** | 统计数字写死、localStorage 自增、或接口失败卡死骨架屏 | 实测真实数据、失败优雅降级为中性 `—` 或静默隐藏组件 |
+| **无限启动屏干等 logo** | 开机动画只放一个转圈或 logo，转 10s+、无进度、无阶段文案、不能跳过 | `MIN_VISIBLE_MS` 3–5s 定长 + 进度缓动 + 真实阶段文案 + 三通道跳过（按钮 / 卡片外 / `Esc`） |
+| **以「接口就绪」为退出条件** | splash 一直挂到首个请求返回，弱网下停 20s 以上 | 满最短时长**无条件**交接骨架屏，数据慢由骨架承接（另挂 `MIN_VISIBLE_MS + 80` 定时器兜底 rAF 节流） |
+| **splash 与骨架不同构** | 启动屏是居中 logo 小卡，交接后突然变成满屏空框或错位卡片 | splash 内嵌 rail + card 骨架预览，尺寸/圆角/栅格与真实布局对齐（`CLS < 0.1`），交接用 `is-leaving` 淡出 |
+| **多入口各写一套启动屏** | 单文件 App 一个样、页面与侧边栏面板各复制一份 HTML，改一处漏两处 | 单源片段 + 构建期占位符注入（函数式 replace 防 `$&` 展开），三宿主共用同一控制器 |
 | **标签 `nowrap` 撑爆卡片与破图** | 卡片内 `.chip-*` / 徽章加 `white-space: nowrap` 导致窄屏横向溢出；迁移路径失效产生 `naturalWidth === 0` 破图 | 标签栏允许 `flex-wrap: wrap` + `min-width: 0`；Playwright 必查 `brokenImgs === 0` 与 `scrollWidth <= innerWidth` |
 | **开发者信息裸露主界面** | 欢迎页铺 IPC 连通自检、能力中心报 `not a git repository` 或首开满屏空白 API Key 表单 | 诊断收进设置页折叠区；区分桌面运行态与开发仓态；明确「零密钥即用 vs 云端增强」双卡边界 |
 
 ## 2. Playwright 四档视口自动化验收要点
 
-在静态门禁（`scripts/fe-design-audit.mjs`）之外，发版前跑一次无头浏览器冒烟，至少断言以下 6 条：
+在静态门禁（`scripts/fe-design-audit.mjs`）之外，发版前跑一次无头浏览器冒烟，至少断言以下 7 条：
 
 1. **零控制台报错、零 4xx/5xx 与零破图**：监听 `pageerror`、`console.error`、`response.status() >= 400`，并断言页面全部可见图片 `complete && naturalWidth > 0`（`brokenImgs === 0`）。
 2. **四档宽度零横向溢出**：在 `1280`、`820`、`600`、`390` px 下逐一校验 `document.documentElement.scrollWidth <= window.innerWidth`。
@@ -27,3 +31,10 @@
 4. **四组合视觉快照**：切换 `light/dark` × `zh/en`，保存截图到仓库外临时目录（如 `.tmp-shots/`，验收完删除，**严禁留在 `docs/`**）抽查长标题换行、卡片对齐与对比度。
 5. **二维码与灯箱实测**：确认二维码 `complete && naturalWidth > 0`，点击可打开灯箱且 `Esc` 正常关闭。
 6. **深浅/窄屏弹窗交互**：打开阅读器、搜索框或设置面板，验证 `Esc` / 遮罩关闭与滚动恢复正常。
+7. **启动态三段式实测**：在 `2s` 处断言 splash 可见且跳过按钮存在；在 `6.5s` 处断言 splash 已从 DOM 移除（`document.querySelector('#app-splash') === null`）、骨架屏或真实内容已挂载、`<html data-booting>` 等全局锁定标记已清除；再点一次跳过按钮验证 `Esc` / 卡片外点击同样能立即收尾。
+
+## 3. 无头浏览器截图的两类假阳性（先排除再改代码）
+
+1. **视口宽度被静默改写**：`--headless=new --window-size=420,780` 在某些 Chrome/Edge 版本上会被最小窗口宽度覆盖（实测 `window.innerWidth` 仍是 `492`），截图按 `420` 裁切后右侧内容被切掉，看起来像「窄屏横向溢出」。**正确做法**：用 CDP `Emulation.setDeviceMetricsOverride` 设视口，或外层套一个固定宽度的 iframe，并直接断言数值——`document.documentElement.scrollWidth <= window.innerWidth`、`card.getBoundingClientRect().right <= window.innerWidth`，不要只靠肉眼读图。
+2. **动画中途截图**：splash / shimmer / 淡出过渡期间截图会把「过渡帧」误判为布局错位或对比度不足。抓关键时间点（`2s` 与 `6.5s`）并配合 `--virtual-time-budget` 推进虚拟时钟，同时用 `document.querySelector` 断言节点存续状态，而不是只对比像素。
+

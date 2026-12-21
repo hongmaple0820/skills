@@ -3,6 +3,17 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.2 - 2026-12-22
+
+### Added / 新增
+
+- **前端启动态（开机加载动画）规范与第 9 项审计**：`fe-design-discipline` 参考文档新增「启动态三段式：Splash → 骨架屏 → 真实内容」章节（单源片段 + 构建期占位符注入、`MIN_VISIBLE_MS` 最短展示、三通道跳过、满时长无条件交接、rAF 节流兜底定时器、双语阶段文案、`is-leaving` 交接与 `data-booting` 清理、z-index 分层与 flex 居中坑位、7 条 CI 契约清单），反模式清单补充 4 类启动屏反模式（无限干等 logo、以接口就绪为退出条件、splash 与骨架不同构、多入口各写一套）与「无头截图假阳性」两节（`--window-size` 被最小宽度覆盖导致误判横向溢出、动画中途截图误判错位）。随包审计脚本扩充至 **9 项检查**，新增 `boot-splash-contract`（检出启动屏时校验跳过通道、`MIN_VISIBLE_MS >= 1000`、按时间强制交接与收尾移除），坏样本与 `--negative-test` 同步扩至 9/9。
+- **全平台安装/更新/卸载与部署发版规范**：`open-source-release-surface` 新增 `references/install-lifecycle-and-release.md`，覆盖 CLI 全局默认与 Raw-Mode TUI、Windows/macOS/Linux 桌面安装包签名与公证、Android/iOS/HarmonyOS 与小程序上架、Web 双托管与容器部署、i18n 与归档留存。
+
+### Changed / 变更
+
+- **技能升级**：`fe-design-discipline` 升至 `v2.2.0`（八条铁律第 4 条重写为「启动态三段式与加载纪律」，审计脚本 8→9 项，触发 Eval 补充开机动画场景并保持 7/7 召回、零误报）；`open-source-release-surface` 参考文档表补充安装生命周期入口。
+
 ## 1.2.1 - 2026-12-19
 
 ### Added / 新增

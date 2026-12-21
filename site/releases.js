@@ -4,8 +4,8 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.1',
-  lastUpdated: '2026-12-19',
+  current: '1.2.2',
+  lastUpdated: '2026-12-22',
   roadmap: {
     now: [
       {

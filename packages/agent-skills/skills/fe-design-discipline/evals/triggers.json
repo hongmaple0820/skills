@@ -4,7 +4,9 @@
     "Fix 390px narrow-viewport navigation, iOS safe-area adaptation, and back-to-top scrolling",
     "帮我做前端去 AI 模板味评审，检查 390px 导航、骨架屏、防重复点击和前端防爬安全",
     "Design a liquid-glass UI with smart scroll-to-bottom streaming and Turnstile anti-scrape checks",
-    "Audit our HTML CSS stylesheets for unsafe target_blank links and reduced-motion discipline"
+    "Audit our HTML CSS stylesheets for unsafe target_blank links and reduced-motion discipline",
+    "Audit the panel boot splash: minimum visible duration, skip button and skeleton hand-off",
+    "给插件面板设计开机加载动画，5 秒最短展示、可跳过并平滑过渡到骨架屏"
   ],
   "should_not_trigger": [
     "Design database sharding, Redis distributed locks, and Outbox distributed transactions",

@@ -17,7 +17,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "常见问题解答（FAQ）",
       "titleEn": "Frequently Asked Questions",
       "file": "FAQ.md",
-      "hash": "4b11c8a904bf"
+      "hash": "8ac19e501fd8"
     },
     {
       "slug": "skills-index",
@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "58e308137ee0"
+      "hash": "01ac60f6eae7"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "4c71c9a2c4d1"
+      "hash": "d56c2d7d7942"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "81b2fe2ee0d9"
+      "hash": "b0eb1915591e"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "d35fdfd4deb4"
+      "hash": "bd9668fd87dc"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "532129e0df42"
+      "hash": "82eb575ec7f7"
     },
     {
       "slug": "roadmap",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "4325c5973ee1"
+      "hash": "73b49e600e1a"
     },
     {
       "slug": "license",
@@ -121,7 +121,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "open-source-release-surface · 开源发布面 R1–R12 升级与门禁审计",
       "titleEn": "open-source-release-surface (v1.4.0)",
       "file": "packages/agent-skills/skills/open-source-release-surface/SKILL.md",
-      "hash": "319a50fef314"
+      "hash": "795f2b7bc317"
     },
     {
       "slug": "skill-multi-provider-architect",
@@ -134,10 +134,10 @@ window.MAPLE_SKILLS_DOCS = {
     {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
-      "title": "fe-design-discipline · 去 AI 模板味、多端交互与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.1.0)",
+      "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
+      "titleEn": "fe-design-discipline (v2.2.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "2162f302b451"
+      "hash": "f95c511947dc"
     },
     {
       "slug": "skill-computer-use-and-e2e",
@@ -260,7 +260,7 @@ window.MAPLE_SKILLS_DOCS = {
         "i18n",
         "qa"
       ],
-      "refsCount": 3,
+      "refsCount": 4,
       "scriptsCount": 1,
       "templatesCount": 1,
       "auditScript": "skills/open-source-release-surface/scripts/release-surface-audit.mjs",
@@ -292,12 +292,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "category": "design",
-      "title": "去 AI 模板味、多端交互与前端安全规范",
+      "title": "去 AI 模板味、启动态动效与前端安全规范",
       "enTitle": "Fe Design Discipline",
-      "zhDesc": "适用于前端去 AI 模板味、多端多系统自适应、回顶吸底与防重点击、骨架屏加载、前端安全防爬与 390px 验收。",
-      "enDesc": "Anti-template frontend design system, multi-platform responsive UX, and security/anti-scrape discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, skeleton loaders, XSS/CSRF/CSP security, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, loading/scroll interactions, or frontend security gates.",
+      "zhDesc": "适用于前端去 AI 模板味、多端多系统自适应、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。",
+      "enDesc": "Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, startup/loading animations, scroll interactions, or frontend security gates.",
       "tags": [
         "frontend",
         "design-system",
@@ -309,7 +309,9 @@ window.MAPLE_SKILLS_DOCS = {
         "anti-scrape",
         "multi-platform",
         "a11y",
-        "qa"
+        "qa",
+        "boot-splash",
+        "loading"
       ],
       "refsCount": 5,
       "scriptsCount": 1,

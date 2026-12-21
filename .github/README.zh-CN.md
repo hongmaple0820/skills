@@ -30,7 +30,7 @@
 | [`maple-dev-playbook`](../packages/agent-skills/skills/maple-dev-playbook/SKILL.md) | `engineering` | 跨项目全流程开发、发版防线、双托管部署与合规指南 | `scripts/workspace-audit.mjs` |
 | [`computer-use-and-e2e`](../packages/agent-skills/skills/computer-use-and-e2e/SKILL.md) | `testing` | 跨系统电脑控制（UIA/SoM）与 OSWorld 后置状态 E2E 规范 | `scripts/e2e-aci-audit.mjs` |
 | [`agentic-workflow-and-swarm`](../packages/agent-skills/skills/agentic-workflow-and-swarm/SKILL.md) | `workflow` | SWE-agent ACI 检索、三层记忆、编译提示词与反 MAST 多 Agent 治理 | `scripts/workflow-contract-audit.mjs` |
-| [`fe-design-discipline`](../packages/agent-skills/skills/fe-design-discipline/SKILL.md) | `design` | 去 AI 模板味、多端交互（回顶吸底/防连点/骨架屏）与前端安全防爬 | `scripts/fe-design-audit.mjs` |
+| [`fe-design-discipline`](../packages/agent-skills/skills/fe-design-discipline/SKILL.md) | `design` | 去 AI 模板味、多端交互（启动态三段式/骨架屏/回顶吸底/防连点）与前端安全防爬 | `scripts/fe-design-audit.mjs` |
 | [`multi-provider-architect`](../packages/agent-skills/skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 能力分级、降级链交集诚实原则与跨进程烟测 | `scripts/provider-config-audit.mjs` |
 | [`enterprise-backend-architect`](../packages/agent-skills/skills/enterprise-backend-architect/SKILL.md) | `backend` | 多语言后端契约、幂等、防注入与 RBAC、分布式锁/事务及开放接口规范 | `scripts/backend-enterprise-audit.mjs` |
 | [`ops-telemetry-and-hygiene`](../packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | 网站/App 全端统计埋点、TraceID 日志脱敏与生产数据清理备份演练 | `scripts/ops-telemetry-audit.mjs` |
