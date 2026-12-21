@@ -29,6 +29,7 @@ metadata:
 | **R1 / R2 / R4 / R5**：双轨 Community License v2.0、三份 README 样板、社区命名与作者/二维码唯一常量 | `references/license-and-readme.md` |
 | **R3 / R6 / R8 / R10**：工程手册官网、路线图筛选与 Milestones 镜像、教程/FAQ、站内阅读器、双源留言板与统计三方案 | `references/site-and-docs.md` |
 | **R7 / R9 / R11 / R12**：品牌化交互 CLI、`doctor` 门禁、插件包 SSOT 文档、CI-First 发版防线与交付清单 | `references/cli-plugins-and-gates.md` |
+| **全平台安装/更新/卸载与部署发版规范**：CLI 全局默认与 Raw-Mode TUI、PC 桌面、移动端、Web 双托管、容器及 i18n | `references/install-lifecycle-and-release.md` |
 | **通用升级提示词模板（v2.7）**：可直接替换占位符投喂 Agent 执行 R1–R12 发布面升级 | `templates/upgrade-prompt.md` |
 
 > 需要一次性对整个开源项目执行 R1–R12 发布面改造或逐条对照验收时，加载 `templates/upgrade-prompt.md`。

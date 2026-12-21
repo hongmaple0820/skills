@@ -1,6 +1,7 @@
-# 开源项目发布面升级 · 通用提示词模板（v2.10）
+# 开源项目发布面升级 · 通用提示词模板（v2.11）
 
 > 用法：把 `<尖括号>` 里的内容替换成目标项目信息，整段丢给 Agent。方括号 `[]` 是可裁剪的可选项。
+> v2.11（2026-12-21）：R12 新增**非开源项目通道裁剪与双入口统一**分支——项目明确不开源时，**不得做 GitHub Pages 通道**（删 `.github/workflows/pages.yml`、`deploy:github`、`--pages-domain`、`GITHUB_PAGES_DOMAIN` 等），只保留实际的两条通道（如 WorkBuddy 分享版 + Cloudflare 直连版）；入口统一到单一事实源数据文件（如 `data/channels.js`），官网底部用**静态 HTML 写死**两个入口（JS 失效也能找到，避免失联）+ i18n 双语文案，`llms.txt` / 发版手册同步展示，`docs:health` 强制三者一致并禁止 GitHub Pages 残留（负向测试守护）。另：本地一键脚本的自定义域名绑定也必须幂等——重复执行时先 `cf pages projects domains list` 判断，已绑定则跳过，避免重复添加报 APIError 8000018（与 CI 的幂等 API 一致）。
 > v2.10（2026-12-21）：R12 增补**双托管站点入口统一展示（避免失联）**——Cloudflare 主站自定义域名与 GitHub Pages 镜像必须同时出现在官网页脚、三份 README、FAQ、教程、路线图与更新日志中，明确标注 PRIMARY / MIRROR 与各自域名，并说明内容同步、任一不可达切换另一处；`docs/guides.js`（或等价数据文件）提供 `sitePrimary` / `siteMirror` 单一事实源；`docs:health` 增加 `site-entries` 门禁，校验页脚双域名、双语 i18n 键、核心文档双入口与数据文件一致性，并配负向测试。
 > v2.9（2026-12-21）：R12 修正 Cloudflare Actions 域名绑定——**`wrangler pages domain add` 是不存在的子命令**（CI 预装 wrangler 3.90.0 / pin 4.160.0 均报 `Unknown arguments`），CI 里必须改用幂等 REST API `GET/POST https://api.cloudflare.com/client/v4/accounts/{account_id}/pages/projects/{project}/domains`（已绑定则跳过；Token 缺 Pages Read 时降级 warning，由后续 HTTPS 200 兜底，不得因此 fail）；域名首次绑定仍走 `cf pages projects domains create`。`docs:health` 的 dual-deploy 契约同步从 `pages domain add` 改为幂等 API 标记并配负向测试。
 > v2.8（2026-12-21）：R12 的 `setup-secrets` 补充「Token 环境变量优先」契约——用户已在当前终端 `export CLOUDFLARE_API_TOKEN` 时脚本必须直接读取（零交互、不回显、不进命令行参数），Account ID 亦可读 `CLOUDFLARE_ACCOUNT_ID` 否则自动获取；未设置时才走隐藏输入，并提供 `--prompt` 强制隐藏输入以覆盖环境变量。解决工具进程与用户终端会话隔离时取不到 Token 的实际问题。同时明确：交付 `.cmd` 包装脚本命令不得用 `powershell -File`（只接受 `.ps1`），应直接给 `node "<绝对路径>/scripts/xxx.mjs"` 或 PowerShell `&` / `cmd /c` 形式。

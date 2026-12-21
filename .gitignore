@@ -31,3 +31,6 @@ _verify_*.py
 .wrangler/
 dist/
 **/dist/
+
+# Local agent workspace memory
+.workbuddy-ai/
