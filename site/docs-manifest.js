@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "bd9668fd87dc"
+      "hash": "de3418c0af13"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "82eb575ec7f7"
+      "hash": "4d583b2cb837"
     },
     {
       "slug": "roadmap",

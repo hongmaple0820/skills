@@ -91,7 +91,7 @@ python -m pytest tests -q
 
 ## 官网访问统计与留言说明（R10 规范）
 
-- **访问统计**：静态官网 `site/` 采用**方案② 公共计数接口（Vercount，兼容不蒜子 `vercount_value_*` span）**展示本页浏览、全站访问与访客数，脚本异步注入且配置主备端点自动降级（`events.vercount.one/js` → `cn.vercount.one/js`），两端不可达时保留中性占位 `—`；仅展示聚合计数，不采集留言表单内容，不写死伪造数字。
+- **访问统计**：静态官网 `site/` 采用**方案② 公共计数接口（Vercount，兼容不蒜子 `vercount_value_*` span）**，在右下角 HUD 悬浮卡展示本页浏览、全站访问与访客数，脚本异步注入且配置主备端点自动降级（`events.vercount.one/js` → `cn.vercount.one/js`），两端不可达时保留中性占位 `—`；仅展示聚合计数，不采集留言表单内容，不写死伪造数字。
 - **在线留言**：`#guestbook` 同步聚合 GitHub（`hongmaple0820/skills`）与 Gitee（`hongmaple/skills`）带 `[Guestbook]` 前缀的公开 Issues（单源失败隔离 + GitHub 403 Search API 自动回退）。
 
 ---

@@ -44,8 +44,8 @@
       en: { q: 'How does dual-host deployment to GitHub Pages and Cloudflare Pages work?', a: 'The isolated site/ directory deploys via pages.yml to GitHub Pages and deploy-cloudflare-pages.yml to Cloudflare Pages (bootstrapped via setup-secrets.cmd). Locally, deploy-site.mjs uses cf CLI by default unless a Wrangler config exists.' }
     },
     {
-      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '页脚通过 Vercount 公开计数接口（events.vercount.one -> cn.vercount.one 主备降级）异步展示本页浏览、全站访问与访客数；若两端均不可达则保持中性占位 —，绝不硬编码假数字或用 localStorage 自增伪造。' },
-      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'The footer injects Vercount asynchronously with primary and fallback endpoints (events.vercount.one -> cn.vercount.one). If both endpoints are unreachable, counters stay cleanly at "—"—never hardcoded or forged via localStorage.' }
+      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '右下角 HUD 悬浮卡通过 Vercount 公开计数接口（events.vercount.one -> cn.vercount.one 主备降级）异步展示本页浏览、全站访问与访客数；若两端均不可达则保持中性占位 —，绝不硬编码假数字或用 localStorage 自增伪造。' },
+      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'A floating HUD at the bottom-right injects Vercount asynchronously with primary and fallback endpoints (events.vercount.one -> cn.vercount.one). If both endpoints are unreachable, counters stay cleanly at "—"—never hardcoded or forged via localStorage.' }
     },
     {
       zh: { q: '个人或企业在项目中使用的授权边界是什么？', a: '采用 Maple Skills Community License v2.0：直接使用已发布 npm 包、双宿主插件包、技能产物与构建后站点（含商业公司内部研发）完全免费；若对源码进行商业再分发、白标打包或 SaaS 托管售卖须书面授权。' },

@@ -3,7 +3,7 @@
 ## 1. Web 站点统计三方案选型（实测驱动、禁造假）
 
 1. **① 专业统计服务（如 51.la / Plausible）**：只采集并在后台看漏斗报表；从官方可信域名加载 + `try/catch` + 拦截静默降级，不拖垮首屏。
-2. **② 公共计数接口（如 Vercount）**：适合纯静态站页脚展示 PV/UV；必配主备端点降级与 `sessionStorage` 短缓存，双端失败留 `—`，严禁写死数字或用 `localStorage` 自增伪造访问量。
+2. **② 公共计数接口（如 Vercount）**：适合纯静态站页脚或右下角 HUD 悬浮卡展示 PV/UV；必配主备端点降级与 `sessionStorage` 短缓存，双端失败留 `—`，严禁写死数字或用 `localStorage` 自增伪造访问量。
 3. **③ 同源第一方接口（CF Pages Functions + D1 / 自建 Edge）**：Page 零第三方 `<script>` 兼容严格 CSP；服务端以「日盐值 + Hash(UA/IP)」匿名去重统计 UV，不写跟踪 Cookie；历史基数一次性入库且与增量严格区分。
 
 ## 2. App（iOS/Android/小程序）与桌面端统一事件埋点契约

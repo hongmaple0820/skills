@@ -41,6 +41,16 @@ test('site/index.html has unique DOM IDs, official icon, non-lazy QRs, and requi
   assert.ok(html.includes('name="gbTarget"'), 'Guestbook must include GitHub/Gitee target radio selector');
 });
 
+test('telemetry pulse is a bottom-right HUD outside the footer', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'site', 'site.css'), 'utf8');
+  const footer = /<footer\b[^>]*>[\s\S]*?<\/footer>/.exec(html);
+  assert.ok(footer, 'Missing site footer');
+  assert.equal(footer[0].includes('id="sitePulse"'), false, '#sitePulse must not live inside the footer');
+  assert.match(html, /<aside\s+id="sitePulse"[^>]*class="[^"]*\bsite-hud\b[^"]*"/, '#sitePulse must be a site-hud element');
+  assert.match(css, /\.site-pulse\.site-hud\s*\{[^}]*position:\s*fixed/, 'site-hud must be fixed-positioned');
+});
+
 test('brand SVG and sponsorship/WeChat QR assets exist and brand icon matches source SHA-256', () => {
   const srcHash = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'assets', 'brand', 'maple-skills-icon.svg'))).digest('hex');
   const dstHash = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'site', 'assets', 'maple-skills-icon.svg'))).digest('hex');
