@@ -71,7 +71,8 @@ python -m pytest tests -q
 
 ## Telemetry & Guestbook Architecture (R10)
 
-- **Site Telemetry:** The static portal shows **Vercount** aggregate counters in a bottom-right floating HUD (primary `events.vercount.one/js` -> fallback `cn.vercount.one/js`, degrading cleanly to `—` on unreachable networks). No hardcoded counters or `localStorage` inflation.
+- **Site Telemetry:** The static portal shows **Vercount** aggregate counters in a static card in the Overview section (primary `events.vercount.one/js` -> fallback `cn.vercount.one/js`, degrading cleanly to `—` on unreachable networks). Site PV/UV are hostname-keyed, so GitHub Pages mirrors sharing `hongmaple0820.github.io` also share site-level counts. No hardcoded counters or `localStorage` inflation.
+- **GitHub Stars:** A second Overview card reads the real `stargazers_count` from the public GitHub API with a 30-minute `sessionStorage` cache; failures keep `—` and the direct Star CTA instead of faking numbers.
 - **Guestbook:** Aggregates real public `[Guestbook]` issues across GitHub (`hongmaple0820/skills`) and Gitee (`hongmaple/skills`) with single-source failure isolation and GitHub 403 Search API fallback.
 
 ---

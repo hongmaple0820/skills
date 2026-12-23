@@ -6,7 +6,7 @@
   <title>Maple Skills · 可执行工程技能库与双宿主治理插件</title>
   <meta name="description" content="零 npm 依赖的 agentskills.io/v1 工程技能库（10 个核心技能）：覆盖全流程开发、电脑控制与 E2E、反 MAST 多 Agent 编排、去 AI 味前端、企业级后端、全端统计运维、R1-R12 开源发布面与双托管自动部署。" />
   <link rel="icon" type="image/svg+xml" href="assets/maple-skills-icon.svg" />
-  <link rel="stylesheet" href="site.css?v=20261222a" />
+  <link rel="stylesheet" href="site.css?v=20261222b" />
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">跳到主要内容</a>
@@ -80,6 +80,34 @@
             <div class="metric-chip">
               <div class="metric-value">0</div>
               <div class="metric-label" data-i18n="m4">npm 运行时依赖</div>
+            </div>
+          </div>
+          <div class="hero-social">
+            <div id="sitePulse" class="site-pulse pulse-overview" role="group" aria-label="Site telemetry" data-i18n-aria-label="pulseAria">
+              <span class="pulse-tag mono" data-i18n="pulseTag">[ TELEMETRY · R10 ]</span>
+              <div class="pulse-stats">
+                <span class="pulse-stat">
+                  <span class="pulse-label" data-i18n="pulsePagePv">本页浏览</span>
+                  <span id="vercount_value_page_pv" class="pulse-value">—</span>
+                </span>
+                <span class="pulse-stat">
+                  <span class="pulse-label" data-i18n="pulseSitePv">全站访问</span>
+                  <span id="vercount_value_site_pv" class="pulse-value">—</span>
+                </span>
+                <span class="pulse-stat">
+                  <span class="pulse-label" data-i18n="pulseSiteUv">独立访客</span>
+                  <span id="vercount_value_site_uv" class="pulse-value">—</span>
+                </span>
+              </div>
+              <a class="pulse-src" href="https://vercount.one/" target="_blank" rel="noopener" data-i18n="pulseSource">统计由 Vercount 提供（仅展示聚合计数，不采集留言内容）</a>
+            </div>
+            <div id="starPulse" class="star-pulse" role="group" aria-label="Star this project on GitHub" data-i18n-aria-label="starAria">
+              <span class="star-tag mono" data-i18n="starTag">[ 社区 · GITHUB ]</span>
+              <div class="star-main">
+                <span id="ghStars" class="star-value mono">—</span>
+                <span class="star-label" data-i18n="starLabel">GitHub Star 数</span>
+              </div>
+              <a class="star-cta" href="https://github.com/hongmaple0820/skills" target="_blank" rel="noopener" data-i18n="starCta">用过就点个 Star，让更多人看到 ↗</a>
             </div>
           </div>
         </div>
@@ -539,25 +567,6 @@ node scripts/deploy-site.mjs --target both --dry-run</pre>
     </div>
   </div>
 
-  <aside id="sitePulse" class="site-pulse site-hud" aria-live="polite" aria-label="Site telemetry">
-    <span class="pulse-tag mono">TELEMETRY · R10</span>
-    <div class="pulse-stats">
-      <span class="pulse-stat">
-        <span class="pulse-label" data-i18n="pulsePagePv">本页浏览</span>
-        <span id="vercount_value_page_pv" class="pulse-value">—</span>
-      </span>
-      <span class="pulse-stat">
-        <span class="pulse-label" data-i18n="pulseSitePv">全站访问</span>
-        <span id="vercount_value_site_pv" class="pulse-value">—</span>
-      </span>
-      <span class="pulse-stat">
-        <span class="pulse-label" data-i18n="pulseSiteUv">独立访客</span>
-        <span id="vercount_value_site_uv" class="pulse-value">—</span>
-      </span>
-    </div>
-    <a class="pulse-src" href="https://vercount.one/" target="_blank" rel="noopener" data-i18n="pulseSource">统计由 Vercount 提供（仅展示聚合计数，不采集留言内容）</a>
-  </aside>
-
   <div id="quickJump" class="quick-jump" aria-label="Page quick navigation">
     <button id="jumpTop" class="quick-jump-btn is-at-edge" type="button" aria-label="回到顶部" data-i18n-aria="jumpTopAria">
       <span class="quick-jump-icon" aria-hidden="true">↑</span>
@@ -571,6 +580,6 @@ node scripts/deploy-site.mjs --target both --dry-run</pre>
 
   <script src="releases.js?v=20261222a"></script>
   <script src="docs-manifest.js?v=20261222a"></script>
-  <script src="site.js?v=20261222a"></script>
+  <script src="site.js?v=20261222b"></script>
 </body>
 </html>

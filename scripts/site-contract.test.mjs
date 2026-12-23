@@ -41,14 +41,20 @@ test('site/index.html has unique DOM IDs, official icon, non-lazy QRs, and requi
   assert.ok(html.includes('name="gbTarget"'), 'Guestbook must include GitHub/Gitee target radio selector');
 });
 
-test('telemetry pulse is a bottom-right HUD outside the footer', () => {
+test('telemetry and star counters are static cards in the overview section', () => {
   const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'site', 'site.css'), 'utf8');
+  const overview = /<section id="overview"[\s\S]*?<\/section>/.exec(html);
+  assert.ok(overview, 'Missing #overview section');
+  for (const id of ['sitePulse', 'starPulse', 'ghStars']) {
+    assert.ok(overview[0].includes(`id="${id}"`), `#${id} must live inside #overview`);
+  }
   const footer = /<footer\b[^>]*>[\s\S]*?<\/footer>/.exec(html);
   assert.ok(footer, 'Missing site footer');
   assert.equal(footer[0].includes('id="sitePulse"'), false, '#sitePulse must not live inside the footer');
-  assert.match(html, /<aside\s+id="sitePulse"[^>]*class="[^"]*\bsite-hud\b[^"]*"/, '#sitePulse must be a site-hud element');
-  assert.match(css, /\.site-pulse\.site-hud\s*\{[^}]*position:\s*fixed/, 'site-hud must be fixed-positioned');
+  assert.match(html, /id="sitePulse" class="site-pulse pulse-overview"/, '#sitePulse must be a static overview card');
+  assert.equal(/\.site-pulse\.site-hud\s*\{/.test(css), false, 'floating HUD styles must be removed');
+  assert.match(css, /\.site-pulse\.pulse-overview,\s*\.star-pulse\s*\{[^}]*border/, 'overview cards must be statically styled');
 });
 
 test('brand SVG and sponsorship/WeChat QR assets exist and brand icon matches source SHA-256', () => {

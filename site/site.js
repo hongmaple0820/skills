@@ -44,8 +44,12 @@
       en: { q: 'How does dual-host deployment to GitHub Pages and Cloudflare Pages work?', a: 'The isolated site/ directory deploys via pages.yml to GitHub Pages and deploy-cloudflare-pages.yml to Cloudflare Pages (bootstrapped via setup-secrets.cmd). Locally, deploy-site.mjs uses cf CLI by default unless a Wrangler config exists.' }
     },
     {
-      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '右下角 HUD 悬浮卡通过 Vercount 公开计数接口（events.vercount.one -> cn.vercount.one 主备降级）异步展示本页浏览、全站访问与访客数；若两端均不可达则保持中性占位 —，绝不硬编码假数字或用 localStorage 自增伪造。' },
-      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'A floating HUD at the bottom-right injects Vercount asynchronously with primary and fallback endpoints (events.vercount.one -> cn.vercount.one). If both endpoints are unreachable, counters stay cleanly at "—"—never hardcoded or forged via localStorage.' }
+      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '「概览」区静态卡通过 Vercount 公开计数接口（events.vercount.one -> cn.vercount.one 主备降级）异步展示本页浏览、全站访问与访客数；若两端均不可达则保持中性占位 —，绝不硬编码假数字或用 localStorage 自增伪造。全站访问按 hostname 计数，GitHub Pages 镜像共用 hongmaple0820.github.io。' },
+      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'A static card in the Overview section injects Vercount asynchronously with primary and fallback endpoints (events.vercount.one -> cn.vercount.one). If both endpoints are unreachable, counters stay cleanly at "—"—never hardcoded or forged via localStorage. Site PV/UV are hostname-keyed, so GitHub Pages mirrors sharing hongmaple0820.github.io share those counts.' }
+    },
+    {
+      zh: { q: '概览区的 GitHub Star 数是真实的吗？', a: '是。它读取 GitHub 公开 API 的 stargazers_count，并用 sessionStorage 做 30 分钟短缓存；限流或离线时保留中性占位 —，不会写死数字或本地自增。如果项目帮你省了时间，点个 Star 能让更多人看到。' },
+      en: { q: 'Is the GitHub Star count in the Overview real?', a: 'Yes. It reads stargazers_count from the public GitHub API with a 30-minute sessionStorage cache; rate limits or offline states keep a neutral "—" instead of a fake number. If the project saved you time, a Star helps others find it.' }
     },
     {
       zh: { q: '个人或企业在项目中使用的授权边界是什么？', a: '采用 Maple Skills Community License v2.0：直接使用已发布 npm 包、双宿主插件包、技能产物与构建后站点（含商业公司内部研发）完全免费；若对源码进行商业再分发、白标打包或 SaaS 托管售卖须书面授权。' },
@@ -198,11 +202,18 @@
       qrWxCap: '微信赞赏',
       qrZfbCap: '支付宝赞赏',
       qrMpCap: '公众号 · 鸿枫技术栈',
+      pulseAria: '站点访问统计',
+      pulseTag: '[ TELEMETRY · R10 ]',
       pulsePagePv: '本页浏览',
       pulseSitePv: '全站访问',
       pulseSiteUv: '独立访客',
       pulseSource: '统计由 Vercount 提供（仅展示聚合计数，不采集留言内容）',
       pulseUnavailable: '统计服务暂时不可达，已降级保持中性占位 —',
+      starAria: '在 GitHub 上为项目点亮 Star',
+      starTag: '[ 社区 · GITHUB ]',
+      starLabel: 'GitHub Star 数',
+      starCta: '用过就点个 Star，让更多人看到 ↗',
+      starUnavailable: 'Star 数暂不可用。',
       footerAuthorSite: '作者官网',
       docSideTitle: '站内文档与技能阅读',
       docGroupGuides: '核心手册与规范',
@@ -358,11 +369,18 @@
       qrWxCap: 'WeChat Pay',
       qrZfbCap: 'Alipay',
       qrMpCap: 'WeChat · 鸿枫技术栈',
+      pulseAria: 'Site telemetry',
+      pulseTag: '[ TELEMETRY · R10 ]',
       pulsePagePv: 'Page Views',
       pulseSitePv: 'Site Visits',
       pulseSiteUv: 'Visitors',
       pulseSource: 'Powered by Vercount (aggregate counts only; never captures form inputs)',
       pulseUnavailable: 'Telemetry service unreachable; showing neutral placeholder —',
+      starAria: 'Star this project on GitHub',
+      starTag: '[ COMMUNITY · GITHUB ]',
+      starLabel: 'GitHub stars',
+      starCta: 'Used it? Star on GitHub to help others find it ↗',
+      starUnavailable: 'Star count unavailable right now.',
       footerAuthorSite: 'Author Site',
       docSideTitle: 'In-Site Docs & 10 Skills',
       docGroupGuides: 'Core Guides & Manuals',
@@ -948,6 +966,46 @@
     });
   }
 
+  /* GitHub Star：公开 API 读取真实数量，sessionStorage 短缓存，失败保留中性占位。 */
+  var STAR_REPO = 'hongmaple0820/skills';
+  var STAR_CACHE_KEY = 'maple_skills_github_stars';
+  function bindStarCount() {
+    var card = document.getElementById('starPulse');
+    var el = document.getElementById('ghStars');
+    if (!card || !el) return;
+    function setValue(value, ok) {
+      el.textContent = typeof value === 'number' && isFinite(value) && value >= 0 ? String(value) : '—';
+      card.classList.toggle('is-unavailable', !ok);
+      if (ok) {
+        card.removeAttribute('title');
+      } else {
+        card.setAttribute('title', dict().starUnavailable);
+      }
+    }
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(STAR_CACHE_KEY) || 'null');
+      if (cached && typeof cached.value === 'number' && Date.now() - cached.at < 30 * 60 * 1000) {
+        setValue(cached.value, true);
+        return;
+      }
+    } catch (e) { /* file:// 或隐私模式下忽略 */ }
+    if (typeof fetch !== 'function') { setValue(null, false); return; }
+    fetch('https://api.github.com/repos/' + STAR_REPO, {
+      headers: { 'Accept': 'application/vnd.github+json' },
+      cache: 'no-store'
+    }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (data) {
+      var value = Number(data && data.stargazers_count);
+      if (!isFinite(value) || value < 0) throw new Error('invalid star count');
+      setValue(value, true);
+      try { sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ value: value, at: Date.now() })); } catch (e) { /* ignore */ }
+    }).catch(function () {
+      setValue(null, false);
+    });
+  }
+
   function renderAll() {
     applyStaticI18n();
     renderInstall();
@@ -965,6 +1023,7 @@
     loadMilestones();
     loadGuestbook();
     bindSitePulse();
+    bindStarCount();
 
     var slugInit = /^#doc\/([a-z0-9-]+)$/i.exec(location.hash || '');
     if (slugInit) openDocBySlug(slugInit[1].toLowerCase());
