@@ -17,7 +17,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "常见问题解答（FAQ）",
       "titleEn": "Frequently Asked Questions",
       "file": "FAQ.md",
-      "hash": "8ac19e501fd8"
+      "hash": "22103700b60d"
     },
     {
       "slug": "skills-index",
@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "f46a1747c58a"
+      "hash": "795f26840026"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "12af46651b05"
+      "hash": "914f9b54b3d9"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "0e059d40ebd4"
+      "hash": "0c5f378d937b"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "84aa896ab85e"
+      "hash": "031e6aa40a83"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "6cc1c754cfde"
+      "hash": "27712add801a"
     },
     {
       "slug": "roadmap",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "342a99f9cfa5"
+      "hash": "b9b2a43f1937"
     },
     {
       "slug": "license",
@@ -135,9 +135,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
       "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.3.0)",
+      "titleEn": "fe-design-discipline (v2.4.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "7d1161571430"
+      "hash": "de0d7386c82b"
     },
     {
       "slug": "skill-computer-use-and-e2e",
@@ -292,12 +292,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
       "enTitle": "Fe Design Discipline",
-      "zhDesc": "适用于前端去 AI 模板味、多端多系统自适应、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。",
-      "enDesc": "Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, startup/loading animations, scroll interactions, or frontend security gates.",
+      "zhDesc": "适用于前端去 AI 模板味、多端多系统自适应、中英文长文案溢出/重叠治理与内容驱动导航折叠、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。",
+      "enDesc": "Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual (i18n) content-driven nav collapse with long-copy overflow/overlap defense, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, bilingual layouts, startup/loading animations, scroll interactions, or frontend security gates.",
       "tags": [
         "frontend",
         "design-system",
@@ -311,7 +311,8 @@ window.MAPLE_SKILLS_DOCS = {
         "a11y",
         "qa",
         "boot-splash",
-        "loading"
+        "loading",
+        "i18n"
       ],
       "refsCount": 5,
       "scriptsCount": 1,

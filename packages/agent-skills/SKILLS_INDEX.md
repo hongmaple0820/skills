@@ -17,7 +17,7 @@
 | [`code-motion-video`](./skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | 代码动效视频与高清中文矢量信息图规范 | refs: 0 / scripts: 0 | ✓ 已启用 |
 | [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.5.0` | `release` | 开源发布面 R1–R12 升级与门禁审计 | refs: 4 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
-| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.3.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 5 / scripts: 1 | ✓ 已启用 |
+| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.4.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 5 / scripts: 1 | ✓ 已启用 |
 | [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`enterprise-backend-architect`](./skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | 企业级后端多语言架构、安全与分布式规范 | refs: 4 / scripts: 1 | ✓ 已启用 |
@@ -59,9 +59,9 @@
 - **配套脚本**：[`scripts/provider-config-audit.mjs`](./skills/multi-provider-architect/scripts/provider-config-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
-#### `fe-design-discipline`（v2.3.0）
-- **定位**：Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, startup/loading animations, scroll interactions, or frontend security gates. 适用于前端去 AI 模板味、多端多系统自适应、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。
-- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading`
+#### `fe-design-discipline`（v2.4.0）
+- **定位**：Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual (i18n) content-driven nav collapse with long-copy overflow/overlap defense, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, bilingual layouts, startup/loading animations, scroll interactions, or frontend security gates. 适用于前端去 AI 模板味、多端多系统自适应、中英文长文案溢出/重叠治理与内容驱动导航折叠、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。
+- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading` · `i18n`
 - **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/enterprise-ux-and-multiplatform.md`](./skills/fe-design-discipline/references/enterprise-ux-and-multiplatform.md)、[`references/frontend-security-and-antiscrape.md`](./skills/fe-design-discipline/references/frontend-security-and-antiscrape.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
 - **配套脚本**：[`scripts/fe-design-audit.mjs`](./skills/fe-design-discipline/scripts/fe-design-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`

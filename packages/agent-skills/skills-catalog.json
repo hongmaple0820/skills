@@ -117,11 +117,11 @@
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "status": "active",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
-      "summary": "Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, startup/loading animations, scroll interactions, or frontend security gates. 适用于前端去 AI 模板味、多端多系统自适应、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。",
+      "summary": "Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual (i18n) content-driven nav collapse with long-copy overflow/overlap defense, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, bilingual layouts, startup/loading animations, scroll interactions, or frontend security gates. 适用于前端去 AI 模板味、多端多系统自适应、中英文长文案溢出/重叠治理与内容驱动导航折叠、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。",
       "tags": [
         "frontend",
         "design-system",
@@ -135,7 +135,8 @@
         "a11y",
         "qa",
         "boot-splash",
-        "loading"
+        "loading",
+        "i18n"
       ],
       "linkGlobal": true,
       "sources": [

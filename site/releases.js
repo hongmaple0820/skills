@@ -4,7 +4,7 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.4',
+  current: '1.2.5',
   lastUpdated: '2026-12-23',
   roadmap: {
     now: [
@@ -76,10 +76,36 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
-      version: '1.2.4',
+      version: '1.2.5',
       date: '2026-12-23',
       zh: {
         tag: '当前版本',
+        added: [
+          'fe-design-discipline 新增「双语内容驱动折叠与 i18n 溢出防线（英文长文案）」：固定 px 断点反例、按内容实测折叠（nav.scrollWidth > nav.clientWidth，resize / fonts.ready / 语言切换后重测）、flex 收缩与断行防线、双语浏览器门禁矩阵（en/zh × 1440/1120/900/620/390 + 动态切换）。',
+          '反模式清单新增 3 条（双语导航只靠固定 px 断点折叠 / i18n 子项无收缩断行路径 / 只测中文或只测桌面）与 Playwright 验收第 9 条「双语 i18n 布局实测」。',
+          '随包审计脚本扩充至 10 项：新增 i18n-overflow-defense（多语言切换时校验 CSS 收缩/断行防线，折叠导航要求内容驱动实测），坏样本与 --negative-test 同步扩至 10/10，触发 Eval 补中英 i18n 溢出样本。',
+        ],
+        changed: [
+          'fe-design-discipline 升至 v2.4.0（description / 铁律第 2 条 / 参考表 / 十项检查同步）。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'fe-design-discipline adds bilingual content-driven nav collapse and long-copy overflow defense: fixed-px breakpoint counterexample, content-measured collapse (nav.scrollWidth > nav.clientWidth, re-measured on resize / fonts.ready / language switch), flex shrink and wrapping defenses, and a bilingual browser gate matrix (en/zh x 1440/1120/900/620/390 plus dynamic switch).',
+          'Anti-patterns adds 3 entries (fixed-px nav collapse only / no shrink-wrap path for i18n flex items / testing only zh or desktop) and Playwright QA step 9 for bilingual i18n layout.',
+          'Bundled audit script grows to 10 checks: new i18n-overflow-defense (CSS shrink/wrap defense when language switching exists, content-driven nav measurement when a nav toggle exists); bad fixtures and --negative-test expand to 10/10, trigger evals add zh/en i18n overflow samples.',
+        ],
+        changed: [
+          'Bumped fe-design-discipline to v2.4.0 (description, iron rule 2, reference table and 10-check section synced).',
+        ],
+      },
+    },
+    {
+      version: '1.2.4',
+      date: '2026-12-23',
+      zh: {
+        tag: '稳定版',
         added: [
           'ops-telemetry-and-hygiene 新增「第一方多站点计数 Worker 落地蓝图」（references/self-hosted-stats-worker.md）：Cloudflare Worker + KV 多项目分账（?site= + SITES 白名单、KV 键带 site 段）、读写分离、在线人数短 TTL 键 + 按分钟缓存 list、限流与匿名哈希、多站点 CORS、四格 HUD、验收清单与 12 条踩坑。',
           '新增 templates/adopt-stats-worker-prompt.md：可直接交给其他 Agent 的提示词模板（复用共享 Worker / 从零自建 / 只审计三种变体）。',
@@ -89,7 +115,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         added: [
           'ops-telemetry-and-hygiene adds a first-party multi-site stats Worker blueprint (references/self-hosted-stats-worker.md): Cloudflare Worker + KV with ?site= whitelist, read/write split, online presence via short-TTL keys plus per-minute cached list, rate limiting, anonymous hashing, multi-site CORS, four-cell HUD, acceptance checklist and 12 pitfalls.',
           'Adds templates/adopt-stats-worker-prompt.md: copy-paste prompts for other agents (reuse a shared Worker / build from scratch / audit an existing setup).',

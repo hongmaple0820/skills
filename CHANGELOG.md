@@ -3,6 +3,18 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.5 - 2026-12-23
+
+### Added / 新增
+
+- **双语（i18n）长文案溢出 / 重叠 / 遮蔽治理**：`fe-design-discipline` 的 `references/narrow-viewport-and-a11y.md` 新增「双语内容驱动折叠与 i18n 溢出防线（英文长文案）」——固定 px 断点反例（10 项导航中文 ~460px vs 英文 ~670px，`header.scrollWidth` 抓不到被 flex 压缩的溢出）、按内容实测折叠（临时移除折叠类测 `nav.scrollWidth > nav.clientWidth`，`resize` / `document.fonts.ready` / 语言切换后重测，`:where()` 压低特异性不覆盖窄屏网格）、flex 收缩/断行防线（容器与子项 `min-width:0`、次要文案 `text-overflow: ellipsis`、自由文本与长路径 `overflow-wrap:anywhere`、主名 `flex:0 0 auto` 不省略、精简冗余标签）与双语浏览器门禁场景矩阵（en/zh × 1440/1120/900/620/390 + 动态切换）。
+- **反模式与验收清单**：`references/anti-patterns-and-qa.md` 新增 3 条反模式（双语导航只靠固定 px 断点折叠、i18n 子项无收缩/断行路径、只测中文或只测桌面）与 Playwright 验收第 9 条「双语 i18n 布局实测」。
+- **第 10 项静态门禁 `i18n-overflow-defense`**：`scripts/fe-design-audit.mjs` 在检出多语言切换时校验 CSS 收缩/断行防线，存在折叠导航开关时要求内容驱动折叠实测（`scrollWidth > clientWidth`）；坏样本、`evals/expected.json`、`--negative-test` 同步扩至 10/10；`evals/triggers.json` 补 2 条中英 i18n 溢出触发样本（9/9 召回、零误报）；`fe-security-hygiene` 的 `eval` 检测收紧为无空格调用 `eval(`，避免正文「prompt eval (bilingual …)」误报。
+
+### Changed / 变更
+
+- **技能升级**：`fe-design-discipline` 升至 `v2.4.0`（description / 铁律第 2 条补双语内容驱动折叠与 i18n 溢出防线，参考表与 §3 十项检查同步）；`@hongmaple0820/maple-skills` 升至 `1.2.5`。
+
 ## 1.2.4 - 2026-12-23
 
 ### Added / 新增

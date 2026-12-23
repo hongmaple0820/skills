@@ -9,6 +9,9 @@
 | **紫蓝霓虹渐变风** | 白色或深黑底上滥用 `#7c3aed → #3b82f6` / `#667eea → #764ba2` 炫光渐变与紫色发光 `box-shadow` | 工程手册风单强调色（墨青/森林绿）或液态玻璃烟熏深底高对比度 |
 | **敷衍三栏特性卡** | 官网只放 3 张笼统口号卡，正文空洞、无真实命令与截图 | 能力区按主题覆盖 README 核心能力（8–12 张），每张含一句价值 + 真实命令/能力点 |
 | **窄屏一刀切隐藏导航** | `@media (max-width: 900px) { .nav-links { display: none } }` 且无替代菜单 | 窄屏换行到第二行 `overflow-x: auto` 横向滚动，或配完整语义化折叠抽屉 |
+| **双语导航用固定 px 断点折叠** | 中文够用（导航 ~460px），英文长文案（~670px）在 1440px 下被 flex 压缩并盖住右侧按钮；溢出仍在 header 宽度内，`header.scrollWidth` 抓不到 | 改为内容驱动：临时移除折叠类测 `nav.scrollWidth > nav.clientWidth`，init/resize/`fonts.ready`/语言切换后重测；CSS 用 `:where()` 控特异性 |
+| **i18n 子项无收缩/断行路径** | 英文长词/路径/URL 撑破 flex（默认 `min-width:auto`），或固定 `flex:0 0 <px>` 标签列把品牌名/按钮挤掉裁切 | 容器 `min-width:0`；次要文案 `text-overflow:ellipsis`；自由文本与列表项 `overflow-wrap:anywhere`；主名 `flex:0 0 auto` |
+| **只测中文或只测桌面** | 英文长文案溢出/重叠上线才发现 | 双语言 × 多宽度 + 动态语言切换（仅一种语言放得下的宽度）浏览器门禁 |
 | **多层嵌套模糊卡顿** | 外层 modal + 内层 card + badge 同时挂 `backdrop-filter: blur(30px)` 或 `* { backdrop-filter }` | 仅外层壳使用单层 `backdrop-filter`，内层用纯半透明渐变模拟玻璃层次 |
 | **二维码缩略图 + 懒加载** | 120px 缩略图 + `loading="lazy"` 导致灯箱或离线预览出现白框、手机扫不出 | 禁用 `loading="lazy"` + 点击放大灯箱原尺寸 + `raw.githubusercontent.com` 兜底 |
 | **纯颜色区分状态** | 仅靠红/绿圆点区分筛选选中或任务状态 | 文本符号 `[DONE]`/`[WIP]`/`[PLAN]` + `aria-pressed` + 可见边框/底色 |
@@ -39,6 +42,7 @@
 6. **深浅/窄屏弹窗交互**：打开阅读器、搜索框或设置面板，验证 `Esc` / 遮罩关闭与滚动恢复正常。
 7. **启动态三段式实测**：在 `2s` 处断言 splash 可见且跳过按钮存在；在 `6.5s` 处断言 splash 已从 DOM 移除（`document.querySelector('#app-splash') === null`）、骨架屏或真实内容已挂载、`<html data-booting>` 等全局锁定标记已清除；再点一次跳过按钮验证 `Esc` / 卡片外点击同样能立即收尾。
 8. **统计 / 在线面板四态实测**：主域有数且脚注为来源披露；共享域（镜像）显示 `—` 且脚注是「计数在主域」；厂商被拦或超时时该行 `—`、其余行不受影响；切一次语言脚注不回退成静态默认；390px 三行仍是「标签 | 数字」单行、无横向溢出。
+9. **双语 i18n 布局实测**：`en`/`zh` 两种语言 × 多宽度（含 1440、1120、900、620、390px）逐档断言：`body.scrollWidth <= innerWidth`、无非滚动区溢出（`scrollWidth > clientWidth` 且 `overflow-x` 非 auto/scroll/hidden）、无越界盒、header 各组（brand / nav / actions）无相交重叠、0 JS 报错；再加一个「仅一种语言放得下」宽度的动态切换，切英文导航自动折叠、切中文恢复 inline。只测中文或只测桌面会漏掉英文重叠。
 
 ## 3. 无头浏览器截图的两类假阳性（先排除再改代码）
 

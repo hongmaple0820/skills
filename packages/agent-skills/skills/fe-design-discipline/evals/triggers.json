@@ -6,7 +6,9 @@
     "Design a liquid-glass UI with smart scroll-to-bottom streaming and Turnstile anti-scrape checks",
     "Audit our HTML CSS stylesheets for unsafe target_blank links and reduced-motion discipline",
     "Audit the panel boot splash: minimum visible duration, skip button and skeleton hand-off",
-    "给插件面板设计开机加载动画，5 秒最短展示、可跳过并平滑过渡到骨架屏"
+    "给插件面板设计开机加载动画，5 秒最短展示、可跳过并平滑过渡到骨架屏",
+    "English i18n copy overflows and overlaps the header buttons on our bilingual site — fix the layout and add a guard",
+    "中英文切换后导航文字溢出重叠遮住右侧按钮，优化双语排版并加上自动化门禁"
   ],
   "should_not_trigger": [
     "Design database sharding, Redis distributed locks, and Outbox distributed transactions",

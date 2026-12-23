@@ -1,6 +1,6 @@
 {
   "name": "@hongmaple0820/maple-skills",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Curated 10-skill engineering suite & dual-host plugin by hongmaple (Antigravity / Claude Code) with zero-dep static audits, two-layer evals, and CLI doctor.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",

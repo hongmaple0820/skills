@@ -2,7 +2,7 @@
 /**
  * fe-design-discipline 前端视觉与企业级交互静态审计脚本（零 npm 依赖 ESM，Node >= 18）
  *
- * 检查项（9 项静态门禁）：
+ * 检查项（10 项静态门禁）：
  *   1. narrow-nav-visible：检测 @media (max-width: ...) 中将主导航（.nav/.nav-links/.site-nav/.top-nav/header nav）
  *      直接 display:none 且页面无移动端菜单开关/抽屉兜底的反模式
  *   2. no-ai-slop-gradient：在工程手册/文档站模式（manual）拦截典型 AI 紫蓝霓虹渐变与荧光阴影（支持 design-exception 豁免）
@@ -13,6 +13,8 @@
  *   7. fe-security-hygiene：拦截 target="_blank" 缺 noopener、javascript: 伪协议、document.write/eval 及生产公开 sourceMappingURL
  *   8. ux-motion-discipline：当 CSS 使用 @keyframes 或 scroll-behavior: smooth 时要求同步声明 prefers-reduced-motion 降级
  *   9. boot-splash-contract：检出启动屏时校验跳过通道（按钮 + Esc）、MIN_VISIBLE_MS 下限常量、按时间强制交接与收尾移除逻辑
+ *   10. i18n-overflow-defense：检出多语言切换时校验 flex 收缩/断行防线（min-width:0 + ellipsis/overflow-wrap）；
+ *       存在折叠导航开关时还要求内容驱动折叠（scrollWidth > clientWidth 实测，不靠固定 px 断点）
  *
  * 用法：
  *   node scripts/fe-design-audit.mjs --root <项目根目录> [--mode auto|manual|glass] [--json]
@@ -297,7 +299,7 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     const lines = content.split(/\r?\n/);
     lines.forEach((ln, idx) => {
       if (/audit-ignore|design-exception/i.test(ln)) return;
-      if (/\b(?:document\.write|eval)\s*\(/.test(ln)) {
+      if (/\bdocument\.write\s*\(|\beval\(/.test(ln)) {
         secHits.push(`${file}:${idx + 1} (高危 DOM/动态执行 document.write 或 eval)`);
       }
       if (/sourceMappingURL\s*=/i.test(ln)) {
@@ -375,6 +377,34 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
           : `启动屏 ${splashFiles.join(', ')} 已具备跳过通道、${splashMinLabel} 与收尾交接`)
   );
 
+  // 10. Bilingual (i18n) overflow / content-driven nav collapse contract
+  const i18nDetected = /data-i18n\b/i.test(combinedHtml) ||
+    /(?:id|class)\s*=\s*["'][^"']*(?:lang|locale)[-_]?(?:toggle|switch|btn)|langBtn\b|switchLang\b|setLang\b/i.test(combinedHtml);
+  const i18nIssues = [];
+  if (i18nDetected) {
+    const hasShrinkWrapDefense = /min-width\s*:\s*0\b/.test(combinedCss) &&
+      /text-overflow\s*:\s*ellipsis|overflow-wrap\s*:\s*(?:anywhere|break-word)/i.test(combinedCss);
+    if (!hasShrinkWrapDefense) {
+      i18nIssues.push('检测到多语言切换但 CSS 缺少 flex 收缩/断行防线（min-width:0 + text-overflow:ellipsis 或 overflow-wrap:anywhere/break-word）');
+    }
+    const codeText = allCode.map(c => c.content).join('\n');
+    const hasNavToggleCtl = /nav-toggle|navToggle|menu-toggle/i.test(`${combinedHtml}\n${codeText}`);
+    if (hasNavToggleCtl && !/scrollWidth\s*>\s*[^;\n]*clientWidth/.test(codeText)) {
+      i18nIssues.push('存在折叠导航开关但未见内容驱动折叠（临时移除折叠类后测 nav.scrollWidth > nav.clientWidth），英文长文案会溢出重叠');
+    }
+  }
+  add(
+    'i18n-overflow-defense',
+    '双语长文案溢出/重叠防线与内容驱动折叠',
+    i18nIssues.length === 0,
+    'error',
+    i18nDetected
+      ? (i18nIssues.length
+          ? i18nIssues.join('；')
+          : '已检出多语言切换：flex 收缩/断行防线与折叠导航内容驱动实测均齐备')
+      : '未检出多语言切换（不适用，跳过）'
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
@@ -394,6 +424,7 @@ function runNegativeSelfTest() {
         '<div id="app-splash" class="app-loading"><span class="logo">Loading</span></div>',
         '<div id="dup">Lorem ipsum dolor</div><div id="dup">tb_user_daily_score.emotion_score</div>',
         '<img src="assets/wechat-mp.png" loading="lazy">',
+        '<button id="navToggle" class="nav-toggle" data-i18n="nav.menu">Menu</button>',
         '</body></html>'
       ].join('\n'),
       'utf8'
@@ -424,7 +455,8 @@ function runNegativeSelfTest() {
       'gpu-blur-discipline',
       'fe-security-hygiene',
       'ux-motion-discipline',
-      'boot-splash-contract'
+      'boot-splash-contract',
+      'i18n-overflow-defense'
     ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);
@@ -456,7 +488,7 @@ function main() {
       console.log('\n=== fe-design-audit 负向自测 ===');
       console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
       console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
-      console.log(`结论: ${neg.ok ? 'PASS（9 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+      console.log(`结论: ${neg.ok ? 'PASS（10 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
     }
     process.exit(neg.ok ? 0 : 1);
   }

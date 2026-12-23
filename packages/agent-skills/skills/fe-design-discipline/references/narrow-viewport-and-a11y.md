@@ -55,6 +55,32 @@
 
 同时核查 **浅色×中文 / 浅色×英文 / 深色×中文 / 深色×英文** 四组合：
 - 重点排查英文长标题/长按钮换行溢出、中文字重清晰度、深浅切换后链接与次级文字对比度。
+- 双语站再加一档「动态语言切换」：在一个只有一种语言放得下的宽度（如 1320px）切到英文，断言长文案自动折叠/不重叠，再切回中文恢复原布局。
+
+## 5. 双语内容驱动折叠与 i18n 溢出防线（英文长文案）
+
+英文文案通常比中文长 1.5–2 倍；同一个固定 `@media (max-width: Xpx)` 断点在中文下够用，在英文下往往不够：
+
+- **反例（固定 px 断点只适配中文）**：10 项平级导航中文自然宽约 460px、英文约 670px；在 1440px 视口下英文导航项被 flex 压缩，`white-space:nowrap` 的文字**盖到右侧 Search / 语言 / GitHub 按钮上**。这种溢出仍在 header 容器宽度内，`header.scrollWidth` 不变——别拿它当判据，真正信号是 `nav.scrollWidth > nav.clientWidth`（flex 子项被压缩了）。
+- **内容驱动折叠（推荐正例）**：临时移除折叠类回到 inline 态，测 `nav.scrollWidth > nav.clientWidth + 1`，再切换 `.header-inner.nav-compact`；在初始化、`resize`、`document.fonts.ready` 与**每次语言切换后**重测。CSS 折叠类用 `:where(.header-inner.nav-compact) .nav-links { … }` 把特异性压到与 `@media (max-width:1120px)` 相同，避免覆盖 `@media (max-width:620px)` 的两列展开网格；媒体查询块保留作无 JS 兜底，折叠仍禁用 `display:none`。
+
+```js
+function inlineOverflows() {
+  const was = header.classList.contains('nav-compact')
+  header.classList.remove('nav-compact')        // 临时回到 inline 态测量
+  const overflow = nav.scrollWidth > nav.clientWidth + 1
+  if (was) header.classList.add('nav-compact')
+  return overflow
+}
+function syncNavMode() {
+  const compact = window.innerWidth <= 1120 || inlineOverflows()
+  header.classList.toggle('nav-compact', compact)
+  if (!compact && nav.classList.contains('is-open')) setNavOpen(false)
+}
+```
+
+- **i18n 暴露的 flex 子项收缩/断行防线**：容器与候选子项补 `min-width: 0`（flex item 默认 `min-width:auto` 拒绝收缩）；次要文案 `overflow: hidden; text-overflow: ellipsis; white-space: nowrap`；品牌/赞助商名保持 `flex: 0 0 auto` 完整显示、只省略 pitch；自由文本与可能含长路径/URL/反引号 token 的列表项补 `overflow-wrap: anywhere`；避免给会变长的标签列写死 `flex: 0 0 <px>` / `min-width: <px>`；英文冗余标签本身偷宽度时精简文案（如 `[ SPONSORED · SPONSOR ]` → `[ SPONSORED ]`）。
+- **门禁**：只测中文或只测桌面会漏掉英文重叠。用真实浏览器跑 en/zh × 多宽度 + 动态语言切换（切英文自动折叠、切回中文恢复 inline），断言无横向滚动、无非滚动区溢出、无越界、无 header 组重叠、无 JS 报错。
 
 ## 3. 无障碍（A11y）、二维码与动效降级
 

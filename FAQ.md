@@ -10,7 +10,7 @@
 1. `maple-dev-playbook`（跨项目研发全流程、发版防线与双托管部署）
 2. `computer-use-and-e2e`（跨系统电脑控制 UIA/SoM 与 OSWorld 后置状态 E2E）
 3. `agentic-workflow-and-swarm`（ACI 分层检索、三层记忆、编译提示词与反 MAST Swarm）
-4. `fe-design-discipline`（去 AI 味美学、390px/多端交互、开机动画与骨架屏交接、回顶吸底、防连点锁与前端安全防爬）
+4. `fe-design-discipline`（去 AI 味美学、390px/多端交互、双语导航内容驱动折叠与 i18n 溢出防线、开机动画与骨架屏交接、回顶吸底、防连点锁与前端安全防爬）
 5. `multi-provider-architect`（L1/L2/L3 能力分级、降级链交集校验与跨进程烟测）
 6. `enterprise-backend-architect`（多语言 API、四层幂等、防注入/RBAC、分布式锁/事务与 HMAC 开放接口）
 7. `ops-telemetry-and-hygiene`（Web/App 统计埋点、TraceID 日志脱敏、RED/USE 告警与生产清理/备份演练）

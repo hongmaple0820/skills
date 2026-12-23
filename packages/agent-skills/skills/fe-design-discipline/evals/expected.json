@@ -8,6 +8,7 @@
     "gpu-blur-discipline",
     "fe-security-hygiene",
     "ux-motion-discipline",
-    "boot-splash-contract"
+    "boot-splash-contract",
+    "i18n-overflow-defense"
   ]
 }
