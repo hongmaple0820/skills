@@ -48,8 +48,8 @@
       en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'A static card in the Overview section injects Vercount asynchronously with primary and fallback endpoints (events.vercount.one -> cn.vercount.one). If both endpoints are unreachable, counters stay cleanly at "—"—never hardcoded or forged via localStorage. Site PV/UV are hostname-keyed, so GitHub Pages mirrors sharing hongmaple0820.github.io share those counts.' }
     },
     {
-      zh: { q: '概览区的 GitHub Star 数是真实的吗？', a: '是。它读取 GitHub 公开 API 的 stargazers_count，并用 sessionStorage 做 30 分钟短缓存；限流或离线时保留中性占位 —，不会写死数字或本地自增。如果项目帮你省了时间，点个 Star 能让更多人看到。' },
-      en: { q: 'Is the GitHub Star count in the Overview real?', a: 'Yes. It reads stargazers_count from the public GitHub API with a 30-minute sessionStorage cache; rate limits or offline states keep a neutral "—" instead of a fake number. If the project saved you time, a Star helps others find it.' }
+      zh: { q: '概览区的 GitHub Star 数是真实的吗？', a: '是。它主读 shields.io 服务端缓存的公开计数（不占用访客 IP 的 GitHub 匿名配额），失败回落 GitHub 公开 API 的 stargazers_count，并用 sessionStorage 做 30 分钟短缓存；两端都不可达时保留中性占位 —，不会写死数字或本地自增。如果项目帮你省了时间，点个 Star 能让更多人看到。' },
+      en: { q: 'Is the GitHub Star count in the Overview real?', a: 'Yes. It primarily reads shields.io server-cached public count (which does not consume the visitor IP\'s GitHub anonymous quota), falling back to stargazers_count from the public GitHub API with a 30-minute sessionStorage cache; when both are unreachable it keeps a neutral "—" instead of a fake number. If the project saved you time, a Star helps others find it.' }
     },
     {
       zh: { q: '个人或企业在项目中使用的授权边界是什么？', a: '采用 Maple Skills Community License v2.0：直接使用已发布 npm 包、双宿主插件包、技能产物与构建后站点（含商业公司内部研发）完全免费；若对源码进行商业再分发、白标打包或 SaaS 托管售卖须书面授权。' },
@@ -966,9 +966,18 @@
     });
   }
 
-  /* GitHub Star：公开 API 读取真实数量，sessionStorage 短缓存，失败保留中性占位。 */
+  /* GitHub Star：主用 shields.io 服务端缓存 JSON（不占访客 IP 的 GitHub 匿名配额），失败回落公开 API，两端都不可达保留中性占位。 */
   var STAR_REPO = 'hongmaple0820/skills';
   var STAR_CACHE_KEY = 'maple_skills_github_stars';
+  function parseStarCount(raw) {
+    if (typeof raw === 'number') return isFinite(raw) && raw >= 0 ? raw : null;
+    if (typeof raw !== 'string') return null;
+    var s = raw.trim().replace(/,/g, '');
+    if (/^\d+$/.test(s)) return Number(s);
+    var k = /^(\d+(?:\.\d+)?)\s*k$/i.exec(s);
+    if (k) return Math.round(Number(k[1]) * 1000);
+    return null;
+  }
   function bindStarCount() {
     var card = document.getElementById('starPulse');
     var el = document.getElementById('ghStars');
@@ -990,20 +999,31 @@
       }
     } catch (e) { /* file:// 或隐私模式下忽略 */ }
     if (typeof fetch !== 'function') { setValue(null, false); return; }
-    fetch('https://api.github.com/repos/' + STAR_REPO, {
-      headers: { 'Accept': 'application/vnd.github+json' },
-      cache: 'no-store'
-    }).then(function (response) {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      return response.json();
-    }).then(function (data) {
-      var value = Number(data && data.stargazers_count);
-      if (!isFinite(value) || value < 0) throw new Error('invalid star count');
-      setValue(value, true);
-      try { sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ value: value, at: Date.now() })); } catch (e) { /* ignore */ }
-    }).catch(function () {
-      setValue(null, false);
-    });
+    var sources = [
+      {
+        url: 'https://img.shields.io/github/stars/' + STAR_REPO + '.json',
+        pick: function (data) { return parseStarCount(data && (data.value != null ? data.value : data.message)); }
+      },
+      {
+        url: 'https://api.github.com/repos/' + STAR_REPO,
+        headers: { 'Accept': 'application/vnd.github+json' },
+        pick: function (data) { return parseStarCount(data && data.stargazers_count); }
+      }
+    ];
+    function trySource(i) {
+      if (i >= sources.length) { setValue(null, false); return; }
+      var src = sources[i];
+      fetch(src.url, { headers: src.headers, cache: 'no-store' }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      }).then(function (data) {
+        var value = src.pick(data);
+        if (value == null) throw new Error('invalid star count');
+        setValue(value, true);
+        try { sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ value: value, at: Date.now() })); } catch (e) { /* ignore */ }
+      }).catch(function () { trySource(i + 1); });
+    }
+    trySource(0);
   }
 
   function renderAll() {

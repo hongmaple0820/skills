@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "01ac60f6eae7"
+      "hash": "238df14dab59"
     },
     {
       "slug": "pkg-readme-zh",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "dc42e3860ad8"
+      "hash": "84aa896ab85e"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "8e4544847786"
+      "hash": "6cc1c754cfde"
     },
     {
       "slug": "roadmap",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "73b49e600e1a"
+      "hash": "155134c431a2"
     },
     {
       "slug": "license",
@@ -119,9 +119,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-open-source-release-surface",
       "group": "skills",
       "title": "open-source-release-surface · 开源发布面 R1–R12 升级与门禁审计",
-      "titleEn": "open-source-release-surface (v1.4.0)",
+      "titleEn": "open-source-release-surface (v1.5.0)",
       "file": "packages/agent-skills/skills/open-source-release-surface/SKILL.md",
-      "hash": "795f2b7bc317"
+      "hash": "135ed055488b"
     },
     {
       "slug": "skill-multi-provider-architect",
@@ -135,9 +135,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
       "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.2.0)",
+      "titleEn": "fe-design-discipline (v2.3.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "f95c511947dc"
+      "hash": "7d1161571430"
     },
     {
       "slug": "skill-computer-use-and-e2e",
@@ -167,9 +167,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-ops-telemetry-and-hygiene",
       "group": "skills",
       "title": "ops-telemetry-and-hygiene · 全端数据统计、可观测性与生产运维清理",
-      "titleEn": "ops-telemetry-and-hygiene (v1.0.0)",
+      "titleEn": "ops-telemetry-and-hygiene (v1.1.0)",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md",
-      "hash": "8fd0293feab6"
+      "hash": "52be74a9daac"
     }
   ],
   "catalog": [
@@ -244,7 +244,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "category": "release",
       "title": "开源发布面 R1–R12 升级与门禁审计",
       "enTitle": "Open Source Release Surface",
@@ -292,7 +292,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
       "enTitle": "Fe Design Discipline",
@@ -395,7 +395,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "ops-telemetry-and-hygiene",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "operations",
       "title": "全端数据统计、可观测性与生产运维清理",
       "enTitle": "Ops Telemetry And Hygiene",

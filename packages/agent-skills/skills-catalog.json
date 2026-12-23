@@ -72,7 +72,7 @@
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "status": "active",
       "category": "release",
       "title": "开源发布面 R1–R12 升级与门禁审计",
@@ -117,7 +117,7 @@
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "status": "active",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
@@ -213,7 +213,7 @@
     },
     {
       "id": "ops-telemetry-and-hygiene",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "category": "operations",
       "title": "全端数据统计、可观测性与生产运维清理",

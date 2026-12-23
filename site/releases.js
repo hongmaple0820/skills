@@ -4,8 +4,8 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.2',
-  lastUpdated: '2026-12-22',
+  current: '1.2.3',
+  lastUpdated: '2026-12-23',
   roadmap: {
     now: [
       {
@@ -76,10 +76,58 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
+      version: '1.2.3',
+      date: '2026-12-23',
+      zh: {
+        tag: '当前版本',
+        added: [
+          'ops-telemetry-and-hygiene 新增「前台读数纪律（HUD / 概览区）」与「当前在线」选型：in-flow 仪表组、自愈状态机（不清零 / 迟到翻回 ok / 切语言重算脚注）、host-keyed 防串桶、第三方 presence 落地配方。',
+          'fe-design-discipline 新增标准正例 C 两层披露导航、统计 / 在线面板四态实测与 --wait-for-timeout 假阳性排查；open-source-release-surface 同步部署期内容哈希戳记与统计四条纪律。',
+        ],
+        changed: [
+          'fe-design-discipline 升至 v2.3.0，open-source-release-surface 升至 v1.5.0（upgrade-prompt.md 升 v2.12），ops-telemetry-and-hygiene 升至 v1.1.0。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'ops-telemetry-and-hygiene adds HUD reading discipline (in-flow meter group, self-healing state machine, host-keyed bucket guard) and the online-presence route comparison with a third-party presence recipe.',
+          'fe-design-discipline adds two-layer disclosure navigation (standard case C), the four-state stats panel QA step, and --wait-for-timeout false-positive triage; open-source-release-surface syncs deploy-time content-hash stamping and four analytics rules.',
+        ],
+        changed: [
+          'Bumped fe-design-discipline to v2.3.0, open-source-release-surface to v1.5.0 (upgrade prompt v2.12), and ops-telemetry-and-hygiene to v1.1.0.',
+        ],
+      },
+    },
+    {
+      version: '1.2.2',
+      date: '2026-12-22',
+      zh: {
+        tag: '稳定版',
+        added: [
+          'fe-design-discipline 新增启动态三段式（Splash → 骨架屏 → 真实内容）规范与第 9 项审计（boot-splash-contract）。',
+          'open-source-release-surface 新增安装 / 更新 / 卸载与多平台发版参考文档。',
+        ],
+        changed: [
+          'fe-design-discipline 升至 v2.2.0（审计脚本 8→9 项，触发 Eval 7/7）。',
+        ],
+      },
+      en: {
+        tag: 'Stable',
+        added: [
+          'fe-design-discipline adds the three-stage boot flow (splash -> skeleton -> content) plus a 9th audit rule (boot-splash-contract).',
+          'open-source-release-surface adds the install / update / uninstall and multi-platform release reference.',
+        ],
+        changed: [
+          'Bumped fe-design-discipline to v2.2.0 (audit rules 8 -> 9, trigger eval 7/7).',
+        ],
+      },
+    },
+    {
       version: '1.2.1',
       date: '2026-12-19',
       zh: {
-        tag: '当前版本',
+        tag: '稳定版',
         added: [
           'CLI 升级为 R7 满血交互式全生命周期：无参数 TTY 进入品牌菜单，新增 update 与 uninstall 安全子命令（预览清单、默认保留自定义技能、--purge-data 无 --yes 阻断），补充 scripts/cli-ux.test.mjs 单测并接入 CI。',
           'release-surface-audit.mjs 新增 r11-subpackage-hygiene，扫描 packages/*/dist 拦截硬编码本机路径泄漏。',
@@ -90,7 +138,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         added: [
           'Upgraded @hongmaple0820/maple-skills CLI to full R7 interactive lifecycle: zero-arg TTY menu, new update and uninstall commands with dry-run previews and --purge-data safety guards, plus cli-ux.test.mjs wired into CI.',
           'Added r11-subpackage-hygiene check to release-surface-audit.mjs scanning packages/*/dist for leaked local machine paths.',

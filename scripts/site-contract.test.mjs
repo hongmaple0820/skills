@@ -55,6 +55,9 @@ test('telemetry and star counters are static cards in the overview section', () 
   assert.match(html, /id="sitePulse" class="site-pulse pulse-overview"/, '#sitePulse must be a static overview card');
   assert.equal(/\.site-pulse\.site-hud\s*\{/.test(css), false, 'floating HUD styles must be removed');
   assert.match(css, /\.site-pulse\.pulse-overview,\s*\.star-pulse\s*\{[^}]*border/, 'overview cards must be statically styled');
+  const js = fs.readFileSync(path.join(ROOT, 'site', 'site.js'), 'utf8');
+  assert.ok(js.includes('img.shields.io/github/stars/'), 'Star count must primarily use shields.io server-cached JSON (GitHub anonymous API is rate-limited)');
+  assert.ok(js.includes('api.github.com/repos/'), 'Star count must fall back to the public GitHub API');
 });
 
 test('brand SVG and sponsorship/WeChat QR assets exist and brand icon matches source SHA-256', () => {

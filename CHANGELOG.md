@@ -3,6 +3,17 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.3 - 2026-12-23
+
+### Added / 新增
+
+- **HUD 读数纪律与「当前在线」路线**：`ops-telemetry-and-hygiene` 的 `references/analytics-web-and-app.md` 新增 §1.1「前台读数纪律（HUD / 概览区）」（读数放首屏规格面板或 `#overview` 内的 in-flow 仪表组，不进页脚 / 不做浮层；`tabular-nums` + 窄屏单行；先探厂商契约再删读数，连 span id / 词典键 / 门禁断言一起删并改「不得回流」；**host-keyed 防串桶**——`*.github.io` / `*.pages.dev` 共享域只信自有域信任名单，镜像显示 `—` + 「计数只在主域统计」；**自愈状态机**——轮询约 30s 才判不可用、绝不清零已落地数字、迟到翻回 `ok`、每行独立状态、`applyLang` 末尾重算脚注）与 §1.2「当前在线：静态站没有后端怎么选」（自建 serverless+KV/DO / 第三方公开 presence / 不做三路线对照，及 channel 命名、稳定 uuid、心跳 120s / 读 60s、`pagehide` leave、bfcache 补心跳、`Math.max(n,1)`、先验 CORS、独立 `data-online-state`、匿名不采集等落地要点）。
+- **两层披露导航与验证假阳性**：`fe-design-discipline` 的 `references/narrow-viewport-and-a11y.md` 新增「标准正例 C：两层披露（顶栏 6–7 个高频锚点 + More 全量目录面板，单一断点 `≤1000px` 折叠、`≤640px` 按钮独占一行、键盘 / 外点 / `hashchange` 关闭，门禁只校验意图）」；`references/anti-patterns-and-qa.md` 新增 6 条反模式（共享域计数当自家数、先判死刑再抹零、切语言冲掉状态文案、无共享状态却显示在线、统计回到页脚 / 浮层、厂商契约靠猜）、Playwright 验收第 8 条「统计 / 在线面板四态实测」与第 3 类假阳性（`--wait-for-timeout` 偶发挂死 / SIGTERM → 先 `curl -w "%{time_total}"` 量 TTFB，再定向提问截图读数）。
+
+### Changed / 变更
+
+- **技能升级**：`fe-design-discipline` 升至 `v2.3.0`（铁律第 2 条改为「禁止无替代入口的导航隐藏，首选两层披露，门禁查意图」，验收清单补统计面板四态与 390px 单行读数）、`open-source-release-surface` 升至 `v1.5.0`（`templates/upgrade-prompt.md` 升至 **v2.12**：R10 统计规范收紧——in-flow 仪表组、可删可选读数与禁回流、自愈状态机、host-keyed 防串桶、可选在线人数路线；R3 补部署期内容哈希戳记与两层披露导航，`references/site-and-docs.md` 同步三种允许形态、部署期戳记与统计四条纪律）、`ops-telemetry-and-hygiene` 升至 `v1.1.0`（铁律第 1 条补 in-flow 仪表组、共享域不注入与自愈不清零）。
+
 ## 1.2.2 - 2026-12-22
 
 ### Added / 新增

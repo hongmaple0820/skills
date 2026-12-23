@@ -5,14 +5,14 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "1.4.0"
+  version: "1.5.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
 
 # open-source-release-surface
 
-将开源项目的「协议、三份 README、零构建官网、CLI 交互、多宿主插件包文档、CI-First 发版防线与双托管部署门禁」一次做到可交付、防漂移、可验收的标准化发布面体系（整合 `open-source-upgrade-prompt.md` v2.7 R1–R12 与 `OPEN_SOURCE_GUIDELINES.md` v2.8）。
+将开源项目的「协议、三份 README、零构建官网、CLI 交互、多宿主插件包文档、CI-First 发版防线与双托管部署门禁」一次做到可交付、防漂移、可验收的标准化发布面体系（整合 `open-source-upgrade-prompt.md` v2.12 R1–R12 与 `OPEN_SOURCE_GUIDELINES.md` v2.8）。
 
 ## 1. 五步标准执行流
 
@@ -30,7 +30,7 @@ metadata:
 | **R3 / R6 / R8 / R10**：工程手册官网、路线图筛选与 Milestones 镜像、教程/FAQ、站内阅读器、双源留言板与统计三方案 | `references/site-and-docs.md` |
 | **R7 / R9 / R11 / R12**：品牌化交互 CLI、`doctor` 门禁、插件包 SSOT 文档、CI-First 发版防线与交付清单 | `references/cli-plugins-and-gates.md` |
 | **全平台安装/更新/卸载与部署发版规范**：CLI 全局默认与 Raw-Mode TUI、PC 桌面、移动端、Web 双托管、容器及 i18n | `references/install-lifecycle-and-release.md` |
-| **通用升级提示词模板（v2.7）**：可直接替换占位符投喂 Agent 执行 R1–R12 发布面升级 | `templates/upgrade-prompt.md` |
+| **通用升级提示词模板（v2.12）**：可直接替换占位符投喂 Agent 执行 R1–R12 发布面升级 | `templates/upgrade-prompt.md` |
 
 > 需要一次性对整个开源项目执行 R1–R12 发布面改造或逐条对照验收时，加载 `templates/upgrade-prompt.md`。
 
@@ -53,6 +53,6 @@ node scripts/release-surface-audit.mjs --negative-test
 
 ## 5. 上游权威源路径
 
-- 跨项目升级总模板（v2.7，R1–R12）：`templates/upgrade-prompt.md`
+- 跨项目升级总模板（v2.12，R1–R12）：`templates/upgrade-prompt.md`
 - 鸿枫开源规范 13 项（v2.8）：`<magpie-plugin-pack>/docs/OPEN_SOURCE_GUIDELINES.md`
 - 标杆参考实现：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`、`https://github.com/hongmaple0820/dsh-plugin-pack`

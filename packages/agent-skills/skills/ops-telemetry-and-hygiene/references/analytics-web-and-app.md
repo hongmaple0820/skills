@@ -3,8 +3,41 @@
 ## 1. Web 站点统计三方案选型（实测驱动、禁造假）
 
 1. **① 专业统计服务（如 51.la / Plausible）**：只采集并在后台看漏斗报表；从官方可信域名加载 + `try/catch` + 拦截静默降级，不拖垮首屏。
-2. **② 公共计数接口（如 Vercount）**：适合纯静态站概览区静态卡展示 PV/UV；必配主备端点降级与 `sessionStorage` 短缓存，双端失败留 `—`，严禁写死数字或用 `localStorage` 自增伪造访问量。site_pv/site_uv 按 hostname 计数，GitHub Pages 同账号镜像会共享站点级数值。
+2. **② 公共计数接口（如 Vercount）**：纯静态站前台展示首选；主备端点（`events.vercount.one` → `cn.vercount.one`）降级，两端都不可达留中性占位 `—`，严禁写死数字或用 `localStorage` 自增伪造访问量。读数是 host-keyed 的（见 1.1）。
 3. **③ 同源第一方接口（CF Pages Functions + D1 / 自建 Edge）**：Page 零第三方 `<script>` 兼容严格 CSP；服务端以「日盐值 + Hash(UA/IP)」匿名去重统计 UV，不写跟踪 Cookie；历史基数一次性入库且与增量严格区分。
+
+### 1.1 前台读数纪律（HUD / 概览区）
+
+- **放置**：首屏规格面板或概览区内的 in-flow「仪表组」——小标题 + `<dl>` 读数行 + 一行脚注；**不进页脚、不做悬浮浮层**（浮层遮挡正文、和回顶/回底抢位置）。数字用等宽 / `font-variant-numeric: tabular-nums` + `min-width` 防填充时跳动；窄屏保持「固定标签列 | 数字」单行，不要标签一行数字一行。
+- **先探厂商契约再设计**：读它的线上脚本、`curl` 它的接口。Vercount 只返回 `site_pv` / `page_pv` / `site_uv`，**没有在线人数字段**；`vercount_value_*` 的 span 由厂商脚本自己填，但写入常在 `onload` 之后 1–3 秒。展示哪些读数由产品定（本页浏览可选，删掉就一并删 span id / 词典键 / 门禁断言，并把门禁改成「不得回流」）。
+- **host-keyed 聚合陷阱**：按 host 计数的服务会把共享域放进同一个桶——`*.github.io` 是所有仓库共用一个桶，`*.pages.dev` 同理。确认方法：拿裸 host 根路径调同一接口，返回的总数和本站子路径一样就说明共享。处理：维护自有域信任名单（`example.com` 及子域），**共享域上不注入厂商脚本**，读数显示 `—`，并用独立状态（如 `data-count-state="mirror"`）把脚注改成「计数只在主域统计」；切语言后仍成立。
+- **自愈状态机**（厂商脚本异步、会迟到，面板不能撒谎也不能抖）：
+  - 状态 `pending → ok | unavailable`（可加 `mirror`），脚注文案是状态的纯函数；
+  - 别在 2–3 秒内定论：主备端点耗尽后继续按秒轮询约 30 次，仍未填上才 `unavailable`；
+  - **绝不清空已经落地的数字**（`—` 只是初始态，不是惩罚）；数字迟到立刻翻回 `ok`；
+  - 每行独立状态：在线人数失败不得拖累访问量 / 访客数两行；
+  - `applyLang()` 末尾重算脚注，否则切换语言会把状态文案覆盖回静态默认；
+  - 门禁：状态推导函数、轮询函数、`applyLang` 重算调用、信任名单函数都写成针脚并配负向断言。
+- **脚注披露来源**（如「Vercount 计数 · PubNub 在线」）+ 声明只采聚合计数、不采表单内容。
+
+### 1.2 「当前在线」：静态站没有后端怎么选
+
+并发在线需要**跨访客共享状态**，纯客户端算不出来（本地 Tab 数、`localStorage` 自增都是假的），先明确取舍：
+
+| 路线 | 准确度 | 成本 |
+| :--- | :--- | :--- |
+| 自建 serverless + KV / Durable Object | 高，自己可控 | 多一个端点 + 部署凭据 + 跨域 |
+| 第三方公开 presence（如 PubNub 公开 demo keyset 的 channel occupancy） | 中，受共享 key 限流 | 零部署零注册 |
+| 不做 | — | 只展示累计读数 |
+
+第三方落地要点（PubNub demo keyset 实测可用，端点 `ps.pndsn.com/v2/presence/sub-key/demo/channel/<ch>`）：
+- **channel 独占命名**（如 `<project>-site-online`）；occupancy 语义 = 最近 5 分钟发过心跳的会话数；
+- 每浏览器一个稳定 uuid 存 `localStorage`（`ml-` + 16 hex），刷新与多标签页算一人；隐私模式退回按次生成；
+- 心跳每 120s，读 occupancy 每 60s；`pagehide` 时 `leave`，`pageshow` 且 `event.persisted` 时补心跳；
+- occupancy 可能比本页心跳慢一拍 → 页面开着至少算自己：`Math.max(n, 1)`；
+- 先验 CORS：`curl -D - -H "Origin: https://<站点>" <端点>` 必须回 `Access-Control-Allow-Origin`，没验证不要接；
+- 失败只让这一行显示 `—`（独立 `data-online-state`），不影响其他读数；共享 demo key 有速率限制、随时可能被限流，文档写明降级行为与升级路径（自己的 keyset 或自建）；
+- presence 是 channel 级、与域名无关，镜像站同样显示；uuid 随机匿名，不采集个人信息。
 
 ## 2. App（iOS/Android/小程序）与桌面端统一事件埋点契约
 

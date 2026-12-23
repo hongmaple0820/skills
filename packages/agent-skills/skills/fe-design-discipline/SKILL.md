@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "2.2.0"
+  version: "2.3.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -17,7 +17,7 @@ metadata:
 ## 1. 八条企业级前端设计与交互铁律
 
 1. **选定设计语言并贯彻到底**：技术官网用「工程手册风」（纸质底 + 24px 细网格、单强调色），沉浸式应用用「iOS 26 液态玻璃」（仅外层壳单层 `backdrop-filter`，60fps GPU 安全）。
-2. **窄屏 390px 与多端原生适配**：严禁 `@media` 裸隐藏导航（改为第二行横向滚动或语义抽屉）；iOS 必适配 `env(safe-area-inset-*)` 与 `100dvh` / `visualViewport`；Android 绑定返回手势栈；桌面端用 `scrollbar-gutter: stable` 与平台快捷键区分；四组合（浅/深 × 中/英）全检。
+2. **窄屏 390px 与多端原生适配**：禁止「无替代入口」的导航隐藏（首选两层披露：顶栏高频锚点 + Menu 全量目录面板，或第二行横向滚动 / 语义抽屉；门禁查意图而非禁用 `display:none`）；iOS 必适配 `env(safe-area-inset-*)` 与 `100dvh` / `visualViewport`；Android 绑定返回手势栈；桌面端用 `scrollbar-gutter: stable` 与平台快捷键区分；四组合（浅/深 × 中/英）全检。
 3. **企业级滚动、防重点击与请求竞态治理**：超长页配可访问回顶按钮（`>=600px` 显露 + 尊重 `prefers-reduced-motion`）；聊天/日志流采用 `<=48px` 智能吸底（用户上滑立即暂停并显示新消息胶囊）；写操作加 `inFlight` 互斥锁 + 单周期 `Idempotency-Key`；搜索用 `250–350ms` 防抖 + IME `composition` 锁，切页/筛选用 `AbortController` 取消旧请求。
 4. **启动态三段式与加载纪律（Splash → 骨架屏 → 真实内容）**：开机动画最短展示 `MIN_VISIBLE_MS`（品牌首屏 3–5s，需求明确「不少于 5 秒」取 `5000`）且**必须可跳过**（跳过按钮 / 点击卡片外 / `Esc` 三通道）；**满时长无条件交接骨架屏**，严禁把「接口就绪」当退出条件（弱网下 splash 只会在骨架屏前多站几秒）；骨架与真实布局同构保证 `CLS < 0.1`，`<200ms` 接口不闪骨架，失败立刻撤骨架给重试；多入口项目 splash 与控制器必须**单源注入**（构建期占位符，禁逐模板复制）；仅用 `transform`/`opacity` 动画且必配 `prefers-reduced-motion: reduce` 降级，严禁 Loading 僵尸态。
 5. **前端安全与分层防爬**：禁用 `eval`/`document.write`/未清洗 `innerHTML`，外链 `target="_blank"` 必配 `rel="noopener noreferrer"`，生产禁用公开 `.map` SourceMap；Refresh Token 放 `HttpOnly` Cookie，配合 CSP、Edge WAF/Turnstile 挑战、游标分页禁深页码爬库与 Honeypot 蜜罐。
