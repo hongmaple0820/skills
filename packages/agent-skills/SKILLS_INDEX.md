@@ -21,7 +21,7 @@
 | [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`enterprise-backend-architect`](./skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | 企业级后端多语言架构、安全与分布式规范 | refs: 4 / scripts: 1 | ✓ 已启用 |
-| [`ops-telemetry-and-hygiene`](./skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.1.0` | `operations` | 全端数据统计、可观测性与生产运维清理 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`ops-telemetry-and-hygiene`](./skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.2.0` | `operations` | 全端数据统计、可观测性与生产运维清理 | refs: 4 / scripts: 1 / templates: 1 | ✓ 已启用 |
 
 ### 技能明细与文档清单
 
@@ -87,11 +87,12 @@
 - **配套脚本**：[`scripts/backend-enterprise-audit.mjs`](./skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
-#### `ops-telemetry-and-hygiene`（v1.1.0）
-- **定位**：Full-stack analytics telemetry, observability, and production maintenance standard covering web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。
-- **标签**：`telemetry` · `analytics` · `logging` · `tracing` · `alerting` · `cleanup` · `retention` · `backup` · `operations` · `qa`
-- **参考文档**：[`references/analytics-web-and-app.md`](./skills/ops-telemetry-and-hygiene/references/analytics-web-and-app.md)、[`references/logging-tracing-and-alerting.md`](./skills/ops-telemetry-and-hygiene/references/logging-tracing-and-alerting.md)、[`references/production-cleanup-and-maintenance.md`](./skills/ops-telemetry-and-hygiene/references/production-cleanup-and-maintenance.md)
+#### `ops-telemetry-and-hygiene`（v1.2.0）
+- **定位**：Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、自建多站点访问计数（PV/UV/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。
+- **标签**：`telemetry` · `analytics` · `logging` · `tracing` · `alerting` · `cleanup` · `retention` · `backup` · `operations` · `qa` · `cloudflare-worker` · `kv` · `online-presence` · `pv-uv`
+- **参考文档**：[`references/analytics-web-and-app.md`](./skills/ops-telemetry-and-hygiene/references/analytics-web-and-app.md)、[`references/logging-tracing-and-alerting.md`](./skills/ops-telemetry-and-hygiene/references/logging-tracing-and-alerting.md)、[`references/production-cleanup-and-maintenance.md`](./skills/ops-telemetry-and-hygiene/references/production-cleanup-and-maintenance.md)、[`references/self-hosted-stats-worker.md`](./skills/ops-telemetry-and-hygiene/references/self-hosted-stats-worker.md)
 - **配套脚本**：[`scripts/ops-telemetry-audit.mjs`](./skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs)
+- **随包模板**：[`templates/adopt-stats-worker-prompt.md`](./skills/ops-telemetry-and-hygiene/templates/adopt-stats-worker-prompt.md)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
 ---

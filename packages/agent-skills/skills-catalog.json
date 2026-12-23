@@ -213,11 +213,11 @@
     },
     {
       "id": "ops-telemetry-and-hygiene",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "active",
       "category": "operations",
       "title": "全端数据统计、可观测性与生产运维清理",
-      "summary": "Full-stack analytics telemetry, observability, and production maintenance standard covering web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。",
+      "summary": "Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、自建多站点访问计数（PV/UV/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。",
       "tags": [
         "telemetry",
         "analytics",
@@ -228,7 +228,11 @@
         "retention",
         "backup",
         "operations",
-        "qa"
+        "qa",
+        "cloudflare-worker",
+        "kv",
+        "online-presence",
+        "pv-uv"
       ],
       "linkGlobal": true,
       "sources": [

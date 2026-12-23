@@ -1,11 +1,11 @@
 ---
 name: ops-telemetry-and-hygiene
-description: Full-stack analytics telemetry, observability, and production maintenance standard covering web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。
+description: Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、自建多站点访问计数（PV/UV/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。
 license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "1.1.0"
+  version: "1.2.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -16,7 +16,7 @@ metadata:
 
 ## 1. 六条可观测性与生产运维铁律
 
-1. **Web / App 统计真实驱动与隐私合规**：静态站遵循三方案（51.la 专业采集 / Vercount 主备展示 / 同源 CF Pages Functions + D1），读数放首屏或概览区的 in-flow 仪表组（不放页脚、不做浮层），共享域（`*.github.io` / `*.pages.dev`）不注入计数脚本，脚本迟到时状态机自愈不清零；App 与富前端采用 `<domain>_<object>_<action>` 规范埋点 + 离线批量 gzip 上报；**禁止用 `localStorage` 自增伪造 PV/UV**；未经隐私授权不采设备高危指纹，埋点禁传明文手机号/身份证/密码。
+1. **Web / App 统计真实驱动与隐私合规**：静态站遵循三方案（51.la 专业采集 / Vercount 主备展示 / 第一方 Cloudflare Worker + KV，**需要「在线人数」或给多个项目共用时优先自建多站点计数 Worker**），读数放首屏或概览区的 in-flow 仪表组（不放页脚、不做浮层），共享域（`*.github.io` / `*.pages.dev`）不注入计数脚本，脚本迟到时状态机自愈不清零；App 与富前端采用 `<domain>_<object>_<action>` 规范埋点 + 离线批量 gzip 上报；**禁止用 `localStorage` 自增伪造 PV/UV**；未经隐私授权不采设备高危指纹，埋点禁传明文手机号/身份证/密码。
 2. **指标单一口径（Metric SSOT）**：全公司对 DAU/MAU、留存率、转化漏斗、Crash-Free Sessions 与冷热数据采集口径使用同一事实文档，不把第三方展示计数与专业报表后台数字混称相等。
 3. **结构化 JSON 日志 + 全链路 TraceID**：生产统一输出单行 JSON，透传 `X-Request-Id` / W3C `traceparent`；统一由序列化中间件对 `password`、`Authorization`、Cookie、手机号、身份证做掩码脱敏。
 4. **面向行动的 RED / USE 告警**：所有对外服务监控速率、错误率与 P95/P99 时延（RED），基础设施监控使用率、饱和度与磁盘水位（USE）；严禁无 Runbook、无持续时间窗口的噪音告警。
@@ -28,8 +28,11 @@ metadata:
 | 运维与统计主题 | 加载文档 |
 | :--- | :--- |
 | Web 三方案与 App/桌面事件埋点 Schema、离线队列、隐私门禁、指标 SSOT 与数仓分层选型 | `references/analytics-web-and-app.md` |
+| 自建第一方多站点计数 Worker（Cloudflare Worker + KV）：PV/UV/今日/在线人数、`?site=` 白名单分账、在线心跳 `ping` 与按分钟缓存 `list`、CORS、验收与踩坑 | `references/self-hosted-stats-worker.md` |
 | 结构化 JSON 日志契约、W3C TraceID 透传、PII 脱敏、RED/USE 黄金指标与分级告警 | `references/logging-tracing-and-alerting.md` |
 | 日志冷热归档、大表分区与限批清理、OSS 孤儿清扫、Redis TTL/容器防爆盘与 3-2-1 备份恢复演练 | `references/production-cleanup-and-maintenance.md` |
+
+> 要把这套计数 Worker 交给其他 Agent 落地或审计，直接发 `templates/adopt-stats-worker-prompt.md` 里的提示词（变体 A 复用共享 Worker / B 从零自建 / C 只审计），替换占位符即可。
 
 ## 3. 随包零依赖遥测合规与运维清理审计脚本
 

@@ -4,7 +4,8 @@
     "Configure structured JSON logging with W3C traceparent TraceID propagation, PII redaction, and RED USE alerting",
     "帮我设计网站和 App 事件埋点、结构化日志 TraceID 脱敏、数据库大表清理与 OSS 孤儿文件定时扫除",
     "Audit docker-compose log rotation limits, Redis TTL discipline, and batched database partition cleanup",
-    "Set up 3-2-1 backup policies and automated monthly database restore drills in a sandbox"
+    "Set up 3-2-1 backup policies and automated monthly database restore drills in a sandbox",
+    "给静态站自建 Cloudflare Worker + KV 访问统计，显示 PV UV 在线人数，多个项目共用一套计数服务并校验 site 白名单"
   ],
   "should_not_trigger": [
     "Record a 2K QHD product promo video with Chrome CDP and GPU NVENC",

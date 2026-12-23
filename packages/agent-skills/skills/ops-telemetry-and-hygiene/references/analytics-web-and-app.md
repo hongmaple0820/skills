@@ -19,6 +19,8 @@
   - `applyLang()` 末尾重算脚注，否则切换语言会把状态文案覆盖回静态默认；
   - 门禁：状态推导函数、轮询函数、`applyLang` 重算调用、信任名单函数都写成针脚并配负向断言。
 - **脚注披露来源**（如「Vercount 计数 · PubNub 在线」）+ 声明只采聚合计数、不采表单内容。
+- **四格 HUD 与「今日」口径**：第一行 `PV · UV · 在线`，第二行单独标「今日」（取今日访客 `todayUv`，人数维度，与 UV/在线同一条叙事线）；页脚若保留「今日浏览」是 PV 维度，两处标签不同就不打架，别都叫「今日」。
+- **在线为 0 的视觉纪律**：不要 0 人还亮呼吸绿灯——用独立状态（如 `data-online="idle"`）把圆点置灰并停掉动画；首屏「装热闹」会让人对后面所有数字失效。真实体量下在线长期是 0–1 人，如实显示，别用 `Math.max(n, 1)` 以外的花活。
 
 ### 1.2 「当前在线」：静态站没有后端怎么选
 
@@ -26,9 +28,11 @@
 
 | 路线 | 准确度 | 成本 |
 | :--- | :--- | :--- |
-| 自建 serverless + KV / Durable Object | 高，自己可控 | 多一个端点 + 部署凭据 + 跨域 |
+| 自建 serverless + KV / Durable Object（**推荐，已落地蓝图见 `self-hosted-stats-worker.md`**） | 高，自己可控，多项目可共用一套 | 多一个独立部署的 Worker + 部署凭据 + 跨域白名单 |
 | 第三方公开 presence（如 PubNub 公开 demo keyset 的 channel occupancy） | 中，受共享 key 限流 | 零部署零注册 |
 | 不做 | — | 只展示累计读数 |
+
+**自建路线要点**（完整实现、KV 键布局、在线人数缓存、CORS、验收与踩坑见 `self-hosted-stats-worker.md`）：一个 Cloudflare Worker + 一个 KV 给所有项目分账（`?site=<id>` + `SITES` 白名单），读写分离（`GET /api/stats` 纯读、`POST /api/hit` 计数），在线 = 近 5 分钟 `on:<site>:<vid>` 短 TTL 键计数且 `list` 必须按分钟缓存；前端四道闸防污染（本地只读 / prerender / webdriver / sessionStorage 只 hit 一次），失败显示 `—` 不编数字；在线 0 人时指示灯置灰不闪。只有这一个方案能同时给出「在线 + 累计 + 多项目共用」且不依赖第三方。
 
 第三方落地要点（PubNub demo keyset 实测可用，端点 `ps.pndsn.com/v2/presence/sub-key/demo/channel/<ch>`）：
 - **channel 独占命名**（如 `<project>-site-online`）；occupancy 语义 = 最近 5 分钟发过心跳的会话数；

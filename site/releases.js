@@ -4,7 +4,7 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.3',
+  current: '1.2.4',
   lastUpdated: '2026-12-23',
   roadmap: {
     now: [
@@ -76,10 +76,34 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
-      version: '1.2.3',
+      version: '1.2.4',
       date: '2026-12-23',
       zh: {
         tag: '当前版本',
+        added: [
+          'ops-telemetry-and-hygiene 新增「第一方多站点计数 Worker 落地蓝图」（references/self-hosted-stats-worker.md）：Cloudflare Worker + KV 多项目分账（?site= + SITES 白名单、KV 键带 site 段）、读写分离、在线人数短 TTL 键 + 按分钟缓存 list、限流与匿名哈希、多站点 CORS、四格 HUD、验收清单与 12 条踩坑。',
+          '新增 templates/adopt-stats-worker-prompt.md：可直接交给其他 Agent 的提示词模板（复用共享 Worker / 从零自建 / 只审计三种变体）。',
+        ],
+        changed: [
+          'ops-telemetry-and-hygiene 升至 v1.2.0（description 补第一方计数 Worker 与 PV/UV/在线触发词，铁律第 1 条与参考表同步，evals 补触发样本）。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'ops-telemetry-and-hygiene adds a first-party multi-site stats Worker blueprint (references/self-hosted-stats-worker.md): Cloudflare Worker + KV with ?site= whitelist, read/write split, online presence via short-TTL keys plus per-minute cached list, rate limiting, anonymous hashing, multi-site CORS, four-cell HUD, acceptance checklist and 12 pitfalls.',
+          'Adds templates/adopt-stats-worker-prompt.md: copy-paste prompts for other agents (reuse a shared Worker / build from scratch / audit an existing setup).',
+        ],
+        changed: [
+          'Bumped ops-telemetry-and-hygiene to v1.2.0 (description, iron rule 1, reference table and trigger evals updated).',
+        ],
+      },
+    },
+    {
+      version: '1.2.3',
+      date: '2026-12-23',
+      zh: {
+        tag: '稳定版',
         added: [
           'ops-telemetry-and-hygiene 新增「前台读数纪律（HUD / 概览区）」与「当前在线」选型：in-flow 仪表组、自愈状态机（不清零 / 迟到翻回 ok / 切语言重算脚注）、host-keyed 防串桶、第三方 presence 落地配方。',
           'fe-design-discipline 新增标准正例 C 两层披露导航、统计 / 在线面板四态实测与 --wait-for-timeout 假阳性排查；open-source-release-surface 同步部署期内容哈希戳记与统计四条纪律。',
@@ -89,7 +113,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         added: [
           'ops-telemetry-and-hygiene adds HUD reading discipline (in-flow meter group, self-healing state machine, host-keyed bucket guard) and the online-presence route comparison with a third-party presence recipe.',
           'fe-design-discipline adds two-layer disclosure navigation (standard case C), the four-state stats panel QA step, and --wait-for-timeout false-positive triage; open-source-release-surface syncs deploy-time content-hash stamping and four analytics rules.',

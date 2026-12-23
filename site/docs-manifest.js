@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "238df14dab59"
+      "hash": "f46a1747c58a"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "d56c2d7d7942"
+      "hash": "12af46651b05"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "b0eb1915591e"
+      "hash": "0e059d40ebd4"
     },
     {
       "slug": "workflow-platform",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "155134c431a2"
+      "hash": "342a99f9cfa5"
     },
     {
       "slug": "license",
@@ -167,9 +167,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-ops-telemetry-and-hygiene",
       "group": "skills",
       "title": "ops-telemetry-and-hygiene · 全端数据统计、可观测性与生产运维清理",
-      "titleEn": "ops-telemetry-and-hygiene (v1.1.0)",
+      "titleEn": "ops-telemetry-and-hygiene (v1.2.0)",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md",
-      "hash": "52be74a9daac"
+      "hash": "3d287876672e"
     }
   ],
   "catalog": [
@@ -395,12 +395,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "ops-telemetry-and-hygiene",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "operations",
       "title": "全端数据统计、可观测性与生产运维清理",
       "enTitle": "Ops Telemetry And Hygiene",
-      "zhDesc": "适用于网站与 App 全端事件埋点统计、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。",
-      "enDesc": "Full-stack analytics telemetry, observability, and production maintenance standard covering web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, logging/alerting pipelines, or auditing production retention and cleanup scripts.",
+      "zhDesc": "适用于网站与 App 全端事件埋点统计、自建多站点访问计数（PV/UV/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。",
+      "enDesc": "Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts.",
       "tags": [
         "telemetry",
         "analytics",
@@ -411,11 +411,15 @@ window.MAPLE_SKILLS_DOCS = {
         "retention",
         "backup",
         "operations",
-        "qa"
+        "qa",
+        "cloudflare-worker",
+        "kv",
+        "online-presence",
+        "pv-uv"
       ],
-      "refsCount": 3,
+      "refsCount": 4,
       "scriptsCount": 1,
-      "templatesCount": 0,
+      "templatesCount": 1,
       "auditScript": "skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs",
       "docSlug": "skill-ops-telemetry-and-hygiene",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md"

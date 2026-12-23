@@ -3,6 +3,18 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.4 - 2026-12-23
+
+### Added / 新增
+
+- **第一方多站点计数 Worker 落地蓝图**：`ops-telemetry-and-hygiene` 新增 `references/self-hosted-stats-worker.md`——用一个 Cloudflare Worker + 一个 KV 给多个项目分账（`?site=<id>` + `SITES` 白名单、KV 键全部带 `<site>` 段、未知 site 400 且不写键），读写分离（`GET /api/stats` 纯读、`POST /api/hit` 计数、`POST /api/ping` 只续在线），**在线人数** = `on:<site>:<vid>` 短 TTL 键计数且 `list` 必须按分钟 `caches.default` 缓存结构化 `{keys, capped}`（KV list 独立日配额打爆后在线数会静默归零），KV list 最终一致由 `snapshot(..., ownVid)` 给调用方补 1、`heartbeat` 驱动前端心跳、`onlineCapped` 显示 `1000+`（新字段对老前端/新前端对老 Worker 均向后兼容），以及 10 秒同访客限流、SHA-256 前 16 hex 哈希访客标识、多站点 CORS、前端四道防污染闸、四格 HUD 与 0 人在线置灰、部署与验收清单（含 Pages 实际域名核实、旧 Worker 删除误判、分账键 bulk 迁移与下线旧 Worker/KV）、踩坑速查、容量与 Durable Objects 升级路径。
+- **可直接发给其他 Agent 的提示词模板**：`templates/adopt-stats-worker-prompt.md`——三个变体：A 复用已有共享 Worker（新项目最快）、B 从零自建（Worker + wrangler + 前端 + 测试 + 部署验收）、C 只审计现有实现是否合规；替换占位符即可粘贴执行。
+- `analytics-web-and-app.md` §1.1 补「四格 HUD 与今日口径（todayUv vs 今日浏览 PV 不混叫）」「在线为 0 的视觉纪律（`data-online="idle"` 置灰停动画）」；§1.2 自建路线改指 `self-hosted-stats-worker.md`。
+
+### Changed / 变更
+
+- **技能升级**：`ops-telemetry-and-hygiene` 升至 `v1.2.0`（description 补 first-party multi-site Cloudflare Worker + KV counters / PV·UV·online presence / `?site=` whitelist 触发词；铁律第 1 条补自建多站点计数 Worker 优先；参考文档表新增一行；`evals/triggers.json` 补一条自建在线计数触发样本）；`@hongmaple0820/maple-skills` 升至 `1.2.4`。
+
 ## 1.2.3 - 2026-12-23
 
 ### Added / 新增
