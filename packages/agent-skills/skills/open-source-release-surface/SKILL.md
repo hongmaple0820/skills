@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "1.5.0"
+  version: "1.5.1"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---

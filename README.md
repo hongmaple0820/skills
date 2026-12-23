@@ -91,7 +91,7 @@ python -m pytest tests -q
 
 ## 官网访问统计与留言说明（R10 规范）
 
-- **访问统计**：静态官网 `site/` 采用**方案② 公共计数接口（Vercount，兼容不蒜子 `vercount_value_*` span）**，在「概览」区静态卡展示本页浏览、全站访问与访客数，脚本异步注入且配置主备端点自动降级（`events.vercount.one/js` → `cn.vercount.one/js`），两端不可达时保留中性占位 `—`；仅展示聚合计数，不采集留言表单内容，不写死伪造数字。Vercount 的 site_pv/site_uv 按 hostname 计数，GitHub Pages 镜像共用 `hongmaple0820.github.io`，因此镜像之间会共享站点级数值。
+- **访问统计**：静态官网 `site/` 在「概览」区静态卡展示第一方多站点计数 Worker（`stats.hongmaple.top`，站点账本 `?site=skills`，与其他站共用同一 Worker + KV 但数据互相独立）的聚合读数，四格 HUD 为 `PV` / `UV` / `在线` / `今日`（`todayUv`）。前端 `GET /api/stats` 纯读不计数，新会话才 `POST /api/hit`（body `{ vid }`，`localStorage` 随机 UUID，无 Cookie），快照带回 `heartbeat` 秒数后定时 `POST /api/ping` 续在线并在切回前台时补发；在线为 0 时圆点置灰停呼吸动画，封顶显示 `1000+`。带本地只读/预渲染/webdriver/会话去重四道防污染闸与 `sessionStorage` 60 秒缓存，统计域不可达时四格保留中性占位 `—` 并附提示，绝不写死或本地自增。仅采集聚合计数，不采集留言表单内容。
 - **GitHub Star**：概览区第二张卡主读 shields.io 服务端缓存 JSON（`img.shields.io/github/stars/<owner>/<repo>.json`，不占用访客 IP 的 GitHub 匿名配额），失败回落公开 GitHub API 的 `stargazers_count` 展示真实 Star 数，`sessionStorage` 30 分钟短缓存，两端都失败保留 `—` 并保留直达 Star 引导，绝不写死或本地自增。
 - **在线留言**：`#guestbook` 同步聚合 GitHub（`hongmaple0820/skills`）与 Gitee（`hongmaple/skills`）带 `[Guestbook]` 前缀的公开 Issues（单源失败隔离 + GitHub 403 Search API 自动回退）。
 

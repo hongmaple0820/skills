@@ -44,8 +44,8 @@
       en: { q: 'How does dual-host deployment to GitHub Pages and Cloudflare Pages work?', a: 'The isolated site/ directory deploys via pages.yml to GitHub Pages and deploy-cloudflare-pages.yml to Cloudflare Pages (bootstrapped via setup-secrets.cmd). Locally, deploy-site.mjs uses cf CLI by default unless a Wrangler config exists.' }
     },
     {
-      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '「概览」区静态卡通过 Vercount 公开计数接口（events.vercount.one -> cn.vercount.one 主备降级）异步展示本页浏览、全站访问与访客数；若两端均不可达则保持中性占位 —，绝不硬编码假数字或用 localStorage 自增伪造。全站访问按 hostname 计数，GitHub Pages 镜像共用 hongmaple0820.github.io。' },
-      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'A static card in the Overview section injects Vercount asynchronously with primary and fallback endpoints (events.vercount.one -> cn.vercount.one). If both endpoints are unreachable, counters stay cleanly at "—"—never hardcoded or forged via localStorage. Site PV/UV are hostname-keyed, so GitHub Pages mirrors sharing hongmaple0820.github.io share those counts.' }
+      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '「概览」区静态卡读取第一方多站点计数 Worker（stats.hongmaple.top，site=skills 独立账本）：GET /api/stats 纯读不计数、POST /api/hit 只计首次会话、POST /api/ping 只在页面上续在线（60s 心跳），展示 PV / UV / 在线 / 今日四格；接口不可达或字段缺失时保持中性占位 —，绝不硬编码假数字或用 localStorage 自增伪造。访客标识仅为本地随机 UUID（哈希后去重），无 Cookie、不采集个人信息。' },
+      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'The static card in the Overview reads our first-party multi-site counter Worker (stats.hongmaple.top, site=skills with an isolated ledger): GET /api/stats is read-only, POST /api/hit counts one visit per session, and POST /api/ping only renews presence with a 60s heartbeat, showing PV / UV / Online / Today. If the endpoint or a field is missing, values stay as a neutral "—"—never hardcoded or inflated via localStorage. Visitor ids are random local UUIDs hashed for dedupe, with no cookies and no personal data.' }
     },
     {
       zh: { q: '概览区的 GitHub Star 数是真实的吗？', a: '是。它主读 shields.io 服务端缓存的公开计数（不占用访客 IP 的 GitHub 匿名配额），失败回落 GitHub 公开 API 的 stargazers_count，并用 sessionStorage 做 30 分钟短缓存；两端都不可达时保留中性占位 —，不会写死数字或本地自增。如果项目帮你省了时间，点个 Star 能让更多人看到。' },
@@ -204,10 +204,11 @@
       qrMpCap: '公众号 · 鸿枫技术栈',
       pulseAria: '站点访问统计',
       pulseTag: '[ TELEMETRY · R10 ]',
-      pulsePagePv: '本页浏览',
-      pulseSitePv: '全站访问',
-      pulseSiteUv: '独立访客',
-      pulseSource: '统计由 Vercount 提供（仅展示聚合计数，不采集留言内容）',
+      pulsePv: 'PV',
+      pulseUv: 'UV',
+      pulseOnline: '在线',
+      pulseToday: '今日',
+      pulseSource: '第一方 Worker 聚合计数 · 无 Cookie · 不采集个人信息',
       pulseUnavailable: '统计服务暂时不可达，已降级保持中性占位 —',
       starAria: '在 GitHub 上为项目点亮 Star',
       starTag: '[ 社区 · GITHUB ]',
@@ -371,10 +372,11 @@
       qrMpCap: 'WeChat · 鸿枫技术栈',
       pulseAria: 'Site telemetry',
       pulseTag: '[ TELEMETRY · R10 ]',
-      pulsePagePv: 'Page Views',
-      pulseSitePv: 'Site Visits',
-      pulseSiteUv: 'Visitors',
-      pulseSource: 'Powered by Vercount (aggregate counts only; never captures form inputs)',
+      pulsePv: 'PV',
+      pulseUv: 'UV',
+      pulseOnline: 'Online',
+      pulseToday: 'Today',
+      pulseSource: 'First-party Worker aggregate counter · No cookies · No personal data collected',
       pulseUnavailable: 'Telemetry service unreachable; showing neutral placeholder —',
       starAria: 'Star this project on GitHub',
       starTag: '[ COMMUNITY · GITHUB ]',
@@ -441,6 +443,10 @@
     document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
       var k = el.getAttribute('data-i18n-aria');
       if (k && t[k]) el.setAttribute('aria-label', t[k]);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-title');
+      if (k && t[k]) el.setAttribute('title', t[k]);
     });
     var lBtn = document.getElementById('langToggle');
     if (lBtn) lBtn.textContent = lang === 'zh' ? 'EN' : '中文';
@@ -894,7 +900,7 @@
     }
   }
 
-  /* ===================== QR 灯箱 & Vercount 统计 ===================== */
+  /* ===================== QR 灯箱 & 第一方统计 / GitHub Star ===================== */
   function openLightbox(imgEl, captionText) {
     var lb = document.getElementById('qrLightbox');
     var lbImg = document.getElementById('qrLightboxImg');
@@ -914,55 +920,130 @@
     lb.setAttribute('aria-hidden', 'true');
   }
 
-  var VERC_PRIMARY = 'https://events.vercount.one/js';
-  var VERC_FALLBACK = 'https://cn.vercount.one/js';
+  /* 第一方多站点计数 Worker（stats.hongmaple.top，site=skills 独立账本）。
+     GET /api/stats 纯读不计数，POST /api/hit 才计数，POST /api/ping 只续在线（心跳）。
+     四项防污染闸（本地只读 / prerendering / webdriver / 会话只 hit 一次）+ 60s 缓存；
+     hit 失败退化纯 GET；都失败四格显示「—」，绝不编数字。 */
+  var TELEMETRY_API = 'https://stats.hongmaple.top';
+  var TELEMETRY_SITE = 'skills';
+  var TELEMETRY_CACHE_KEY = 'maple.skills.telemetry:v1';
+  var TELEMETRY_HIT_KEY = 'maple.skills.telemetry:hit';
+  var TELEMETRY_VID_KEY = 'maple.skills.vid';
+  var TELEMETRY_CACHE_TTL = 60 * 1000;
+  var telemetryPingTimer = null;
+  function telemetryVisitorId() {
+    try {
+      var vid = localStorage.getItem(TELEMETRY_VID_KEY);
+      if (!vid || !/^[A-Za-z0-9-]{8,64}$/.test(vid)) {
+        vid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(TELEMETRY_VID_KEY, vid);
+      }
+      return vid;
+    } catch (e) { return ''; }
+  }
+  function telemetryLocalPreview() {
+    if (!/^https?:$/.test(location.protocol)) return true;
+    return /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i.test(location.hostname);
+  }
+  function telemetryCanHit() {
+    if (telemetryLocalPreview()) return false;
+    if (document.prerendering) return false;
+    if (navigator.webdriver) return false;
+    return true;
+  }
+  function fetchTelemetry(mode) {
+    var base = TELEMETRY_API + '/api/' + mode + '?site=' + encodeURIComponent(TELEMETRY_SITE);
+    var opts = mode === 'stats'
+      ? { method: 'GET' }
+      : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ vid: telemetryVisitorId() }) };
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : 0;
+    return fetch(base, Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {})).then(function (r) {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (!r || !r.ok) return null;
+      return r.json();
+    }, function (e) {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      throw e;
+    }).then(function (j) {
+      if (!j || j.ok !== true) return null;
+      if (j.site !== TELEMETRY_SITE) return null;
+      return j;
+    }).catch(function () { return null; });
+  }
+  function paintTelemetry(v) {
+    var pulse = document.getElementById('sitePulse');
+    var set = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+    set('hud-telemetry-pv', v.pv);
+    set('hud-telemetry-uv', v.uv);
+    set('hud-telemetry-online', v.online);
+    set('hud-telemetry-today', v.today);
+    if (!pulse) return;
+    pulse.setAttribute('data-state', v.state);
+    pulse.setAttribute('data-online', v.live ? 'live' : 'idle');
+    if (v.state === 'offline') {
+      pulse.setAttribute('data-i18n-title', 'pulseUnavailable');
+      pulse.setAttribute('title', dict().pulseUnavailable);
+    } else {
+      pulse.removeAttribute('data-i18n-title');
+      pulse.removeAttribute('title');
+    }
+  }
+  function scheduleTelemetryPing(j) {
+    if (telemetryPingTimer) { clearInterval(telemetryPingTimer); telemetryPingTimer = null; }
+    // 老版 Worker 不回 heartbeat 字段：字段缺失 = 静默不启用心跳（向后兼容）
+    var hb = j && typeof j.heartbeat === 'number' && isFinite(j.heartbeat) ? j.heartbeat : 0;
+    if (hb < 15) return;
+    telemetryPingTimer = setInterval(function () {
+      if (document.visibilityState === 'hidden') return;
+      if (!telemetryCanHit()) return;
+      fetchTelemetry('ping');
+    }, Math.max(15, hb) * 1000);
+  }
   function bindSitePulse() {
     var pulse = document.getElementById('sitePulse');
     if (!pulse) return;
-    var counters = [
-      document.getElementById('vercount_value_page_pv'),
-      document.getElementById('vercount_value_site_pv'),
-      document.getElementById('vercount_value_site_uv')
-    ];
-    var loaded = false;
-    var timer = null;
-    function markLoaded() {
-      if (loaded) return;
-      loaded = true;
-      if (timer) { clearTimeout(timer); timer = null; }
-      pulse.classList.remove('is-unavailable');
-      pulse.removeAttribute('title');
-    }
-    function markFailed() {
-      if (loaded) return;
-      pulse.classList.add('is-unavailable');
-      pulse.setAttribute('title', dict().pulseUnavailable);
-    }
-    if (typeof MutationObserver !== 'undefined') {
-      var obs = new MutationObserver(function () {
-        for (var i = 0; i < counters.length; i += 1) {
-          if (counters[i] && counters[i].textContent && counters[i].textContent !== '—') {
-            markLoaded();
-            obs.disconnect();
-            break;
-          }
-        }
+    var num = function (n) { return typeof n === 'number' && isFinite(n) && n >= 0 ? String(n) : '—'; };
+    function paintStats(j, state) {
+      var online = j && typeof j.online === 'number' && isFinite(j.online) && j.online >= 0 ? j.online : null;
+      paintTelemetry({
+        pv: num(j && j.pv),
+        uv: num(j && j.uv),
+        online: online == null ? '—' : (j && j.onlineCapped === true ? '1000+' : String(online)),
+        today: num(j && j.todayUv),
+        live: online != null && online > 0,
+        state: state
       });
-      counters.forEach(function (n) { if (n) obs.observe(n, { childList: true, characterData: true, subtree: true }); });
     }
-    function inject(src, next) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.async = true;
-      s.onerror = function () { s.remove(); next(); };
-      document.head.appendChild(s);
+    paintStats(null, 'loading');
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(TELEMETRY_CACHE_KEY) || 'null');
+      if (cached && Date.now() - cached.at < TELEMETRY_CACHE_TTL && cached.data) {
+        paintStats(cached.data, 'ready');
+        scheduleTelemetryPing(cached.data);
+        return;
+      }
+    } catch (e) { /* sessionStorage 不可用时忽略 */ }
+    var hit = telemetryCanHit();
+    if (hit) {
+      try { if (sessionStorage.getItem(TELEMETRY_HIT_KEY)) hit = false; } catch (e) { /* ignore */ }
     }
-    timer = setTimeout(function () { if (!loaded) markFailed(); }, 9000);
-    inject(VERC_PRIMARY, function () {
-      inject(VERC_FALLBACK, function () {
-        if (timer) { clearTimeout(timer); timer = null; }
-        markFailed();
-      });
+    fetchTelemetry(hit ? 'hit' : 'stats').then(function (j) {
+      if (hit && j) { try { sessionStorage.setItem(TELEMETRY_HIT_KEY, '1'); } catch (e) { /* ignore */ } }
+      if (!j && hit) return fetchTelemetry('stats');
+      return j;
+    }).then(function (j) {
+      if (!j) { paintStats(null, 'offline'); return; }
+      paintStats(j, 'ready');
+      scheduleTelemetryPing(j);
+      try { sessionStorage.setItem(TELEMETRY_CACHE_KEY, JSON.stringify({ at: Date.now(), data: j })); } catch (e) { /* ignore */ }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !telemetryPingTimer) return;
+      if (!telemetryCanHit()) return;
+      fetchTelemetry('ping');
     });
   }
 

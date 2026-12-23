@@ -30,7 +30,7 @@ Maple Skills is a standalone zero-dependency skill & audit suite packaged as `@h
 ---
 
 ### 3. 运行时是否需要联网或 LLM API Key？ / Does it require internet access or API keys?
-**Agent Skills 插件包与所有静态门禁脚本 100% 离线零依赖运行**（只需 Node.js `>= 18`），不上传代码也不需要任何 API Key。仅在执行 GitHub Release / GitHub Pages / Cloudflare Pages 线上发布或浏览器访问外部 API（Milestones / 留言板 / Vercount）时才发起公开网络请求。
+**Agent Skills 插件包与所有静态门禁脚本 100% 离线零依赖运行**（只需 Node.js `>= 18`），不上传代码也不需要任何 API Key。仅在执行 GitHub Release / GitHub Pages / Cloudflare Pages 线上发布或浏览器访问外部 API（Milestones / 留言板 / 第一方统计 Worker `stats.hongmaple.top`）时才发起公开网络请求。
 
 The plugin, CLI (`doctor`/`discover`/`install`), and all static audit scripts work 100% offline with zero npm dependencies and zero API keys required. Network access is only used during remote release/deploy commands or optional client-side mirrors on the website.
 

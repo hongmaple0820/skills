@@ -247,12 +247,18 @@ export function runReleaseSurfaceAudit(root) {
     const lazyQr = /<img\b[^>]*?(?:wechat|wxPay|zfb|qr|赞赏|公众号)[^>]*?loading=["']lazy["']|<img\b[^>]*?loading=["']lazy["'][^>]*?(?:wechat|wxPay|zfb|qr|赞赏|公众号)/i.test(siteHtml);
     const expectedAnchors = ['learn', 'roadmap', 'changelog', 'faq', 'guestbook', 'community'];
     const missingAnchors = expectedAnchors.filter(a => !new RegExp(`id=["']${a}["']|href=["']#${a}["']`, 'i').test(siteHtml));
-    const missingIds = ['sitePulse', 'vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv', 'docViewer']
+    const firstPartyTelemetry = siteJs.includes('stats.hongmaple.top') &&
+      siteJs.includes('/api/hit') && siteJs.includes('/api/ping') && siteJs.includes('?site=');
+    const legacyVercount = siteJs.includes('events.vercount.one/js') && siteJs.includes('cn.vercount.one/js');
+    const requiredTelemetryIds = firstPartyTelemetry
+      ? ['hud-telemetry-pv', 'hud-telemetry-uv', 'hud-telemetry-online', 'hud-telemetry-today']
+      : ['vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv'];
+    const missingIds = ['sitePulse', ...requiredTelemetryIds, 'docViewer']
       .filter(id => !new RegExp(`id=["']${id}["']`).test(siteHtml));
     const missingContracts = [];
     if (!/name=["']gbTarget["']/.test(siteHtml)) missingContracts.push('缺少留言板平台选择器 (name="gbTarget")');
-    if (!siteJs.includes('events.vercount.one/js') || !siteJs.includes('cn.vercount.one/js')) {
-      missingContracts.push('site.js 缺少 Vercount 主备双端点 (events.vercount.one/js + cn.vercount.one/js)');
+    if (!firstPartyTelemetry && !legacyVercount) {
+      missingContracts.push('site.js 缺少访问统计契约（第一方 Worker: stats.hongmaple.top + /api/hit + /api/ping + ?site=，或 Vercount 主备双端点）');
     }
     if (!siteJs.includes('/search/issues') || !siteJs.includes('gitee.com/api/v5/repos/')) {
       missingContracts.push('site.js 缺少 GitHub Search 回退或 Gitee Issues 聚合端点');
@@ -271,7 +277,7 @@ export function runReleaseSurfaceAudit(root) {
       'R3/R5/R10 官网 DOM 契约、统计、留言板与站内阅读器',
       siteIssues.length === 0,
       dupIds.length || lazyQr || missingIds.length || missingContracts.length ? 'error' : 'warn',
-      siteIssues.length ? siteIssues.join('；') : `${siteDirRel}/index.html 无重复 id、二维码未懒加载、6 锚点与 Vercount/留言板/阅读器齐全`
+      siteIssues.length ? siteIssues.join('；') : `${siteDirRel}/index.html 无重复 id、二维码未懒加载、6 锚点与访问统计/留言板/阅读器齐全`
     );
   } else {
     add('r3-r10-docs-site', 'R3/R5/R10 官网 DOM 契约、统计、留言板与站内阅读器', true, 'info', '无 site/index.html 或 docs/index.html（跳过）');

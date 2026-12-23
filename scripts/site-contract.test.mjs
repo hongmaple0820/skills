@@ -29,7 +29,7 @@ test('site/index.html has unique DOM IDs, official icon, non-lazy QRs, and requi
 
   for (const requiredId of [
     'overview', 'install', 'catalog', 'learn', 'roadmap', 'changelog', 'faq', 'guestbook', 'community',
-    'sitePulse', 'vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv',
+    'sitePulse', 'hud-telemetry-pv', 'hud-telemetry-uv', 'hud-telemetry-online', 'hud-telemetry-today',
     'docViewer', 'qrLightbox', 'jumpTop', 'jumpBottom',
   ]) {
     assert.ok(html.includes(`id="${requiredId}"`), `Missing required element #${requiredId}`);
@@ -46,16 +46,30 @@ test('telemetry and star counters are static cards in the overview section', () 
   const css = fs.readFileSync(path.join(ROOT, 'site', 'site.css'), 'utf8');
   const overview = /<section id="overview"[\s\S]*?<\/section>/.exec(html);
   assert.ok(overview, 'Missing #overview section');
-  for (const id of ['sitePulse', 'starPulse', 'ghStars']) {
+  for (const id of ['sitePulse', 'starPulse', 'ghStars', 'hud-telemetry-pv', 'hud-telemetry-uv', 'hud-telemetry-online', 'hud-telemetry-today']) {
     assert.ok(overview[0].includes(`id="${id}"`), `#${id} must live inside #overview`);
   }
   const footer = /<footer\b[^>]*>[\s\S]*?<\/footer>/.exec(html);
   assert.ok(footer, 'Missing site footer');
   assert.equal(footer[0].includes('id="sitePulse"'), false, '#sitePulse must not live inside the footer');
   assert.match(html, /id="sitePulse" class="site-pulse pulse-overview"/, '#sitePulse must be a static overview card');
+  assert.match(overview[0], /id="sitePulse"[^>]*data-state="loading"[^>]*data-online="idle"/, '#sitePulse must start in loading/idle state');
+  assert.ok(overview[0].includes('class="online-dot"'), 'HUD must include the online status dot');
   assert.equal(/\.site-pulse\.site-hud\s*\{/.test(css), false, 'floating HUD styles must be removed');
   assert.match(css, /\.site-pulse\.pulse-overview,\s*\.star-pulse\s*\{[^}]*border/, 'overview cards must be statically styled');
+  assert.match(css, /\.site-pulse\[data-online="live"\]\s+\.online-dot/, 'online dot must have a live state style');
+  assert.match(css, /\.site-pulse\[data-online="idle"\]\s+\.online-dot/, 'online dot must have an idle (gray, no animation) state style');
   const js = fs.readFileSync(path.join(ROOT, 'site', 'site.js'), 'utf8');
+  assert.ok(js.includes('https://stats.hongmaple.top'), 'Site telemetry must read from the first-party stats Worker');
+  assert.ok(js.includes("TELEMETRY_SITE = 'skills'"), 'Telemetry must be scoped to the skills site ledger');
+  assert.ok(js.includes("'/api/' + mode"), 'Telemetry must build stats/hit/ping endpoints dynamically');
+  assert.match(js, /hit \? 'hit' : 'stats'/, 'Telemetry must issue POST /api/hit for new sessions and fall back to GET /api/stats');
+  assert.ok(js.includes("fetchTelemetry('ping')"), 'Telemetry must support heartbeat POST /api/ping');
+  assert.ok(js.includes('j.site !== TELEMETRY_SITE'), 'Client must validate the returned site ledger');
+  assert.ok(js.includes('onlineCapped'), 'Client must render capped online counts as 1000+');
+  assert.match(js, /setAttribute\('data-online'/, 'Online dot must reflect live/idle state');
+  assert.match(js, /setAttribute\('data-state'/, 'HUD must reflect loading/ready/offline state');
+  assert.equal(/vercount/i.test(js) || /vercount_value_/i.test(html), false, 'Legacy Vercount script must be fully removed');
   assert.ok(js.includes('img.shields.io/github/stars/'), 'Star count must primarily use shields.io server-cached JSON (GitHub anonymous API is rate-limited)');
   assert.ok(js.includes('api.github.com/repos/'), 'Star count must fall back to the public GitHub API');
 });

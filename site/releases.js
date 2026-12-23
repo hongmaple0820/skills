@@ -4,7 +4,7 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.5',
+  current: '1.2.6',
   lastUpdated: '2026-12-23',
   roadmap: {
     now: [
@@ -76,10 +76,34 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
-      version: '1.2.5',
+      version: '1.2.6',
       date: '2026-12-23',
       zh: {
         tag: '当前版本',
+        added: [
+          '官网概览区 HUD 接入第一方统计 Worker（stats.hongmaple.top，?site=skills）：四格读数 PV / UV / 在线 / 今日，在线灯为 0 时置灰停动画、封顶显示 1000+；新会话 POST /api/hit、按 heartbeat 定时 POST /api/ping 续在线并支持切回前台补发，本地预览 / 预渲染 / 无头 / 同会话四道闸防污染，统计域不可达四格降级为 —，彻底移除 Vercount 脚本。',
+          'release-surface-audit 的 R10 统计契约同时支持第一方 Worker 四格 HUD 与传统 Vercount 两套实现，并在 skill 参考文档写明契约与门禁口径。',
+        ],
+        changed: [
+          'open-source-release-surface 升至 v1.5.1（site-and-docs.md 同步第一方计数 Worker 与审计双契约）。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'Portal overview HUD now reads the first-party stats Worker (stats.hongmaple.top, ?site=skills) with four cells: PV / UV / Online / Today. The online dot stays gray without animation at 0 and capped counts render as 1000+; new sessions POST /api/hit, heartbeat POST /api/ping keeps presence alive (also re-sent when returning to the foreground), four guardrails (local preview / prerendering / headless / once per session) prevent pollution, and all cells degrade to — when the Worker is unreachable. Legacy Vercount script removed.',
+          'release-surface-audit R10 telemetry contract now accepts both the first-party Worker four-cell HUD and legacy Vercount, with the contract and gate scope documented in the skill reference.',
+        ],
+        changed: [
+          'Bumped open-source-release-surface to v1.5.1 (site-and-docs.md synced with first-party Worker and dual-contract audit).',
+        ],
+      },
+    },
+    {
+      version: '1.2.5',
+      date: '2026-12-23',
+      zh: {
+        tag: '稳定版',
         added: [
           'fe-design-discipline 新增「双语内容驱动折叠与 i18n 溢出防线（英文长文案）」：固定 px 断点反例、按内容实测折叠（nav.scrollWidth > nav.clientWidth，resize / fonts.ready / 语言切换后重测）、flex 收缩与断行防线、双语浏览器门禁矩阵（en/zh × 1440/1120/900/620/390 + 动态切换）。',
           '反模式清单新增 3 条（双语导航只靠固定 px 断点折叠 / i18n 子项无收缩断行路径 / 只测中文或只测桌面）与 Playwright 验收第 9 条「双语 i18n 布局实测」。',
@@ -90,7 +114,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         added: [
           'fe-design-discipline adds bilingual content-driven nav collapse and long-copy overflow defense: fixed-px breakpoint counterexample, content-measured collapse (nav.scrollWidth > nav.clientWidth, re-measured on resize / fonts.ready / language switch), flex shrink and wrapping defenses, and a bilingual browser gate matrix (en/zh x 1440/1120/900/620/390 plus dynamic switch).',
           'Anti-patterns adds 3 entries (fixed-px nav collapse only / no shrink-wrap path for i18n flex items / testing only zh or desktop) and Playwright QA step 9 for bilingual i18n layout.',

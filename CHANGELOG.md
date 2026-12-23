@@ -3,6 +3,17 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.6 - 2026-12-23
+
+### Added / 新增
+
+- **官网 HUD 接入第一方统计 Worker 在线人数**：`site/` 概览区统计卡由 Vercount 三格（本页浏览 / 全站访问 / 独立访客）改造为第一方四格 HUD（`PV` / `UV` / `在线` / `今日`，`online-dot` 在线灯）；接入共享 Worker `stats.hongmaple.top` 的 `skills` 站点账本（`?site=skills`，已加入 Worker `SITES` 白名单与主站/GitHub Pages 镜像 CORS origin）。前端 `GET /api/stats` 纯读、新会话 `POST /api/hit`（`localStorage` 随机 UUID，无 Cookie）、按快照 `heartbeat` 秒数定时 `POST /api/ping` 并在 `visibilitychange` 回前台补发（老 Worker 无 `heartbeat` 字段时静默跳过）；四项防污染闸（本地只读 / prerendering / webdriver / 会话只去重一次）+ 60 秒 `sessionStorage` 缓存；在线为 0 时 `data-online="idle"` 圆点置灰停呼吸动画，`onlineCapped` 封顶显示 `1000+`，统计域不可达四格保留中性占位 `—` 并带可随语言切换的 `title` 提示，绝不写死或自增。彻底移除 Vercount 脚本注入与 MutationObserver。
+- **R10 统计契约门禁升级**：`open-source-release-surface` 的 `release-surface-audit.mjs` `r3-r10-docs-site` 同时支持第一方 Worker 契约（`stats.hongmaple.top` + `/api/hit` + `/api/ping` + `?site=`，四格 HUD id）与传统 Vercount 契约（主备双端点 + `vercount_value_*`）；`scripts/site-contract.test.mjs` 收紧为该站必须第一方（断言四格 id、`TELEMETRY_SITE='skills'`、hit/ping、`onlineCapped`、`data-online`/`data-state`、无 Vercount 残留）；README / `.github/README.md` / FAQ 与站内预渲染文档同步。
+
+### Changed / 变更
+
+- **技能升级**：`open-source-release-surface` 升至 `v1.5.1`（`references/site-and-docs.md` 同步第一方计数 Worker 与审计两套契约说明）；`@hongmaple0820/maple-skills` 升至 `1.2.6`。
+
 ## 1.2.5 - 2026-12-23
 
 ### Added / 新增
