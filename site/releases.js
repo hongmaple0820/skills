@@ -4,8 +4,8 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.6',
-  lastUpdated: '2026-12-23',
+  current: '1.2.8',
+  lastUpdated: '2026-12-24',
   roadmap: {
     now: [
       {
@@ -76,10 +76,50 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
+      version: '1.2.8',
+      date: '2026-12-24',
+      zh: {
+        tag: '当前版本',
+        changed: [
+          'ops-telemetry-and-hygiene 规范落参「双源分项」：已有 Vercount 的项目保留浏览三项，只把在线格交给第一方统计 Worker；两套状态独立降级、分开置灰、各自可随语言切换的不可用提示，Worker 读数不得混写进浏览格。',
+          'open-source-release-surface 升级提示词模板升至 v2.13（R10 增补双源分项混合形态与方案表），参考文档同步；adopt-stats-worker 提示词支持纯第一方 / 双源分项两种计数形态。',
+          'ops-telemetry-and-hygiene 升至 v1.2.1、open-source-release-surface 升至 v1.5.3。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        changed: [
+          'ops-telemetry-and-hygiene codifies the dual-source split: sites already on Vercount keep the three view metrics and hand only the online cell to the first-party Worker, with independent states, dimming, bilingual unavailable tooltips and zero cross-writing into view cells.',
+          'open-source-release-surface upgrade prompt advances to v2.13 (R10 hybrid shape plus comparison table row) with matching reference docs; the adopt-stats-worker prompt now supports pure-first-party and dual-source modes.',
+          'Bumped ops-telemetry-and-hygiene to v1.2.1 and open-source-release-surface to v1.5.3.',
+        ],
+      },
+    },
+    {
+      version: '1.2.7',
+      date: '2026-12-24',
+      zh: {
+        tag: '稳定版',
+        changed: [
+          '官网概览区 HUD 改为双源分项：本页浏览 / 全站访问 / 独立访客继续由 Vercount 提供（主备端点自动降级），在线人数由第一方统计 Worker（stats.hongmaple.top?site=skills）提供；两套来源状态独立，各自不可达时只置灰自己的读数并给出提示。',
+          'release-surface-audit 的 R10 统计契约支持混合形态（Vercount 浏览 + Worker 在线），site-contract 断言两套来源同时存在且 Worker 只绘制在线格。',
+          'open-source-release-surface 升至 v1.5.2。',
+        ],
+      },
+      en: {
+        tag: 'Stable',
+        changed: [
+          'Overview HUD now splits metrics by source: Page Views / Site Visits / Visitors stay on Vercount (primary + fallback endpoints), while Online presence comes from the first-party stats Worker (stats.hongmaple.top?site=skills). Each source degrades independently, dimming and hinting only its own cells.',
+          'release-surface-audit R10 telemetry contract supports the hybrid shape (Vercount views + Worker online); site-contract asserts both sources coexist and only the online cell is painted by the Worker.',
+          'Bumped open-source-release-surface to v1.5.2.',
+        ],
+      },
+    },
+    {
       version: '1.2.6',
       date: '2026-12-23',
       zh: {
-        tag: '当前版本',
+        tag: '稳定版',
         added: [
           '官网概览区 HUD 接入第一方统计 Worker（stats.hongmaple.top，?site=skills）：四格读数 PV / UV / 在线 / 今日，在线灯为 0 时置灰停动画、封顶显示 1000+；新会话 POST /api/hit、按 heartbeat 定时 POST /api/ping 续在线并支持切回前台补发，本地预览 / 预渲染 / 无头 / 同会话四道闸防污染，统计域不可达四格降级为 —，彻底移除 Vercount 脚本。',
           'release-surface-audit 的 R10 统计契约同时支持第一方 Worker 四格 HUD 与传统 Vercount 两套实现，并在 skill 参考文档写明契约与门禁口径。',
@@ -89,7 +129,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         added: [
           'Portal overview HUD now reads the first-party stats Worker (stats.hongmaple.top, ?site=skills) with four cells: PV / UV / Online / Today. The online dot stays gray without animation at 0 and capped counts render as 1000+; new sessions POST /api/hit, heartbeat POST /api/ping keeps presence alive (also re-sent when returning to the foreground), four guardrails (local preview / prerendering / headless / once per session) prevent pollution, and all cells degrade to — when the Worker is unreachable. Legacy Vercount script removed.',
           'release-surface-audit R10 telemetry contract now accepts both the first-party Worker four-cell HUD and legacy Vercount, with the contract and gate scope documented in the skill reference.',

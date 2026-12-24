@@ -310,7 +310,7 @@ a { color: inherit; }
 .star-tag { color: var(--accent); }
 .pulse-stats { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; align-items: baseline; gap: 6px 10px; }
 .pulse-stat { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; min-width: 0; }
-.pulse-stat.pulse-today { grid-column: 1 / -1; justify-self: start; }
+.pulse-stat.pulse-uv { grid-column: 1 / -1; justify-self: start; }
 .pulse-label, .star-label { color: var(--ink-faint); }
 .pulse-value { min-width: 2ch; font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.9rem; line-height: 1.15; color: var(--accent); }
 .online-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; align-self: center; background: var(--ink-faint); flex: none; }
@@ -318,7 +318,8 @@ a { color: inherit; }
 .site-pulse[data-online="idle"] .online-dot { background: var(--ink-faint); animation: none; }
 @keyframes pulse-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .site-pulse[data-online="live"] .online-dot { animation: none; } }
-.site-pulse[data-state="offline"] .pulse-value, .site-pulse[data-state="loading"] .pulse-value { color: var(--ink-faint); }
+.site-pulse[data-vercount="offline"] .pulse-vercount .pulse-value, .site-pulse[data-vercount="loading"] .pulse-vercount .pulse-value { color: var(--ink-faint); }
+.site-pulse[data-state="offline"] #hud-telemetry-online, .site-pulse[data-state="loading"] #hud-telemetry-online { color: var(--ink-faint); }
 .pulse-src { align-self: flex-start; font-size: 0.68rem; line-height: 1.3; color: var(--ink-soft); }
 .star-main { display: flex; align-items: baseline; gap: 8px; }
 .star-value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.35rem; line-height: 1; color: var(--accent); }

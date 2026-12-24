@@ -23,7 +23,7 @@ Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root READM
 
 ## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (10 Core Skills)
 
-Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
+Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.8`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
 
 | Skill ID | Category | Focus | Audit Script |
 | :--- | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ python -m pytest tests -q
 
 ## Telemetry & Guestbook Architecture (R10)
 
-- **Site Telemetry:** The static portal shows first-party **aggregate counters** in a static card in the Overview section, served by the shared stats Worker (`stats.hongmaple.top`, ledger scoped with `?site=skills`; read-only `GET /api/stats`, `POST /api/hit` once per session, `POST /api/ping` heartbeat to keep presence alive). The four-cell HUD shows `PV`, `UV`, `Online` and `Today` (`todayUv`); the online dot only pulses when someone is online, capped counts render as `1000+`, all values degrade cleanly to `—` when the Worker is unreachable, and no hardcoded counters, cookies or `localStorage` inflation are used.
+- **Site Telemetry:** The static Overview card splits each metric by source. **Page views / site visits / visitors** stay on **Vercount** (legacy-compatible `vercount_value_page_pv/site_pv/site_uv` spans, async script injection with primary `events.vercount.one/js` -> fallback `cn.vercount.one/js`, degrading those cells to `—` when both are unreachable). **Online presence** comes from the shared first-party stats Worker (`stats.hongmaple.top`, ledger scoped with `?site=skills`; read-only `GET /api/stats`, `POST /api/hit` once per session, `POST /api/ping` heartbeat to keep presence alive). The online dot only pulses when someone is online, capped counts render as `1000+`, only the online cell degrades to `—` when the Worker is unreachable, and no hardcoded counters, cookies or `localStorage` inflation are used.
 - **GitHub Stars:** A second Overview card reads the real count primarily from shields.io's server-cached JSON (`img.shields.io/github/stars/<owner>/<repo>.json`, which does not consume the visitor IP's GitHub anonymous quota), falling back to the public GitHub API `stargazers_count`, with a 30-minute `sessionStorage` cache; when both fail it keeps `—` and the direct Star CTA instead of faking numbers.
 - **Guestbook:** Aggregates real public `[Guestbook]` issues across GitHub (`hongmaple0820/skills`) and Gitee (`hongmaple/skills`) with single-source failure isolation and GitHub 403 Search API fallback.
 

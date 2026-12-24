@@ -17,7 +17,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "常见问题解答（FAQ）",
       "titleEn": "Frequently Asked Questions",
       "file": "FAQ.md",
-      "hash": "6bfb57d80e37"
+      "hash": "978780b294ee"
     },
     {
       "slug": "skills-index",
@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "f58cf951fe76"
+      "hash": "9905b4c8e989"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "bf3c6e3daea9"
+      "hash": "11d5524d1476"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "8a83943bf1c0"
+      "hash": "0912274a0b5b"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "3ad13434d957"
+      "hash": "584321ee86d4"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "4dbf89c603be"
+      "hash": "06e879ec269b"
     },
     {
       "slug": "roadmap",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "8debcf6d31eb"
+      "hash": "b71b1675cfa2"
     },
     {
       "slug": "license",
@@ -119,9 +119,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-open-source-release-surface",
       "group": "skills",
       "title": "open-source-release-surface · 开源发布面 R1–R12 升级与门禁审计",
-      "titleEn": "open-source-release-surface (v1.5.1)",
+      "titleEn": "open-source-release-surface (v1.5.3)",
       "file": "packages/agent-skills/skills/open-source-release-surface/SKILL.md",
-      "hash": "b5fa84c24b90"
+      "hash": "056893d98f4f"
     },
     {
       "slug": "skill-multi-provider-architect",
@@ -167,9 +167,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-ops-telemetry-and-hygiene",
       "group": "skills",
       "title": "ops-telemetry-and-hygiene · 全端数据统计、可观测性与生产运维清理",
-      "titleEn": "ops-telemetry-and-hygiene (v1.2.0)",
+      "titleEn": "ops-telemetry-and-hygiene (v1.2.1)",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md",
-      "hash": "3d287876672e"
+      "hash": "f8ee650c6898"
     }
   ],
   "catalog": [
@@ -244,7 +244,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.5.1",
+      "version": "1.5.3",
       "category": "release",
       "title": "开源发布面 R1–R12 升级与门禁审计",
       "enTitle": "Open Source Release Surface",
@@ -396,7 +396,7 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "ops-telemetry-and-hygiene",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "category": "operations",
       "title": "全端数据统计、可观测性与生产运维清理",
       "enTitle": "Ops Telemetry And Hygiene",

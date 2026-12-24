@@ -72,7 +72,7 @@
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.5.1",
+      "version": "1.5.3",
       "status": "active",
       "category": "release",
       "title": "开源发布面 R1–R12 升级与门禁审计",
@@ -214,7 +214,7 @@
     },
     {
       "id": "ops-telemetry-and-hygiene",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "active",
       "category": "operations",
       "title": "全端数据统计、可观测性与生产运维清理",

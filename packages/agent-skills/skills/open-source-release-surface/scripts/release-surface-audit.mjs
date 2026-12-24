@@ -247,18 +247,31 @@ export function runReleaseSurfaceAudit(root) {
     const lazyQr = /<img\b[^>]*?(?:wechat|wxPay|zfb|qr|赞赏|公众号)[^>]*?loading=["']lazy["']|<img\b[^>]*?loading=["']lazy["'][^>]*?(?:wechat|wxPay|zfb|qr|赞赏|公众号)/i.test(siteHtml);
     const expectedAnchors = ['learn', 'roadmap', 'changelog', 'faq', 'guestbook', 'community'];
     const missingAnchors = expectedAnchors.filter(a => !new RegExp(`id=["']${a}["']|href=["']#${a}["']`, 'i').test(siteHtml));
+    const hasId = (id) => new RegExp(`id=["']${id}["']`).test(siteHtml);
+    const vercountIds = ['vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv'];
+    const fullHudIds = ['hud-telemetry-pv', 'hud-telemetry-uv', 'hud-telemetry-online'];
     const firstPartyTelemetry = siteJs.includes('stats.hongmaple.top') &&
       siteJs.includes('/api/hit') && siteJs.includes('/api/ping') && siteJs.includes('?site=');
     const legacyVercount = siteJs.includes('events.vercount.one/js') && siteJs.includes('cn.vercount.one/js');
-    const requiredTelemetryIds = firstPartyTelemetry
-      ? ['hud-telemetry-pv', 'hud-telemetry-uv', 'hud-telemetry-online', 'hud-telemetry-today']
-      : ['vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv'];
+    const hasFullHud = fullHudIds.every(hasId);
+    const hasOnlineId = hasId('hud-telemetry-online');
+    const hasVercountIds = vercountIds.every(hasId);
+    // 支持三种统计形态：① 纯第一方四格 HUD；② 纯 Vercount 浏览读数；③ 混合（Vercount 浏览 + Worker 在线）
+    const hybridTelemetry = firstPartyTelemetry && legacyVercount && hasOnlineId && hasVercountIds && !hasId('hud-telemetry-pv');
+    const requiredTelemetryIds = hybridTelemetry
+      ? ['hud-telemetry-online', ...vercountIds]
+      : (firstPartyTelemetry && hasFullHud)
+        ? fullHudIds
+        : legacyVercount
+          ? vercountIds
+          : ['hud-telemetry-online'];
     const missingIds = ['sitePulse', ...requiredTelemetryIds, 'docViewer']
-      .filter(id => !new RegExp(`id=["']${id}["']`).test(siteHtml));
+      .filter(id => !hasId(id));
     const missingContracts = [];
     if (!/name=["']gbTarget["']/.test(siteHtml)) missingContracts.push('缺少留言板平台选择器 (name="gbTarget")');
-    if (!firstPartyTelemetry && !legacyVercount) {
-      missingContracts.push('site.js 缺少访问统计契约（第一方 Worker: stats.hongmaple.top + /api/hit + /api/ping + ?site=，或 Vercount 主备双端点）');
+    const telemetryContractOk = (firstPartyTelemetry && hasOnlineId) || (legacyVercount && hasVercountIds);
+    if (!telemetryContractOk) {
+      missingContracts.push('site.js 缺少访问统计契约（第一方 Worker: stats.hongmaple.top + /api/hit + /api/ping + ?site= 且 HTML 含 hud-telemetry-online；Vercount 主备双端点且 HTML 含 vercount_value_* span；或两者混合）');
     }
     if (!siteJs.includes('/search/issues') || !siteJs.includes('gitee.com/api/v5/repos/')) {
       missingContracts.push('site.js 缺少 GitHub Search 回退或 Gitee Issues 聚合端点');

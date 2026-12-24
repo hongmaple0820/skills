@@ -3,6 +3,22 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.8 - 2026-12-24
+
+### Changed / 变更
+
+- **技能规范落参双源分项（Vercount 浏览 + 第一方 Worker 在线）**：`ops-telemetry-and-hygiene` 的 `references/self-hosted-stats-worker.md` 新增 §7.1——规定 `data-vercount` / `data-state` 双状态 + `data-online="idle|live"`、CSS 分开置灰、两条中英成对不可用 `title`、Worker 只写 `hud-telemetry-online` 且禁止 `hud-telemetry-pv/uv/today` 回流、`paintTelemetry` 不得混写 Vercount 格、脚注双源披露；§10 踩坑表新增混合形态相关 3 条，§12/§13 改为「纯第一方 / 双源分项」二选一而非一律删 Vercount。`references/analytics-web-and-app.md` §1.1/§1.2 同步双源分项路线；`templates/adopt-stats-worker-prompt.md` 变体 A 新增「混合模式」与「计数形态」参数并修正四格 / 铁律口径（纯第一方才禁第三方脚本）；`SKILL.md` 铁律第 1 条形与参考表同步。
+- **R10 模板与参考文档同步**：`open-source-release-surface` 的 `templates/upgrade-prompt.md` 升至 **v2.13**（R10 新增双源分项混合形态说明、四方案表补「②+③ 混合（双源分项）」行）；`references/site-and-docs.md` 方案列表补 ②+③ 双源分项；`SKILL.md` 引用同步 v2.13。
+- **技能升级**：`ops-telemetry-and-hygiene` 升至 `v1.2.1`、`open-source-release-surface` 升至 `v1.5.3`；`@hongmaple0820/maple-skills` 升至 `1.2.8`。
+
+## 1.2.7 - 2026-12-24
+
+### Changed / 变更
+
+- **官网 HUD 改回双源分项（Vercount + 第一方 Worker 都保留）**：`site/` 概览区统计卡恢复 Vercount 三项浏览读数（本页浏览 `vercount_value_page_pv` / 全站访问 `vercount_value_site_pv` / 独立访客 `vercount_value_site_uv`，主备端点 `events.vercount.one/js` → `cn.vercount.one/js` + MutationObserver 判定就绪），只把「在线」一格交给第一方计数 Worker（`stats.hongmaple.top?site=skills`：`POST /api/hit` 登记在线、`heartbeat` 驱动 `POST /api/ping` 续在线、在线 0 置灰停呼吸、封顶 `1000+`、四道防污染闸 + 60s 缓存）；两套来源状态独立（`data-vercount` 管 Vercount 三项、`data-state`/`data-online` 管在线），任一来源不可达只置灰并提示自己负责的读数，互不抹零；页脚来源文案与 FAQ 同步说明「浏览由 Vercount 提供 · 在线由第一方 Worker 统计」。
+- **R10 统计审计契约支持混合形态**：`release-surface-audit.mjs` 的 `r3-r10-docs-site` 识别三种形态——纯第一方 HUD / 纯 Vercount / 混合（Vercount 浏览 + `hud-telemetry-online` 在线）；`site-contract.test.mjs` 断言两套来源同时存在且 Worker 只绘制在线格；`references/site-and-docs.md` 同步混合契约说明。
+- **技能升级**：`open-source-release-surface` 升至 `v1.5.2`；`@hongmaple0820/maple-skills` 升至 `1.2.7`。
+
 ## 1.2.6 - 2026-12-23
 
 ### Added / 新增
