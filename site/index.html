@@ -6,7 +6,7 @@
   <title>Maple Skills · 可执行工程技能库与双宿主治理插件</title>
   <meta name="description" content="零 npm 依赖的 agentskills.io/v1 工程技能库（10 个核心技能）：覆盖全流程开发、电脑控制与 E2E、反 MAST 多 Agent 编排、去 AI 味前端、企业级后端、全端统计运维、R1-R12 开源发布面与双托管自动部署。" />
   <link rel="icon" type="image/svg+xml" href="assets/maple-skills-icon.svg" />
-  <link rel="stylesheet" href="site.css?v=20261223c" />
+  <link rel="stylesheet" href="site.css?v=20261224a" />
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">跳到主要内容</a>
@@ -87,24 +87,24 @@
               <span class="pulse-tag mono" data-i18n="pulseTag">[ TELEMETRY · R10 ]</span>
               <div class="pulse-stats">
                 <span class="pulse-stat pulse-vercount">
-                  <span class="pulse-label" data-i18n="pulsePagePv">本页浏览</span>
-                  <span id="vercount_value_page_pv" class="pulse-value">—</span>
-                </span>
-                <span class="pulse-stat pulse-vercount">
                   <span class="pulse-label" data-i18n="pulseSitePv">全站访问</span>
                   <span id="vercount_value_site_pv" class="pulse-value">—</span>
+                </span>
+                <span class="pulse-stat pulse-vercount">
+                  <span class="pulse-label" data-i18n="pulseSiteUv">独立访客</span>
+                  <span id="vercount_value_site_uv" class="pulse-value">—</span>
                 </span>
                 <span class="pulse-stat pulse-online">
                   <i class="online-dot" aria-hidden="true"></i>
                   <span class="pulse-label" data-i18n="pulseOnline">在线</span>
                   <span id="hud-telemetry-online" class="pulse-value mono">—</span>
                 </span>
-                <span class="pulse-stat pulse-vercount pulse-uv">
-                  <span class="pulse-label" data-i18n="pulseSiteUv">独立访客</span>
-                  <span id="vercount_value_site_uv" class="pulse-value">—</span>
+                <span class="pulse-stat pulse-today">
+                  <span class="pulse-label" data-i18n="pulseToday">今日</span>
+                  <span id="hud-telemetry-today" class="pulse-value mono">—</span>
                 </span>
               </div>
-              <span class="pulse-src" data-i18n="pulseSource">浏览由 Vercount 提供 · 在线由第一方 Worker 统计</span>
+              <span class="pulse-src" data-i18n="pulseSource">浏览由 Vercount 提供 · 在线与今日由第一方 Worker 统计</span>
             </div>
             <div id="starPulse" class="star-pulse" role="group" aria-label="Star this project on GitHub" data-i18n-aria-label="starAria">
               <span class="star-tag mono" data-i18n="starTag">[ 社区 · GITHUB ]</span>
@@ -585,6 +585,6 @@ node scripts/deploy-site.mjs --target both --dry-run</pre>
 
   <script src="releases.js?v=20261222a"></script>
   <script src="docs-manifest.js?v=20261222a"></script>
-  <script src="site.js?v=20261223c"></script>
+  <script src="site.js?v=20261224a"></script>
 </body>
 </html>

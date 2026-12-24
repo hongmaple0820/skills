@@ -3,7 +3,7 @@
 > 用法：复制下方代码块，把 `<...>` 占位符替换成你的真实值，整段交给执行任务的 Agent。
 > 配套细节（KV 键布局、在线人数缓存、CORS、验收清单）在 `references/self-hosted-stats-worker.md`；若宿主已安装 `ops-telemetry-and-hygiene` 技能，让它先读这份参考文档再动手。
 > 两种场景选一个：**A 复用已有共享 Worker（新项目最快）** / **B 从零自建一套（新账号或新域名）**；另有变体 C 只审计。
-> 目标项目**已经有 Vercount 等第三方浏览计数**、只缺在线人数时，走变体 A 的「双源分项」模式（保留 Vercount 的浏览三项，只把在线格接到 Worker），不要删掉重来；细节见 `references/self-hosted-stats-worker.md` §7.1。
+> 目标项目**已经有 Vercount 等第三方浏览计数**、只缺在线人数时，走变体 A 的「双源分项」模式（保留 Vercount 的全站访问 / 独立访客，只把在线与今日格接到 Worker），不要删掉重来；细节见 `references/self-hosted-stats-worker.md` §7.1。
 
 ---
 
@@ -17,7 +17,7 @@
 【站点 id】<SITE_ID>（小写字母/数字/连字符/下划线，2–32 位）
 【允许来源】<SITE_ORIGINS>（例如 https://example.hongmaple.top, https://example.pages.dev）
 【页面形态】<HUD / 概览区仪表组 / 页脚>（默认：首屏 HUD 四格：PV · UV · 在线 + 第二行「今日」）
-【计数形态】<纯第一方（删掉旧第三方计数） / 双源分项（已有 Vercount 就保留它的浏览三项，只把在线格接到 Worker）>
+【计数形态】<纯第一方（删掉旧第三方计数） / 双源分项（已有 Vercount 就保留它的全站访问 / 独立访客，只把在线与今日格接到 Worker）>
   —— 项目已接 Vercount 且产品要求保留时选「双源分项」，见下方第 3) 条；没有旧统计或产品同意迁移才选「纯第一方」。
 
 第一步 · 探查（先看清楚再改）
@@ -48,13 +48,15 @@
    - 纯第一方：HUD/仪表组四格（PV / UV / 在线 + 「今日」取回包的 todayUv），数字用 font-variant-numeric: tabular-nums；
      状态机 loading → ready | offline，offline 时全为 — 且在线灯灭；在线为 0 时指示灯置灰停掉呼吸动画
      （data-online="idle"），不要 0 人还闪绿灯；onlineCapped 为 true 时在线显示 1000+。
-   - 双源分项（已有 Vercount 时）：浏览三项保留 `vercount_value_page_pv / site_pv / site_uv` 由 Vercount 主备端点
-     （events.vercount.one/js → cn.vercount.one/js）填；第一方 Worker 只写在线格 `hud-telemetry-online`，
-     快照里的 pv / uv / todayPv / todayUv 不渲染到 HUD，也不要出现 hud-telemetry-pv / uv / today 节点。
+   - 双源分项（已有 Vercount 时）：`vercount_value_site_pv` / `vercount_value_site_uv` 保留由 Vercount 主备端点
+     （events.vercount.one/js → cn.vercount.one/js）填；本页浏览 `vercount_value_page_pv` 按产品可选，不需要就不渲染
+     并连 span/i18n 键/断言一并删。第一方 Worker 写在线格 `hud-telemetry-online`，需要「今日」时再取快照 `todayUv`
+     写 `hud-telemetry-today`（Vercount 无今日口径）；快照里的 pv / uv / todayPv 不渲染到 HUD，也不要出现
+     hud-telemetry-pv / uv 节点。
      两套来源各自独立降级：容器分别挂 data-vercount 与 data-state（+ data-online），CSS 分开置灰，
      Vercount 失败只给 .pulse-vercount 加 data-i18n-title 指向「Vercount 不可用」文案，Worker 失败只给 .pulse-online
-     指向「在线不可用」文案；任一方挂掉另一方读数照常显示，绝不清空已落地数字。脚注披露「浏览由 Vercount 提供 ·
-     在线由第一方 Worker 统计」（中英双语）。
+     与 .pulse-today 指向「在线/今日不可用」文案；任一方挂掉另一方读数照常显示，绝不清空已落地数字。脚注披露「浏览由 Vercount 提供 ·
+     在线与今日由第一方 Worker 统计」（中英双语）。
 4) 文案：脚注写明「本站自建聚合计数 · 无 Cookie · 不采集个人信息」（中英双语键集合同步）。
 
 第三步 · 部署（绝对路径命令，先 Worker 后前端，两个互不依赖）
@@ -75,7 +77,7 @@
 
 【铁律】
 - 不写死数字，不用 localStorage 自增伪造 PV/UV。纯第一方形态下不接第三方计数脚本（Vercount/busuanzi/GA 等）；
-  双源分项形态下允许保留已接入的 Vercount 负责浏览三项，但必须与 Worker 只负责在线严格分账，不得让两套口径混写同一格。
+  双源分项形态下允许保留已接入的 Vercount 负责全站访问 / 独立访客，但必须与 Worker 只负责在线（及可选的今日 todayUv）严格分账，不得让两套口径混写同一格。
 - 所有计数 KV 键必须带 <site> 段；不同项目的账不能互相覆盖。
 - 在线人数只能通过短 TTL 的 on:<site>:<vid> 键 + 按分钟缓存 { keys, capped } 来算，绝不每次请求裸 list（KV list 有独立日配额，爆了会静默归零）；
   列表没列到自己时的 +1 只允许放在服务端 snapshot 的 ownVid 补偿里（capped 时跳过），不要改成前端 Math.max 造假。
@@ -169,7 +171,7 @@ PV / UV / 今日 / 在线人数。用 Cloudflare Worker + KV 做一套「多站�
 3) 在线人数是否走短 TTL 键 + 按分钟缓存 list（缓存是否含 {keys,capped}、有无 ownVid 补 1 兜底最终一致、有无 heartbeat 心跳、有没有裸 list / 会不会打爆 KV list 日配额）；
 4) CORS 是否只回显白名单来源（含镜像域），异地来源是否拿不到 ACAO；本地 localhost 是否放行；
 5) 前端防污染四道闸（本地只读 / prerender / webdriver / sessionStorage 只 hit 一次）与失败降级（显示 —，不编数字）；
-6) HUD/仪表组是否四格齐全（或按双源分项：Vercount 浏览三项 + Worker 在线格，且无 hud-telemetry-pv/uv/today 混写）、在线 0 人是否置灰不闪、是否 tabular-nums、是否披露无 Cookie 与来源；
+6) HUD/仪表组是否四格齐全（或按双源分项：Vercount 全站访问/独立访客 + Worker 在线/今日格，且无 hud-telemetry-pv/uv 混写）、在线 0 人是否置灰不闪、是否 tabular-nums、是否披露无 Cookie 与来源；
 7) 有没有契约测试与负向测试，snapshot 裸 list 是否被门禁挡住。
 最后按「通过 / 不通过 / 建议」三栏汇总，任何「我认为没问题」都必须附证据。
 ```

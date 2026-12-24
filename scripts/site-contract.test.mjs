@@ -29,7 +29,7 @@ test('site/index.html has unique DOM IDs, official icon, non-lazy QRs, and requi
 
   for (const requiredId of [
     'overview', 'install', 'catalog', 'learn', 'roadmap', 'changelog', 'faq', 'guestbook', 'community',
-    'sitePulse', 'vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv', 'hud-telemetry-online',
+    'sitePulse', 'vercount_value_site_pv', 'vercount_value_site_uv', 'hud-telemetry-online', 'hud-telemetry-today',
     'docViewer', 'qrLightbox', 'jumpTop', 'jumpBottom',
   ]) {
     assert.ok(html.includes(`id="${requiredId}"`), `Missing required element #${requiredId}`);
@@ -46,11 +46,12 @@ test('telemetry and star counters are static cards in the overview section', () 
   const css = fs.readFileSync(path.join(ROOT, 'site', 'site.css'), 'utf8');
   const overview = /<section id="overview"[\s\S]*?<\/section>/.exec(html);
   assert.ok(overview, 'Missing #overview section');
-  for (const id of ['sitePulse', 'starPulse', 'ghStars', 'vercount_value_page_pv', 'vercount_value_site_pv', 'vercount_value_site_uv', 'hud-telemetry-online']) {
+  for (const id of ['sitePulse', 'starPulse', 'ghStars', 'vercount_value_site_pv', 'vercount_value_site_uv', 'hud-telemetry-online', 'hud-telemetry-today']) {
     assert.ok(overview[0].includes(`id="${id}"`), `#${id} must live inside #overview`);
   }
   assert.equal(overview[0].includes('hud-telemetry-pv'), false, 'View counters must come from Vercount spans, not Worker HUD ids');
-  assert.equal(overview[0].includes('hud-telemetry-today'), false, 'Today must not be rendered from the Worker on this site');
+  assert.equal(overview[0].includes('hud-telemetry-uv'), false, 'Visitor counts must come from Vercount spans, not Worker HUD ids');
+  assert.equal(overview[0].includes('vercount_value_page_pv'), false, 'Per-page views are intentionally not rendered on this site');
   const footer = /<footer\b[^>]*>[\s\S]*?<\/footer>/.exec(html);
   assert.ok(footer, 'Missing site footer');
   assert.equal(footer[0].includes('id="sitePulse"'), false, '#sitePulse must not live inside the footer');
@@ -62,12 +63,14 @@ test('telemetry and star counters are static cards in the overview section', () 
   assert.match(css, /\.site-pulse\[data-online="live"\]\s+\.online-dot/, 'online dot must have a live state style');
   assert.match(css, /\.site-pulse\[data-online="idle"\]\s+\.online-dot/, 'online dot must have an idle (gray, no animation) state style');
   assert.match(css, /\.site-pulse\[data-vercount="offline"\]\s+\.pulse-vercount/, 'Vercount offline state must dim only its own counters');
-  assert.match(css, /\.site-pulse\[data-state="offline"\]\s+#hud-telemetry-online/, 'Worker offline state must dim only the online counter');
+  assert.match(css, /\.site-pulse\[data-state="offline"\]\s+#hud-telemetry-online/, 'Worker offline state must dim only the online/today counters');
+  assert.match(css, /\.site-pulse\[data-state="offline"\]\s+#hud-telemetry-today/, 'Worker offline state must dim the today counter as well');
   const js = fs.readFileSync(path.join(ROOT, 'site', 'site.js'), 'utf8');
   // Vercount retains the view counters
   assert.ok(js.includes('events.vercount.one/js') && js.includes('cn.vercount.one/js'), 'Vercount primary + fallback endpoints must be retained for view counters');
-  assert.ok(js.includes('vercount_value_page_pv') && js.includes('vercount_value_site_pv') && js.includes('vercount_value_site_uv'), 'Vercount counters must be wired for page/site views and visitors');
-  // Worker only drives online presence
+  assert.ok(js.includes('vercount_value_site_pv') && js.includes('vercount_value_site_uv'), 'Vercount counters must be wired for site visits and visitors');
+  assert.equal(js.includes('vercount_value_page_pv'), false, 'Per-page Vercount counter must be removed');
+  // Worker drives online presence and today visitors
   assert.ok(js.includes('https://stats.hongmaple.top'), 'Online presence must read from the first-party stats Worker');
   assert.ok(js.includes("TELEMETRY_SITE = 'skills'"), 'Telemetry must be scoped to the skills site ledger');
   assert.ok(js.includes("'/api/' + mode"), 'Telemetry must build stats/hit/ping endpoints dynamically');
@@ -78,7 +81,8 @@ test('telemetry and star counters are static cards in the overview section', () 
   assert.match(js, /setAttribute\('data-online'/, 'Online dot must reflect live/idle state');
   assert.match(js, /setAttribute\('data-state'/, 'Online state must reflect loading/ready/offline');
   assert.ok(js.includes("getElementById('hud-telemetry-online')"), 'Worker telemetry must paint the online cell');
-  assert.equal(js.includes('hud-telemetry-pv') || js.includes('hud-telemetry-uv') || js.includes('hud-telemetry-today'), false, 'Worker telemetry must not paint Vercount view counters');
+  assert.ok(js.includes("getElementById('hud-telemetry-today')"), 'Worker telemetry must paint today visitors from todayUv');
+  assert.equal(js.includes('hud-telemetry-pv') || js.includes('hud-telemetry-uv'), false, 'Worker telemetry must not paint Vercount view/visitor counters');
   assert.ok(js.includes('img.shields.io/github/stars/'), 'Star count must primarily use shields.io server-cached JSON (GitHub anonymous API is rate-limited)');
   assert.ok(js.includes('api.github.com/repos/'), 'Star count must fall back to the public GitHub API');
 });

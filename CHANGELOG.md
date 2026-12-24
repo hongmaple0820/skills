@@ -3,6 +3,14 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.9 - 2026-12-24
+
+### Changed / 变更
+
+- **官网概览区 HUD 调整**：双源分项下移除「本页浏览」（`vercount_value_page_pv`）一格，只保留 Vercount 的「全站访问 / 独立访客」；恢复「今日」访客一格，取自第一方统计 Worker 快照的 `todayUv`（`hud-telemetry-today`，`data-state` 离线时与在线格一同置灰并带随语言切换的 `title`）；两行两列布局（全站访问 / 独立访客、在线 / 今日），脚注改为「浏览由 Vercount 提供 · 在线与今日由第一方 Worker 统计」，`?v=` 升至 `20261224a`；FAQ 与 README / `.github/README.md` 同步新口径。
+- **R10 统计契约适配可选本页浏览与 Worker 今日**：`release-surface-audit.mjs` 的 `r3-r10-docs-site` 改为 Vercount 形态必含 `vercount_value_site_pv/site_uv`（`page_pv` 可选、出现即校验），混合形态允许 `hud-telemetry-today` 且禁止 `hud-telemetry-pv/uv`；`site-contract.test.mjs` 断言不再要求 `page_pv`、要求 `hud-telemetry-today` 与两条独立置灰选择器。
+- **技能升级**：`ops-telemetry-and-hygiene` 升至 `v1.2.2`（§7.1/§12/§13 与 analytics、adopt 提示词同步可选 page_pv 与 Worker 今日口径）、`open-source-release-surface` 升至 `v1.5.4`（`templates/upgrade-prompt.md` 升至 **v2.14**，`references/site-and-docs.md` 同步审计三形态）；`@hongmaple0820/maple-skills` 升至 `1.2.9`。
+
 ## 1.2.8 - 2026-12-24
 
 ### Changed / 变更

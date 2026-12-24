@@ -4,7 +4,7 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.8',
+  current: '1.2.9',
   lastUpdated: '2026-12-24',
   roadmap: {
     now: [
@@ -76,10 +76,28 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
-      version: '1.2.8',
+      version: '1.2.9',
       date: '2026-12-24',
       zh: {
         tag: '当前版本',
+        changed: [
+          '官网概览区 HUD 调整：双源分项下移除「本页浏览」，Vercount 只展示「全站访问 / 独立访客」；「今日」访客取自第一方统计 Worker 快照 todayUv，与在线格同属 Worker 并独立于 Vercount 降级。',
+          'R10 统计契约与站点契约测试适配：本页浏览改为可选删减、Worker 今日格允许渲染；ops-telemetry-and-hygiene 升至 v1.2.2、open-source-release-surface 升至 v1.5.4（模板 v2.14）。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        changed: [
+          'Overview HUD updated: per-page views are removed; Vercount now renders Site Visits / Visitors only, while Today visitors come from the first-party Worker snapshot todayUv and degrade independently from Vercount.',
+          'R10 telemetry contract and site contract test updated for optional per-page views and the Worker today cell; bumped ops-telemetry-and-hygiene to v1.2.2 and open-source-release-surface to v1.5.4 (prompt template v2.14).',
+        ],
+      },
+    },
+    {
+      version: '1.2.8',
+      date: '2026-12-24',
+      zh: {
+        tag: '稳定版',
         changed: [
           'ops-telemetry-and-hygiene 规范落参「双源分项」：已有 Vercount 的项目保留浏览三项，只把在线格交给第一方统计 Worker；两套状态独立降级、分开置灰、各自可随语言切换的不可用提示，Worker 读数不得混写进浏览格。',
           'open-source-release-surface 升级提示词模板升至 v2.13（R10 增补双源分项混合形态与方案表），参考文档同步；adopt-stats-worker 提示词支持纯第一方 / 双源分项两种计数形态。',
@@ -87,7 +105,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         changed: [
           'ops-telemetry-and-hygiene codifies the dual-source split: sites already on Vercount keep the three view metrics and hand only the online cell to the first-party Worker, with independent states, dimming, bilingual unavailable tooltips and zero cross-writing into view cells.',
           'open-source-release-surface upgrade prompt advances to v2.13 (R10 hybrid shape plus comparison table row) with matching reference docs; the adopt-stats-worker prompt now supports pure-first-party and dual-source modes.',

@@ -20,7 +20,7 @@
   - 门禁：状态推导函数、轮询函数、`applyLang` 重算调用、信任名单函数都写成针脚并配负向断言。
 - **脚注披露来源**（如「Vercount 计数 · PubNub 在线」）+ 声明只采聚合计数、不采表单内容。
 - **四格 HUD 与「今日」口径**：第一行 `PV · UV · 在线`，第二行单独标「今日」（取今日访客 `todayUv`，人数维度，与 UV/在线同一条叙事线）；页脚若保留「今日浏览」是 PV 维度，两处标签不同就不打架，别都叫「今日」。
-- **双源分项（已有 Vercount 又想要在线，别推倒重来）**：Vercount 负责本页浏览 / 全站访问 / 独立访客三项（三个 `vercount_value_*` span 保持不动），第一方统计 Worker 只负责**在线人数**一格（`hud-telemetry-online`），其快照里的 pv/uv/today 不渲染到 HUD。两套来源各自独立状态与降级：容器挂 `data-vercount`（Vercount）与 `data-state`（Worker）两组属性 + `data-online="idle|live"`，CSS 分开置灰（Vercount 挂只灰浏览三项、Worker 挂只灰在线格），各自一条不可用 `title` 文案（中英成对），任一方失败绝不清空另一方已落地的数字；脚注披露双源（「浏览由 Vercount 提供 · 在线由第一方 Worker 统计」）。门禁同时断言两套端点/节点都在，并禁止 Worker 的浏览/访客节点回流。
+- **双源分项（已有 Vercount 又想要在线，别推倒重来）**：Vercount 负责 `全站访问 / 独立访客`（`vercount_value_site_pv/site_uv`；`本页浏览 page_pv` 按产品可选，不展示就连 span/i18n 键/断言一并删），第一方统计 Worker 负责**在线人数**（`hud-telemetry-online`），需要时再取快照的 `todayUv` 渲染「今日」（`hud-telemetry-today`，Vercount 没有今日口径）；Worker 的 `pv/uv/todayPv` 不渲染到 HUD。两套来源各自独立状态与降级：容器挂 `data-vercount`（Vercount）与 `data-state`（Worker）两组属性 + `data-online="idle|live"`，CSS 分开置灰（Vercount 挂只灰浏览/访客格、Worker 挂只灰在线与今日格），各自一条不可用 `title` 文案（中英成对），任一方失败绝不清空另一方已落地的数字；脚注披露双源（「浏览由 Vercount 提供 · 在线与今日由第一方 Worker 统计」）。门禁同时断言两套端点/节点都在，并禁止 Worker 的 `hud-telemetry-pv/uv` 回流。
 - **在线为 0 的视觉纪律**：不要 0 人还亮呼吸绿灯——用独立状态（如 `data-online="idle"`）把圆点置灰并停掉动画；首屏「装热闹」会让人对后面所有数字失效。真实体量下在线长期是 0–1 人，如实显示，别用 `Math.max(n, 1)` 以外的花活。
 
 ### 1.2 「当前在线」：静态站没有后端怎么选
@@ -30,7 +30,7 @@
 | 路线 | 准确度 | 成本 |
 | :--- | :--- | :--- |
 | 自建 serverless + KV / Durable Object（**推荐，已落地蓝图见 `self-hosted-stats-worker.md`**） | 高，自己可控，多项目可共用一套 | 多一个独立部署的 Worker + 部署凭据 + 跨域白名单 |
-| **双源分项**：Vercount 展示浏览三项 + 第一方 Worker 只算在线（**已有 Vercount 的项目首选，见 `self-hosted-stats-worker.md` §7.1**） | 在线高、浏览沿用既有 Vercount 不迁移 | 同上，但不必拆旧计数，两套独立降级 |
+| **双源分项**：Vercount 展示全站访问 / 独立访客 + 第一方 Worker 算在线（可带今日 `todayUv`）（**已有 Vercount 的项目首选，见 `self-hosted-stats-worker.md` §7.1**） | 在线高、浏览沿用既有 Vercount 不迁移 | 同上，但不必拆旧计数，两套独立降级 |
 | 第三方公开 presence（如 PubNub 公开 demo keyset 的 channel occupancy） | 中，受共享 key 限流 | 零部署零注册 |
 | 不做 | — | 只展示累计读数 |
 

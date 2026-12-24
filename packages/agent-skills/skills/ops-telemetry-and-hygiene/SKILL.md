@@ -5,7 +5,7 @@ license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "1.2.1"
+  version: "1.2.2"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -16,7 +16,7 @@ metadata:
 
 ## 1. 六条可观测性与生产运维铁律
 
-1. **Web / App 统计真实驱动与隐私合规**：静态站遵循三方案（51.la 专业采集 / Vercount 主备展示 / 第一方 Cloudflare Worker + KV，**需要「在线人数」或给多个项目共用时优先自建多站点计数 Worker**）；已有 Vercount 的项目可走**双源分项**（Vercount 管浏览三项、Worker 只管在线，两套状态独立降级、只置灰各自读数），不要推倒重来。读数放首屏或概览区的 in-flow 仪表组（不放页脚、不做浮层），共享域（`*.github.io` / `*.pages.dev`）不注入计数脚本，脚本迟到时状态机自愈不清零；App 与富前端采用 `<domain>_<object>_<action>` 规范埋点 + 离线批量 gzip 上报；**禁止用 `localStorage` 自增伪造 PV/UV**；未经隐私授权不采设备高危指纹，埋点禁传明文手机号/身份证/密码。
+1. **Web / App 统计真实驱动与隐私合规**：静态站遵循三方案（51.la 专业采集 / Vercount 主备展示 / 第一方 Cloudflare Worker + KV，**需要「在线人数」或给多个项目共用时优先自建多站点计数 Worker**）；已有 Vercount 的项目可走**双源分项**（Vercount 管全站访问 / 独立访客，本页浏览按产品可选；Worker 管在线人数与「今日」访客 `todayUv`；两套状态独立降级、只置灰各自读数），不要推倒重来。读数放首屏或概览区的 in-flow 仪表组（不放页脚、不做浮层），共享域（`*.github.io` / `*.pages.dev`）不注入计数脚本，脚本迟到时状态机自愈不清零；App 与富前端采用 `<domain>_<object>_<action>` 规范埋点 + 离线批量 gzip 上报；**禁止用 `localStorage` 自增伪造 PV/UV**；未经隐私授权不采设备高危指纹，埋点禁传明文手机号/身份证/密码。
 2. **指标单一口径（Metric SSOT）**：全公司对 DAU/MAU、留存率、转化漏斗、Crash-Free Sessions 与冷热数据采集口径使用同一事实文档，不把第三方展示计数与专业报表后台数字混称相等。
 3. **结构化 JSON 日志 + 全链路 TraceID**：生产统一输出单行 JSON，透传 `X-Request-Id` / W3C `traceparent`；统一由序列化中间件对 `password`、`Authorization`、Cookie、手机号、身份证做掩码脱敏。
 4. **面向行动的 RED / USE 告警**：所有对外服务监控速率、错误率与 P95/P99 时延（RED），基础设施监控使用率、饱和度与磁盘水位（USE）；严禁无 Runbook、无持续时间窗口的噪音告警。

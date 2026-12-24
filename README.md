@@ -91,7 +91,7 @@ python -m pytest tests -q
 
 ## 官网访问统计与留言说明（R10 规范）
 
-- **访问统计**：静态官网 `site/` 概览区静态卡采用**双源分项**——`本页浏览 / 全站访问 / 独立访客` 仍由公共计数接口 **Vercount** 提供（兼容不蒜子 `vercount_value_page_pv/site_pv/site_uv` span，脚本异步注入，主备端点 `events.vercount.one/js` → `cn.vercount.one/js` 自动降级，两端不可达时该三项保留中性占位 `—`）；`在线` 人数由第一方多站点计数 Worker（`stats.hongmaple.top`，站点账本 `?site=skills`，与其他站共用同一 Worker + KV 但数据互相独立）提供。在线接入方面，`GET /api/stats` 纯读不计数，新会话 `POST /api/hit`（body `{ vid }`，`localStorage` 随机 UUID，无 Cookie）登记在线，快照带回 `heartbeat` 秒数后定时 `POST /api/ping` 续在线并在切回前台时补发；在线为 0 时圆点置灰停呼吸动画，封顶显示 `1000+`；带本地只读/预渲染/webdriver/会话去重四道防污染闸与 `sessionStorage` 60 秒缓存，统计域不可达时仅在线一格降级为 `—` 并附提示，绝不写死或本地自增。仅采集聚合计数，不采集留言表单内容。
+- **访问统计**：静态官网 `site/` 概览区静态卡采用**双源分项**——`全站访问 / 独立访客` 由公共计数接口 **Vercount** 提供（兼容不蒜子 `vercount_value_site_pv/site_uv` span；本页浏览 `page_pv` 按产品选择不展示，脚本异步注入，主备端点 `events.vercount.one/js` → `cn.vercount.one/js` 自动降级，两端不可达时该两项保留中性占位 `—`）；`在线` 人数与 `今日` 访客（快照 `todayUv`）由第一方多站点计数 Worker（`stats.hongmaple.top`，站点账本 `?site=skills`，与其他站共用同一 Worker + KV 但数据互相独立）提供。`GET /api/stats` 纯读不计数，新会话 `POST /api/hit`（body `{ vid }`，`localStorage` 随机 UUID，无 Cookie）登记在线，快照带回 `heartbeat` 秒数后定时 `POST /api/ping` 续在线并在切回前台时补发；在线为 0 时圆点置灰停呼吸动画，封顶显示 `1000+`；带本地只读/预渲染/webdriver/会话去重四道防污染闸与 `sessionStorage` 60 秒缓存，统计域不可达时仅在线与今日两格降级为 `—` 并附提示，绝不写死或本地自增。仅采集聚合计数，不采集留言表单内容。
 - **GitHub Star**：概览区第二张卡主读 shields.io 服务端缓存 JSON（`img.shields.io/github/stars/<owner>/<repo>.json`，不占用访客 IP 的 GitHub 匿名配额），失败回落公开 GitHub API 的 `stargazers_count` 展示真实 Star 数，`sessionStorage` 30 分钟短缓存，两端都失败保留 `—` 并保留直达 Star 引导，绝不写死或本地自增。
 - **在线留言**：`#guestbook` 同步聚合 GitHub（`hongmaple0820/skills`）与 Gitee（`hongmaple/skills`）带 `[Guestbook]` 前缀的公开 Issues（单源失败隔离 + GitHub 403 Search API 自动回退）。
 

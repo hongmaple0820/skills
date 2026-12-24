@@ -228,17 +228,17 @@ async function fetchStats(hit) {
 - 数字用 `font-variant-numeric: tabular-nums`，切换语言重算标签但不覆盖状态。
 - 脚注写「自建聚合计数 · 无 Cookie · 不采集个人信息」（中英双语 i18n 键同步，测试卡两语键集合一致）。
 
-### 7.1 双源分项形态：Vercount 管浏览 + 第一方 Worker 只管在线（已有 Vercount 的项目不要推倒重来）
+### 7.1 双源分项形态：Vercount 管浏览 + 第一方 Worker 管在线 / 今日（已有 Vercount 的项目不要推倒重来）
 
 站点已经接入 Vercount（或其他公共计数接口）展示浏览 / 访客，只缺在线人数时，**不要删掉 Vercount 换纯 Worker**，而是按「双源分项」各管一摊：
 
-- **分工**：`本页浏览 / 全站访问 / 独立访客` 继续由 Vercount 三个 `vercount_value_*` span 负责；第一方 Worker 只产出**在线人数**（`hud-telemetry-online`）。Worker 快照里的 `pv / uv / todayPv / todayUv` 照常拿到但不渲染到 HUD（避免同一页出现两套口径的数字）。
-- **两套来源各自独立降级**（关键，不能一损俱损）：容器上挂两个独立状态属性——`data-vercount="loading|ready|offline"`（Vercount）与 `data-state="loading|ready|offline"`（Worker），再配 `data-online="idle|live"`。CSS 分别置灰：`[data-vercount="offline|loading"] .pulse-vercount .pulse-value` 只影响浏览三项；`[data-state="offline|loading"] #hud-telemetry-online` 只影响在线格。任一方挂掉，另一方读数照常显示。
-- **两套不可用提示**：Vercount 失败在 `.pulse-vercount` 上设 `data-i18n-title="pulseUnavailable"` + `title`，Worker 失败在 `.pulse-online` 上设 `data-i18n-title="pulseOnlineUnavailable"` + `title`；切语言时用统一 `applyStaticI18n()` 重新翻译 `[data-i18n-title]`，不写死某一种语言。i18n 词典要成对提供两条键，别复用同一条文案。
-- **Vercount 就绪判定**：注入主端点脚本（`events.vercount.one/js`）失败回退备用端点（`cn.vercount.one/js`）；用 `MutationObserver` 观察 `vercount_value_page_pv/site_pv/site_uv` 的文本变化，任一项填入数字即 `data-vercount="ready"` 并清掉不可用 `title`；端点耗尽后约 9 秒仍全为占位 → `offline`，**不清空已落地的数字**。厂商脚本写 DOM 常迟到，别 2–3 秒就判死。
-- **Worker 侧不变**：仍走 §7 的四道闸 + `hit`/`ping` + `heartbeat` 心跳 + `sessionStorage` 60s 快照缓存；`fetchTelemetry(mode)` 统一 `'/api/' + mode + '?site=' + encodeURIComponent(SITE)`，`paintTelemetry` 只写 `hud-telemetry-online`、`data-state`、`data-online` 与 `.pulse-online` 的 `title`，不碰 Vercount 的 span。
-- **脚注披露双源**：写明「浏览由 Vercount 提供 · 在线由第一方 Worker 统计」（中英各一条），别把两家来源混称「本站统计」。
-- **门禁**：HTML 同时含三个 `vercount_value_*` 与 `hud-telemetry-online`，且**不含** `hud-telemetry-pv/uv/today`；`site.js` 同时含 Vercount 主备端点、三个 `vercount_value_*`、`stats.hongmaple.top`、`/api/hit`、`/api/ping`、`?site=`；CSS 两条独立置灰选择器都要在；任何一条缺一不可。Playwright 验收要分别模拟「Vercount 被阻断」与「Worker 被阻断」两个场景，确认只有对应读数变灰且另一方仍显示真数。
+- **分工**：`全站访问`（`vercount_value_site_pv`）与 `独立访客`（`vercount_value_site_uv`）由 Vercount 负责；`本页浏览`（`vercount_value_page_pv`）按产品需要可选，**不展示就连 span、i18n 键、断言一起删掉**（skills 站即只保留全站访问 + 独立访客）。第一方 Worker 负责**在线人数**（`hud-telemetry-online`），需要「今日」时再取快照里的 `todayUv`（`hud-telemetry-today`）——Vercount 没有今日口径，今日只能由 Worker 提供；Worker 的 `pv / uv / todayPv` 不渲染到 HUD，避免同一页出现两套口径的浏览 / 访客数字。
+- **两套来源各自独立降级**（关键，不能一损俱损）：容器上挂两个独立状态属性——`data-vercount="loading|ready|offline"`（Vercount）与 `data-state="loading|ready|offline"`（Worker），再配 `data-online="idle|live"`。CSS 分别置灰：`[data-vercount="offline|loading"] .pulse-vercount .pulse-value` 只影响 Vercount 负责的浏览 / 访客格；`[data-state="offline|loading"] #hud-telemetry-online, #hud-telemetry-today` 只影响在线与今日两格。任一方挂掉，另一方读数照常显示。
+- **两套不可用提示**：Vercount 失败在 `.pulse-vercount` 上设 `data-i18n-title="pulseUnavailable"` + `title`，Worker 失败在 `.pulse-online` 与 `.pulse-today` 上设 `data-i18n-title="pulseOnlineUnavailable"` + `title`；切语言时用统一 `applyStaticI18n()` 重新翻译 `[data-i18n-title]`，不写死某一种语言。i18n 词典要成对提供两条键，别复用同一条文案。
+- **Vercount 就绪判定**：注入主端点脚本（`events.vercount.one/js`）失败回退备用端点（`cn.vercount.one/js`）；用 `MutationObserver` 观察实际渲染的 `vercount_value_*` span 文本变化，任一项填入数字即 `data-vercount="ready"` 并清掉不可用 `title`；端点耗尽后约 9 秒仍全为占位 → `offline`，**不清空已落地的数字**。厂商脚本写 DOM 常迟到，别 2–3 秒就判死。
+- **Worker 侧不变**：仍走 §7 的四道闸 + `hit`/`ping` + `heartbeat` 心跳 + `sessionStorage` 60s 快照缓存；`fetchTelemetry(mode)` 统一 `'/api/' + mode + '?site=' + encodeURIComponent(SITE)`，`paintTelemetry` 只写 `hud-telemetry-online` / `hud-telemetry-today`、`data-state`、`data-online` 与 `.pulse-online` / `.pulse-today` 的 `title`，不碰 Vercount 的 span。
+- **脚注披露双源**：写明「浏览由 Vercount 提供 · 在线与今日由第一方 Worker 统计」（中英各一条；若无今日则去掉今日字样），别把两家来源混称「本站统计」。
+- **门禁**：HTML 同时含 `vercount_value_site_pv`、`vercount_value_site_uv` 与 `hud-telemetry-online`（今日可选 `hud-telemetry-today`；`page_pv` 选了才要求），且**不含** `hud-telemetry-pv/uv`；`site.js` 同时含 Vercount 主备端点、实际渲染的 `vercount_value_*`、`stats.hongmaple.top`、`/api/hit`、`/api/ping`、`?site=`；CSS 独立置灰选择器都要在；任何一条缺一不可。Playwright 验收要分别模拟「Vercount 被阻断」与「Worker 被阻断」两个场景，确认只有对应读数变灰且另一方仍显示真数。
 
 ## 8. 部署、验收与解耦
 
@@ -350,7 +350,7 @@ node "<project-root>/scripts/deploy-site.mjs" --target cloudflare
 
 ## 12. 给新项目接入的最短路径
 
-1. 往 Worker 的 `SITES` 加一条（id + 线上 origin，含镜像域；**Pages 实际域名以 `wrangler pages deploy` 输出为准**，常带随机后缀）；2. 重新部署 Worker 并补/跑 Worker 行为测试（含 ping、新站来源 ACAO）；3. `curl --compressed https://<stats-domain>/api/health` 确认新 id 出现、`/api/stats?site=<id>` 返回该站；4. 前端抄 §7（纯第一方四格）或 §7.1（双源分项：已有 Vercount 就保留浏览三项，只把在线接 Worker）的 `TELEMETRY_SITE`、`request('?site=')`、四道闸与心跳（`heartbeat` 字段有才发 ping）；5. 若从旧单站 Worker 迁移：先 bulk 迁键保住旧数字，验收 `pv/uv` 连续后再删旧 Worker 与旧 KV；6. 线上浏览器看一眼 HUD（`state=ready`、数字、`data-online`）、请求 URL 带 `?site=<id>`，再阻断统计域确认降级为全 `—`。可在 `templates/adopt-stats-worker-prompt.md` 找到可直接交给其他 Agent 的提示词。
+1. 往 Worker 的 `SITES` 加一条（id + 线上 origin，含镜像域；**Pages 实际域名以 `wrangler pages deploy` 输出为准**，常带随机后缀）；2. 重新部署 Worker 并补/跑 Worker 行为测试（含 ping、新站来源 ACAO）；3. `curl --compressed https://<stats-domain>/api/health` 确认新 id 出现、`/api/stats?site=<id>` 返回该站；4. 前端抄 §7（纯第一方四格）或 §7.1（双源分项：已有 Vercount 就保留全站访问 / 独立访客，只把在线与今日接 Worker）的 `TELEMETRY_SITE`、`request('?site=')`、四道闸与心跳（`heartbeat` 字段有才发 ping）；5. 若从旧单站 Worker 迁移：先 bulk 迁键保住旧数字，验收 `pv/uv` 连续后再删旧 Worker 与旧 KV；6. 线上浏览器看一眼 HUD（`state=ready`、数字、`data-online`）、请求 URL 带 `?site=<id>`，再阻断统计域确认降级为全 `—`。可在 `templates/adopt-stats-worker-prompt.md` 找到可直接交给其他 Agent 的提示词。
 
 ## 13. 实战：复用已有共享 Worker 给第二个站点接入（不新建 Worker / 域名）
 
@@ -362,6 +362,6 @@ node "<project-root>/scripts/deploy-site.mjs" --target cloudflare
 4. **同步修 Worker 测试里的硬编码**：旧测试常写死 `assert.deepEqual(j.known, ['aigv'])`，加站点后必挂；改成 `Object.keys(SITES)` 才不会每加一站就红。
 5. **前端不要重复挂两套计数，但也不必推倒已用的 Vercount**：两选一，按产品裁决——
    - **纯第一方**：删掉旧 `<script>` 注入、`vercount_value_*` span、相关 i18n 键与门禁断言，换成第一方四格 HUD（`hud-telemetry-pv/uv/online/today`）；门禁改为校验第一方 marker 并**禁止第三方端点/span 回流**。
-   - **双源分项（skills 站实测采用）**：保留 Vercount 负责本页浏览 / 全站访问 / 独立访客，只把**在线人数**接到第一方 Worker（`hud-telemetry-online`）；两套状态独立（`data-vercount` / `data-state` + `data-online`）、各自置灰与 `title`、脚注披露双源；门禁改为校验「三个 `vercount_value_*` + `hud-telemetry-online`」但**禁止** `hud-telemetry-pv/uv/today` 与 Worker 的 pv/uv 读数落进 HUD（详见 §7.1）。
+   - **双源分项（skills 站实测采用）**：保留 Vercount 负责全站访问 / 独立访客（本页浏览 `page_pv` 不展示），把**在线人数**与**今日访客**（快照 `todayUv`）接到第一方 Worker（`hud-telemetry-online` / `hud-telemetry-today`）；两套状态独立（`data-vercount` / `data-state` + `data-online`）、各自置灰与 `title`、脚注披露双源；门禁改为校验「`vercount_value_site_pv/site_uv` + `hud-telemetry-online`（`hud-telemetry-today` 可选、`page_pv` 选了才要求）」但**禁止** `hud-telemetry-pv/uv` 与 Worker 的 pv/uv 读数落进 HUD（详见 §7.1）。
 6. **部署顺序与解耦**：先 `npx --yes wrangler@<pin> deploy -c "<共享Worker>/wrangler.toml"` 部署 Worker，再发静态站（两者互不依赖，Worker 不随静态站发版）。静态站若暂不发布，Worker 已就绪、线上旧前端也不受影响。
 7. **验收两条线**：Worker 侧 `curl --compressed` 走 health / stats / unknown_site / CORS / POST 计数与连续性；前端侧用 `http://localhost` 起静态服务跑浏览器（**别用 `file://`**，Origin=null 会被拒），核对 live 读真实数、请求带 `?site=<id>`、阻断统计域降级全 `—`、窄屏无溢出、0 JS 报错。

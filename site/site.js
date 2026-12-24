@@ -44,8 +44,8 @@
       en: { q: 'How does dual-host deployment to GitHub Pages and Cloudflare Pages work?', a: 'The isolated site/ directory deploys via pages.yml to GitHub Pages and deploy-cloudflare-pages.yml to Cloudflare Pages (bootstrapped via setup-secrets.cmd). Locally, deploy-site.mjs uses cf CLI by default unless a Wrangler config exists.' }
     },
     {
-      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '概览区静态卡采用双源分项：本页浏览 / 全站访问 / 独立访客由 Vercount 提供（脚本异步注入，主备端点 events.vercount.one → cn.vercount.one 自动降级，两端不可达保持中性占位 —）；在线人数由第一方多站点计数 Worker（stats.hongmaple.top，site=skills 独立账本）提供——POST /api/hit 登记在线、快照 heartbeat 驱动 POST /api/ping 每 60s 续在线（只续在线不改 PV/UV），在线为 0 时圆点置灰，封顶显示 1000+，服务不可达仅在线一格降级为 —。绝不硬编码假数字或用 localStorage 自增伪造；访客标识仅为本地随机 UUID（哈希后去重），无 Cookie、不采集个人信息。' },
-      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'The Overview card uses two sources per metric: page views / site visits / visitors come from Vercount (async script injection with primary events.vercount.one -> fallback cn.vercount.one and a neutral "—" when both are unreachable); online presence comes from our first-party multi-site counter Worker (stats.hongmaple.top, site=skills isolated ledger) — POST /api/hit registers presence, the snapshot heartbeat drives POST /api/ping every 60s to renew presence only (never PV/UV), the dot stays gray at 0, capped counts show 1000+, and only the online cell degrades to "—" when it is unreachable. Values are never hardcoded or inflated via localStorage; visitor ids are random local UUIDs hashed for dedupe, with no cookies and no personal data.' }
+      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '概览区静态卡采用双源分项：全站访问 / 独立访客由 Vercount 提供（脚本异步注入，主备端点 events.vercount.one → cn.vercount.one 自动降级，两端不可达保持中性占位 —）；在线人数与今日访客由第一方多站点计数 Worker（stats.hongmaple.top，site=skills 独立账本）提供——POST /api/hit 登记在线、快照 heartbeat 驱动 POST /api/ping 每 60s 续在线（只续在线不改 PV/UV），在线为 0 时圆点置灰，封顶显示 1000+，服务不可达仅在线/今日降级为 —。绝不硬编码假数字或用 localStorage 自增伪造；访客标识仅为本地随机 UUID（哈希后去重），无 Cookie、不采集个人信息。' },
+      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'The Overview card uses two sources per metric: site visits / visitors come from Vercount (async script injection with primary events.vercount.one -> fallback cn.vercount.one and a neutral "—" when both are unreachable); online presence and today visitors come from our first-party multi-site counter Worker (stats.hongmaple.top, site=skills isolated ledger) — POST /api/hit registers presence, the snapshot heartbeat drives POST /api/ping every 60s to renew presence only (never PV/UV), the dot stays gray at 0, capped counts show 1000+, and only the online/today cells degrade to "—" when it is unreachable. Values are never hardcoded or inflated via localStorage; visitor ids are random local UUIDs hashed for dedupe, with no cookies and no personal data.' }
     },
     {
       zh: { q: '概览区的 GitHub Star 数是真实的吗？', a: '是。它主读 shields.io 服务端缓存的公开计数（不占用访客 IP 的 GitHub 匿名配额），失败回落 GitHub 公开 API 的 stargazers_count，并用 sessionStorage 做 30 分钟短缓存；两端都不可达时保留中性占位 —，不会写死数字或本地自增。如果项目帮你省了时间，点个 Star 能让更多人看到。' },
@@ -204,13 +204,13 @@
       qrMpCap: '公众号 · 鸿枫技术栈',
       pulseAria: '站点访问统计',
       pulseTag: '[ TELEMETRY · R10 ]',
-      pulsePagePv: '本页浏览',
       pulseSitePv: '全站访问',
-      pulseOnline: '在线',
       pulseSiteUv: '独立访客',
-      pulseSource: '浏览由 Vercount 提供 · 在线由第一方 Worker 统计',
+      pulseOnline: '在线',
+      pulseToday: '今日',
+      pulseSource: '浏览由 Vercount 提供 · 在线与今日由第一方 Worker 统计',
       pulseUnavailable: 'Vercount 统计暂时不可达，已降级保持中性占位 —',
-      pulseOnlineUnavailable: '在线统计服务暂时不可达，已降级显示中性占位 —',
+      pulseOnlineUnavailable: '在线与今日统计服务暂时不可达，已降级显示中性占位 —',
       starAria: '在 GitHub 上为项目点亮 Star',
       starTag: '[ 社区 · GITHUB ]',
       starLabel: 'GitHub Star 数',
@@ -373,13 +373,13 @@
       qrMpCap: 'WeChat · 鸿枫技术栈',
       pulseAria: 'Site telemetry',
       pulseTag: '[ TELEMETRY · R10 ]',
-      pulsePagePv: 'Page Views',
       pulseSitePv: 'Site Visits',
-      pulseOnline: 'Online',
       pulseSiteUv: 'Visitors',
-      pulseSource: 'Views by Vercount · Online presence by first-party Worker',
+      pulseOnline: 'Online',
+      pulseToday: 'Today',
+      pulseSource: 'Views by Vercount · Online & today by first-party Worker',
       pulseUnavailable: 'Vercount stats unreachable; showing neutral placeholder —',
-      pulseOnlineUnavailable: 'Online presence unreachable; showing neutral placeholder —',
+      pulseOnlineUnavailable: 'Online & today stats unreachable; showing neutral placeholder —',
       starAria: 'Star this project on GitHub',
       starTag: '[ COMMUNITY · GITHUB ]',
       starLabel: 'GitHub stars',
@@ -922,15 +922,14 @@
     lb.setAttribute('aria-hidden', 'true');
   }
 
-  /* 双源分项：Vercount 负责浏览类读数（本页浏览 / 全站访问 / 独立访客），
-     第一方 Worker 只负责「在线人数」（stats.hongmaple.top，site=skills 独立账本）。 */
+  /* 双源分项：Vercount 负责浏览类读数（全站访问 / 独立访客），
+     第一方 Worker 负责「在线人数 + 今日访客」（stats.hongmaple.top，site=skills 独立账本）。 */
   var VERC_PRIMARY = 'https://events.vercount.one/js';
   var VERC_FALLBACK = 'https://cn.vercount.one/js';
   function bindVercountStats() {
     var pulse = document.getElementById('sitePulse');
     if (!pulse) return;
     var counters = [
-      document.getElementById('vercount_value_page_pv'),
       document.getElementById('vercount_value_site_pv'),
       document.getElementById('vercount_value_site_uv')
     ];
@@ -983,10 +982,10 @@
     });
   }
 
-  /* 第一方多站点计数 Worker（stats.hongmaple.top，site=skills 独立账本）——本站只取在线人数。
+  /* 第一方多站点计数 Worker（stats.hongmaple.top，site=skills 独立账本）——本站取在线人数与今日访客。
      GET /api/stats 纯读不计数，POST /api/hit 登记在线并计数，POST /api/ping 只续在线（心跳）。
      四项防污染闸（本地只读 / prerendering / webdriver / 会话只 hit 一次）+ 60s 缓存；
-     hit 失败退化纯 GET；都失败在线一格显示「—」，绝不编数字。 */
+     hit 失败退化纯 GET；都失败在线与今日显示「—」，绝不编数字。 */
   var TELEMETRY_API = 'https://stats.hongmaple.top';
   var TELEMETRY_SITE = 'skills';
   var TELEMETRY_CACHE_KEY = 'maple.skills.telemetry:v1';
@@ -1040,19 +1039,20 @@
     var pulse = document.getElementById('sitePulse');
     var el = document.getElementById('hud-telemetry-online');
     if (el) el.textContent = v.online;
+    var todayEl = document.getElementById('hud-telemetry-today');
+    if (todayEl) todayEl.textContent = v.today;
     if (!pulse) return;
     pulse.setAttribute('data-state', v.state);
     pulse.setAttribute('data-online', v.live ? 'live' : 'idle');
-    var onlineStat = pulse.querySelector('.pulse-online');
-    if (onlineStat) {
+    pulse.querySelectorAll('.pulse-online, .pulse-today').forEach(function (stat) {
       if (v.state === 'offline') {
-        onlineStat.setAttribute('data-i18n-title', 'pulseOnlineUnavailable');
-        onlineStat.setAttribute('title', dict().pulseOnlineUnavailable);
+        stat.setAttribute('data-i18n-title', 'pulseOnlineUnavailable');
+        stat.setAttribute('title', dict().pulseOnlineUnavailable);
       } else {
-        onlineStat.removeAttribute('data-i18n-title');
-        onlineStat.removeAttribute('title');
+        stat.removeAttribute('data-i18n-title');
+        stat.removeAttribute('title');
       }
-    }
+    });
   }
   function scheduleTelemetryPing(j) {
     if (telemetryPingTimer) { clearInterval(telemetryPingTimer); telemetryPingTimer = null; }
@@ -1071,8 +1071,10 @@
     var num = function (n) { return typeof n === 'number' && isFinite(n) && n >= 0 ? String(n) : '—'; };
     function paintStats(j, state) {
       var online = j && typeof j.online === 'number' && isFinite(j.online) && j.online >= 0 ? j.online : null;
+      var today = j && typeof j.todayUv === 'number' && isFinite(j.todayUv) && j.todayUv >= 0 ? j.todayUv : null;
       paintTelemetry({
         online: online == null ? '—' : (j && j.onlineCapped === true ? '1000+' : String(online)),
+        today: today == null || state !== 'ready' ? '—' : num(today),
         live: online != null && online > 0,
         state: state
       });
