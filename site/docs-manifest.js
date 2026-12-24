@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "a2fe9ece0f28"
+      "hash": "550a35a63627"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "b3bb509ee163"
+      "hash": "3e8aac51ce86"
     },
     {
       "slug": "workflow-platform",
@@ -260,7 +260,7 @@ window.MAPLE_SKILLS_DOCS = {
         "i18n",
         "qa"
       ],
-      "refsCount": 4,
+      "refsCount": 5,
       "scriptsCount": 1,
       "templatesCount": 1,
       "auditScript": "skills/open-source-release-surface/scripts/release-surface-audit.mjs",
