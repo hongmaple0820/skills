@@ -10,8 +10,13 @@
  *   6. 响度健康区间（volumedetect mean_volume ∈ [-25, -10] dB）
  *   7. 片头 t=0.25s 零全白帧检测（ffmpeg signalstats YAVG/YDIF 或像素统计）
  *
+ * 离线时间轴静态模式（无需 ffmpeg / 成片，用于无 GPU 确定性 HTML 舞台流水线）：
+ *   node scripts/promo-qa-check.mjs --timeline <timeline.json> --json
+ *   校验项：timeline-scene-continuity / timeline-dual-track-copy / timeline-vo-bounds / timeline-encoding-params
+ *
  * 用法：
  *   node scripts/promo-qa-check.mjs --video <path.mp4> [--min-duration 60] [--min-bitrate 5] [--width 2560] [--height 1440] [--json]
+ *   node scripts/promo-qa-check.mjs --timeline <timeline.json> [--json]
  */
 
 import fs from 'node:fs';
@@ -25,6 +30,7 @@ const __dirname = path.dirname(__filename);
 function parseArgs(argv) {
   const opts = {
     video: '',
+    timeline: '',
     minDuration: 60,
     minBitrate: 5.0,
     width: 2560,
@@ -41,6 +47,8 @@ function parseArgs(argv) {
     else if (a === '--json') opts.json = true;
     else if (a === '--video' && argv[i + 1]) opts.video = path.resolve(argv[++i]);
     else if (a.startsWith('--video=')) opts.video = path.resolve(a.slice('--video='.length));
+    else if (a === '--timeline' && argv[i + 1]) opts.timeline = path.resolve(argv[++i]);
+    else if (a.startsWith('--timeline=')) opts.timeline = path.resolve(a.slice('--timeline='.length));
     else if (a === '--min-duration' && argv[i + 1]) opts.minDuration = Number(argv[++i]);
     else if (a === '--min-bitrate' && argv[i + 1]) opts.minBitrate = Number(argv[++i]);
     else if (a === '--width' && argv[i + 1]) opts.width = Number(argv[++i]);
@@ -130,6 +138,129 @@ function probeViaFfmpeg(ffmpeg, videoPath, sizeBytes) {
   };
 }
 
+/** 离线时间轴静态校验：不依赖 ffmpeg / 成片，任意机器可跑 */
+function auditTimeline(timelinePath) {
+  const checks = [];
+  const add = (id, name, ok, detail) => checks.push({ id, name, ok, level: 'error', detail });
+  let data = null;
+  let parseError = '';
+  try {
+    data = JSON.parse(fs.readFileSync(timelinePath, 'utf8'));
+  } catch (err) {
+    parseError = err.message;
+  }
+  if (!data || typeof data !== 'object') {
+    add('timeline-scene-continuity', '时间轴场景连续性（覆盖 0 到总时长、无重叠/空洞）', false, `无法解析时间轴 JSON：${parseError || '根节点不是对象'}`);
+    add('timeline-dual-track-copy', '双轨文案完整性（sub 画面字幕 / tts 口播文本）', false, '时间轴不可用，无法校验双轨文案');
+    add('timeline-vo-bounds', '配音区间位于场景边界内', false, '时间轴不可用，无法校验配音区间');
+    add('timeline-encoding-params', '帧率与总时长编码参数合法', false, '时间轴不可用，无法校验编码参数');
+    return { ok: false, mode: 'timeline-static', timeline: timelinePath, durationSec: 0, fps: 0, sceneCount: 0, checks };
+  }
+
+  const fps = Number(data.fps);
+  const total = Number(data.total);
+  const scenes = Array.isArray(data.scenes) ? data.scenes : [];
+  const fpsOk = Number.isFinite(fps) && fps >= 24 && fps <= 60 && Number.isInteger(Math.round(fps * 1000) / 1000);
+  const totalOk = Number.isFinite(total) && total > 0 && Math.round(total * fps) > 0;
+  const totalFrames = totalOk && fpsOk ? Math.round(total * fps) : 0;
+  add(
+    'timeline-encoding-params',
+    '帧率与总时长编码参数合法',
+    fpsOk && totalOk,
+    fpsOk && totalOk
+      ? `fps=${fps} · total=${total}s · 总帧数=${totalFrames}`
+      : `帧率需在 24–60 且 total 为正数：fps=${data.fps} total=${data.total}`
+  );
+
+  const continuityIssues = [];
+  const copyIssues = [];
+  const voIssues = [];
+  if (scenes.length === 0) {
+    continuityIssues.push('scenes 为空');
+  } else {
+    const seen = new Set();
+    let prevEnd = null;
+    let prevId = '';
+    scenes.forEach((sc, i) => {
+      const id = String(sc?.id || '').trim();
+      const label = id || `#${i}`;
+      if (!id) continuityIssues.push(`第 ${i + 1} 场缺少 id`);
+      else if (seen.has(id)) continuityIssues.push(`场景 id 重复：${id}`);
+      if (id) seen.add(id);
+      const start = Number(sc?.start);
+      const end = Number(sc?.end);
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+        continuityIssues.push(`${label} 起止时间非法（start=${sc?.start} end=${sc?.end}）`);
+      } else if (i === 0 && start > 0.05) {
+        continuityIssues.push(`首场 ${label} 未从 0 开始（start=${start}）`);
+      } else if (prevEnd !== null) {
+        if (start < prevEnd - 0.02) continuityIssues.push(`${label} 与上一场 ${prevId} 重叠（${start} < ${prevEnd}）`);
+        else if (start > prevEnd + 0.05) continuityIssues.push(`${label} 与上一场 ${prevId} 之间有空档（${prevEnd} → ${start}）`);
+      }
+      if (Number.isFinite(end)) prevEnd = end;
+      prevId = label;
+    });
+    const last = scenes[scenes.length - 1];
+    const lastEnd = Number(last?.end);
+    if (Number.isFinite(lastEnd) && Number.isFinite(total) && Math.abs(lastEnd - total) > 0.05) {
+      continuityIssues.push(`末场 ${last?.id || '#' + scenes.length} 结束于 ${lastEnd}s，与 total=${total}s 不一致`);
+    }
+  }
+  add(
+    'timeline-scene-continuity',
+    '时间轴场景连续性（覆盖 0 到总时长、无重叠/空洞）',
+    continuityIssues.length === 0,
+    continuityIssues.length ? continuityIssues.slice(0, 5).join('；') : `已校验 ${scenes.length} 场：从 0 连续覆盖到 ${total}s，无重叠/空洞`
+  );
+
+  scenes.forEach((sc, i) => {
+    const label = String(sc?.id || `#${i + 1}`);
+    if (!String(sc?.sub || '').trim()) copyIssues.push(`${label} 缺少画面字幕 sub`);
+    if (!String(sc?.tts || '').trim()) copyIssues.push(`${label} 缺少口播文本 tts`);
+  });
+  add(
+    'timeline-dual-track-copy',
+    '双轨文案完整性（sub 画面字幕 / tts 口播文本）',
+    copyIssues.length === 0,
+    copyIssues.length ? copyIssues.slice(0, 5).join('；') : `已校验 ${scenes.length} 场：sub 与 tts 双轨文案均非空`
+  );
+
+  scenes.forEach((sc, i) => {
+    const label = String(sc?.id || `#${i + 1}`);
+    const start = Number(sc?.start);
+    const end = Number(sc?.end);
+    const hasVoStart = sc?.voStart !== undefined && sc?.voStart !== null;
+    const hasVoEnd = sc?.voEnd !== undefined && sc?.voEnd !== null;
+    if (!hasVoStart && !hasVoEnd) return;
+    const voStart = Number(sc?.voStart);
+    const voEnd = Number(sc?.voEnd);
+    if (!hasVoStart || !hasVoEnd || !Number.isFinite(voStart) || !Number.isFinite(voEnd) || voEnd <= voStart) {
+      voIssues.push(`${label} 配音区间非法（voStart=${sc?.voStart} voEnd=${sc?.voEnd}）`);
+      return;
+    }
+    if (Number.isFinite(start) && Number.isFinite(end) && (voStart < start - 0.02 || voEnd > end + 0.02)) {
+      voIssues.push(`${label} 配音区间 [${voStart}, ${voEnd}] 超出场景 [${start}, ${end}]`);
+    }
+  });
+  add(
+    'timeline-vo-bounds',
+    '配音区间位于场景边界内',
+    voIssues.length === 0,
+    voIssues.length ? voIssues.slice(0, 5).join('；') : '所有已声明配音区间均合法且位于对应场景边界内'
+  );
+
+  const ok = checks.every(c => c.ok);
+  return {
+    ok,
+    mode: 'timeline-static',
+    timeline: timelinePath,
+    durationSec: Number.isFinite(total) ? Number(total.toFixed(3)) : 0,
+    fps: Number.isFinite(fps) ? fps : 0,
+    sceneCount: scenes.length,
+    checks,
+  };
+}
+
 function fail(msg, asJson) {
   if (asJson) console.log(JSON.stringify({ ok: false, error: msg }));
   else console.error(`[ERROR] ${msg}`);
@@ -138,12 +269,36 @@ function fail(msg, asJson) {
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
-  if (opts.help || !opts.video) {
-    const usage = '用法: node scripts/promo-qa-check.mjs --video <成片.mp4> [--min-duration 60] [--min-bitrate 5] [--width 2560] [--height 1440] [--json]';
+  if (opts.help || (!opts.video && !opts.timeline)) {
+    const usage = '用法: node scripts/promo-qa-check.mjs --video <成片.mp4> [--min-duration 60] [--min-bitrate 5] [--width 2560] [--height 1440] [--json] | --timeline <timeline.json> [--json]';
     if (opts.json && !opts.help) fail(usage, true);
     console.log(usage);
     process.exit(opts.help ? 0 : 1);
   }
+
+  // 离线时间轴静态模式：不依赖 ffmpeg 与成片，先于二进制探测返回
+  if (opts.timeline && !opts.video) {
+    const timelineFile = fs.existsSync(opts.timeline) && fs.statSync(opts.timeline).isDirectory()
+      ? path.join(opts.timeline, 'timeline.json')
+      : opts.timeline;
+    if (!fs.existsSync(timelineFile) || !fs.statSync(timelineFile).isFile()) {
+      fail(`时间轴文件不存在: ${timelineFile}`, opts.json);
+    }
+    const report = auditTimeline(timelineFile);
+    if (opts.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(`\n=== promo-video-2k 时间轴静态门禁 ===`);
+      console.log(`时间轴: ${report.timeline}`);
+      console.log(`规格: ${report.sceneCount} 场 · ${report.fps} fps · ${report.durationSec}s`);
+      for (const c of report.checks) {
+        console.log(`  [${c.ok ? 'OK' : 'FAIL'}] ${c.name}: ${c.detail}`);
+      }
+      console.log(`\n结论: ${report.ok ? 'ALL PASSED' : 'FAILED'}\n`);
+    }
+    process.exit(report.ok ? 0 : 1);
+  }
+
   if (!fs.existsSync(opts.video) || !fs.statSync(opts.video).isFile()) {
     fail(`视频文件不存在: ${opts.video}`, opts.json);
   }

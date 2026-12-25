@@ -2,7 +2,7 @@
 /**
  * fe-design-discipline 前端视觉与企业级交互静态审计脚本（零 npm 依赖 ESM，Node >= 18）
  *
- * 检查项（10 项静态门禁）：
+ * 检查项（11 项静态门禁）：
  *   1. narrow-nav-visible：检测 @media (max-width: ...) 中将主导航（.nav/.nav-links/.site-nav/.top-nav/header nav）
  *      直接 display:none 且页面无移动端菜单开关/抽屉兜底的反模式
  *   2. no-ai-slop-gradient：在工程手册/文档站模式（manual）拦截典型 AI 紫蓝霓虹渐变与荧光阴影（支持 design-exception 豁免）
@@ -15,6 +15,8 @@
  *   9. boot-splash-contract：检出启动屏时校验跳过通道（按钮 + Esc）、MIN_VISIBLE_MS 下限常量、按时间强制交接与收尾移除逻辑
  *   10. i18n-overflow-defense：检出多语言切换时校验 flex 收缩/断行防线（min-width:0 + ellipsis/overflow-wrap）；
  *       存在折叠导航开关时还要求内容驱动折叠（scrollWidth > clientWidth 实测，不靠固定 px 断点）
+ *   11. immersive-3d-runtime-contract：检出 WebGL / Three.js 时校验 prefers-reduced-motion 降级、
+ *       Math.min(devicePixelRatio, <=2) 的 DPR 上限、visibilitychange/document.hidden 暂停与 webglcontextlost 恢复处理
  *
  * 用法：
  *   node scripts/fe-design-audit.mjs --root <项目根目录> [--mode auto|manual|glass] [--json]
@@ -405,6 +407,35 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
       : '未检出多语言切换（不适用，跳过）'
   );
 
+  // 11. Immersive 3D runtime contract (WebGL / Three.js)
+  const allRuntimeCode = [...allCode, ...allHtml].map(c => c.content).join('\n');
+  const webglDetected = /THREE\.|WebGLRenderer|getContext\s*\(\s*['"]webgl/i.test(allRuntimeCode);
+  const immersiveIssues = [];
+  if (webglDetected) {
+    const motionText = `${allRuntimeCode}\n${combinedCss}`;
+    if (!/prefers-reduced-motion\s*:\s*reduce/i.test(motionText)) {
+      immersiveIssues.push('缺少 prefers-reduced-motion 降级（应关闭自动环绕或降低粒子/动画强度）');
+    }
+    if (!/Math\.min\s*\([^)\n]*devicePixelRatio[^)\n]*,\s*(?:1(?:\.\d+)?|2(?:\.0+)?|DPR_CAP|MAX_DPR|[A-Z_]*DPR[A-Z_]*)\s*\)/i.test(allRuntimeCode)) {
+      immersiveIssues.push('缺少 devicePixelRatio 上限（要求 Math.min(devicePixelRatio, <=2)，如 renderer.setPixelRatio）');
+    }
+    if (!/visibilitychange|document\.hidden|document\.visibilityState/.test(allRuntimeCode)) {
+      immersiveIssues.push('缺少页面不可见时暂停渲染（visibilitychange / document.hidden）');
+    }
+    if (!/webglcontextlost/i.test(allRuntimeCode)) {
+      immersiveIssues.push('缺少 webglcontextlost 恢复处理');
+    }
+  }
+  add(
+    'immersive-3d-runtime-contract',
+    '3D 沉浸舞台运行时纪律（DPR 上限 / 可见性暂停 / 上下文丢失 / 减动效）',
+    immersiveIssues.length === 0,
+    'error',
+    webglDetected
+      ? (immersiveIssues.length ? immersiveIssues.join('；') : '已检出 WebGL/Three.js：减动效降级、DPR 上限、可见性暂停与 webglcontextlost 恢复均齐备')
+      : '未检出 WebGL/Three.js 场景（不适用，跳过）'
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
@@ -431,7 +462,7 @@ function runNegativeSelfTest() {
     );
     fs.writeFileSync(
       path.join(sandbox, 'app.js'),
-      'eval("1+1");\nconst MIN_VISIBLE_MS = 9000;\n// no skip button, no Escape handler, no teardown\n//# sourceMappingURL=app.js.map\n',
+      'eval("1+1");\nconst MIN_VISIBLE_MS = 9000;\nconst renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("scene") });\nrenderer.setAnimationLoop(() => {});\n// no skip button, no Escape handler, no teardown, no DPR cap, no visibility pause, no contextlost\n//# sourceMappingURL=app.js.map\n',
       'utf8'
     );
     fs.writeFileSync(
@@ -456,7 +487,8 @@ function runNegativeSelfTest() {
       'fe-security-hygiene',
       'ux-motion-discipline',
       'boot-splash-contract',
-      'i18n-overflow-defense'
+      'i18n-overflow-defense',
+      'immersive-3d-runtime-contract'
     ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);
@@ -488,7 +520,7 @@ function main() {
       console.log('\n=== fe-design-audit 负向自测 ===');
       console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
       console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
-      console.log(`结论: ${neg.ok ? 'PASS（10 类前端反模式全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+      console.log(`结论: ${neg.ok ? `PASS（${neg.expectedFailures.length} 类前端反模式全部精准阻断）` : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
     }
     process.exit(neg.ok ? 0 : 1);
   }

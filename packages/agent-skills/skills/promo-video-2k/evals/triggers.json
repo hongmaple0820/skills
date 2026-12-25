@@ -4,7 +4,10 @@
     "Fix blurry Playwright screen captures and tune voiceover TTS loudness to -14 LUFS",
     "需要制作高质感 2K 产品宣传片，把画面字幕和配音 TTS 双轨合成",
     "对导出的产品演示视频做黑屏、白屏和响度自动质检",
-    "Add HUD overlays and run promo video QA checks on the rendered MP4"
+    "Add HUD overlays and run promo video QA checks on the rendered MP4",
+    "没有 GPU 怎么用真实界面截图和确定性 HTML 时间轴舞台做竖版横版两套产品宣传片",
+    "Validate promo timeline JSON continuity, dual-track sub/tts copy, voiceover bounds and QR decode on the final cut",
+    "宣传片生成式配乐被版权拦截，改成原创合成配乐并补齐朋友圈公众号推特B站抖音五平台文案"
   ],
   "should_not_trigger": [
     "Write a Playwright E2E test suite for login form post-state assertions",

@@ -8,7 +8,10 @@
     "Audit the panel boot splash: minimum visible duration, skip button and skeleton hand-off",
     "给插件面板设计开机加载动画，5 秒最短展示、可跳过并平滑过渡到骨架屏",
     "English i18n copy overflows and overlaps the header buttons on our bilingual site — fix the layout and add a guard",
-    "中英文切换后导航文字溢出重叠遮住右侧按钮，优化双语排版并加上自动化门禁"
+    "中英文切换后导航文字溢出重叠遮住右侧按钮，优化双语排版并加上自动化门禁",
+    "单文件 3D 节日主题页首屏加载太慢、切换主题发卡，帮我加开机动画骨架屏和 DPR 降级",
+    "顶部已有音乐开关，底部八音盒重复又挤占主题导航，收进下拉面板并做一个全屏纯净模式自由视角",
+    "小游戏不支持全屏、3D 场景没有 visibilitychange 暂停和 webglcontextlost 兜底，按 3D 沉浸舞台规范整改"
   ],
   "should_not_trigger": [
     "Design database sharding, Redis distributed locks, and Outbox distributed transactions",

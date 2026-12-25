@@ -13,15 +13,15 @@
 | Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.5.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 2 | ✓ 已启用 |
-| [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.2.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 4 / scripts: 1 | ✓ 已启用 |
 | [`code-motion-video`](./skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | 代码动效视频与高清中文矢量信息图规范 | refs: 0 / scripts: 0 | ✓ 已启用 |
 | [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.5.5` | `release` | 开源发布面 R1–R13 升级与门禁审计 | refs: 5 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
-| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.4.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 5 / scripts: 1 | ✓ 已启用 |
+| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.5.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 6 / scripts: 1 | ✓ 已启用 |
 | [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`enterprise-backend-architect`](./skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | 企业级后端多语言架构、安全与分布式规范 | refs: 4 / scripts: 1 | ✓ 已启用 |
-| [`ops-telemetry-and-hygiene`](./skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.2.2` | `operations` | 全端数据统计、可观测性与生产运维清理 | refs: 4 / scripts: 1 / templates: 1 | ✓ 已启用 |
+| [`ops-telemetry-and-hygiene`](./skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.3.0` | `operations` | 全端数据统计、可观测性与生产运维清理 | refs: 5 / scripts: 1 / templates: 2 | ✓ 已启用 |
 
 ### 技能明细与文档清单
 
@@ -32,10 +32,10 @@
 - **配套脚本**：[`scripts/desktop-prepack-gate.mjs`](./skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs)、[`scripts/workspace-audit.mjs`](./skills/maple-dev-playbook/scripts/workspace-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
-#### `promo-video-2k`（v1.1.0）
-- **定位**：2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, and automated QA gates. Use when recording high-resolution product demos, fixing blurry screen captures, tuning voiceover loudness, or running promo video quality checks. 适用于制作 2K 产品宣传片、高码率录屏、配音与字幕双轨合成及成片画质与响度质检。
-- **标签**：`promo-video` · `2k-cdp` · `nvenc` · `tts` · `qa`
-- **参考文档**：[`references/capture-and-encoding.md`](./skills/promo-video-2k/references/capture-and-encoding.md)、[`references/narration-and-audio.md`](./skills/promo-video-2k/references/narration-and-audio.md)、[`references/visuals-and-qa-gate.md`](./skills/promo-video-2k/references/visuals-and-qa-gate.md)
+#### `promo-video-2k`（v1.2.0）
+- **定位**：2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, automated QA gates, plus a GPU-free route using real UI screenshots and a deterministic HTML timeline stage rendered frame-by-frame for vertical and landscape cuts. Use when recording high-resolution product demos, fixing blurry captures, tuning voiceover loudness, or running promo video QA checks. 适用于制作 2K/1080p 双版产品宣传片、无 GPU 下的真实截图确定性时间轴渲染、高码率录屏、配音与字幕双轨合成、成片画质/响度/二维码质检及五平台发布文案。
+- **标签**：`promo-video` · `2k-cdp` · `nvenc` · `tts` · `qa` · `deterministic-html-stage` · `screenshot` · `vertical-video` · `qr-decode` · `release-copy`
+- **参考文档**：[`references/capture-and-encoding.md`](./skills/promo-video-2k/references/capture-and-encoding.md)、[`references/deterministic-html-stage.md`](./skills/promo-video-2k/references/deterministic-html-stage.md)、[`references/narration-and-audio.md`](./skills/promo-video-2k/references/narration-and-audio.md)、[`references/visuals-and-qa-gate.md`](./skills/promo-video-2k/references/visuals-and-qa-gate.md)
 - **配套脚本**：[`scripts/promo-qa-check.mjs`](./skills/promo-video-2k/scripts/promo-qa-check.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/skills`
 
@@ -59,10 +59,10 @@
 - **配套脚本**：[`scripts/provider-config-audit.mjs`](./skills/multi-provider-architect/scripts/provider-config-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
-#### `fe-design-discipline`（v2.4.0）
-- **定位**：Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual (i18n) content-driven nav collapse with long-copy overflow/overlap defense, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, bilingual layouts, startup/loading animations, scroll interactions, or frontend security gates. 适用于前端去 AI 模板味、多端多系统自适应、中英文长文案溢出/重叠治理与内容驱动导航折叠、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。
-- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading` · `i18n`
-- **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/enterprise-ux-and-multiplatform.md`](./skills/fe-design-discipline/references/enterprise-ux-and-multiplatform.md)、[`references/frontend-security-and-antiscrape.md`](./skills/fe-design-discipline/references/frontend-security-and-antiscrape.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
+#### `fe-design-discipline`（v2.5.0）
+- **定位**：Anti-template frontend design system, responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual content-driven nav collapse with long-copy overflow defense, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP and reduced-motion discipline, target_blank noopener hygiene, anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, boot-logo continuity, DPR cap/visibility pause/context-loss fallback. Use when designing or auditing websites, multi-OS apps, bilingual layouts, loading animations, 3D immersive pages, or frontend security gates. 适用于前端去AI模板味、多端自适应、中英文长文案溢出与内容驱动导航折叠、开机动画与骨架屏交接、沉浸式3D主题舞台与纯净模式、全屏小游戏、回顶吸底与防重点击、前端安全防爬及390px验收。
+- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading` · `i18n` · `immersive-3d` · `webgl` · `pure-view` · `fullscreen-game`
+- **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/enterprise-ux-and-multiplatform.md`](./skills/fe-design-discipline/references/enterprise-ux-and-multiplatform.md)、[`references/frontend-security-and-antiscrape.md`](./skills/fe-design-discipline/references/frontend-security-and-antiscrape.md)、[`references/immersive-3d-experience.md`](./skills/fe-design-discipline/references/immersive-3d-experience.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
 - **配套脚本**：[`scripts/fe-design-audit.mjs`](./skills/fe-design-discipline/scripts/fe-design-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
@@ -87,12 +87,12 @@
 - **配套脚本**：[`scripts/backend-enterprise-audit.mjs`](./skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
-#### `ops-telemetry-and-hygiene`（v1.2.2）
-- **定位**：Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、自建多站点访问计数（PV/UV/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。
-- **标签**：`telemetry` · `analytics` · `logging` · `tracing` · `alerting` · `cleanup` · `retention` · `backup` · `operations` · `qa` · `cloudflare-worker` · `kv` · `online-presence` · `pv-uv`
-- **参考文档**：[`references/analytics-web-and-app.md`](./skills/ops-telemetry-and-hygiene/references/analytics-web-and-app.md)、[`references/logging-tracing-and-alerting.md`](./skills/ops-telemetry-and-hygiene/references/logging-tracing-and-alerting.md)、[`references/production-cleanup-and-maintenance.md`](./skills/ops-telemetry-and-hygiene/references/production-cleanup-and-maintenance.md)、[`references/self-hosted-stats-worker.md`](./skills/ops-telemetry-and-hygiene/references/self-hosted-stats-worker.md)
+#### `ops-telemetry-and-hygiene`（v1.3.0）
+- **定位**：Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), zero-backend static-page counters via Abacus public API with honest degradation, web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted or serverless online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts. 适用于网站与 App 全端事件埋点统计、自建多站点或零后端单文件页访问计数（PV/UV/今日/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。
+- **标签**：`telemetry` · `analytics` · `logging` · `tracing` · `alerting` · `cleanup` · `retention` · `backup` · `operations` · `qa` · `cloudflare-worker` · `kv` · `online-presence` · `pv-uv` · `abacus` · `static-page` · `zero-backend` · `honest-degradation`
+- **参考文档**：[`references/analytics-web-and-app.md`](./skills/ops-telemetry-and-hygiene/references/analytics-web-and-app.md)、[`references/logging-tracing-and-alerting.md`](./skills/ops-telemetry-and-hygiene/references/logging-tracing-and-alerting.md)、[`references/production-cleanup-and-maintenance.md`](./skills/ops-telemetry-and-hygiene/references/production-cleanup-and-maintenance.md)、[`references/self-hosted-stats-worker.md`](./skills/ops-telemetry-and-hygiene/references/self-hosted-stats-worker.md)、[`references/static-page-third-party-counters.md`](./skills/ops-telemetry-and-hygiene/references/static-page-third-party-counters.md)
 - **配套脚本**：[`scripts/ops-telemetry-audit.mjs`](./skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs)
-- **随包模板**：[`templates/adopt-stats-worker-prompt.md`](./skills/ops-telemetry-and-hygiene/templates/adopt-stats-worker-prompt.md)
+- **随包模板**：[`templates/adopt-singlefile-stats-prompt.md`](./skills/ops-telemetry-and-hygiene/templates/adopt-singlefile-stats-prompt.md)、[`templates/adopt-stats-worker-prompt.md`](./skills/ops-telemetry-and-hygiene/templates/adopt-stats-worker-prompt.md)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
 ---

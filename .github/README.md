@@ -23,19 +23,19 @@ Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root READM
 
 ## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (10 Core Skills)
 
-Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.2.8`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
+Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.3.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
 
 | Skill ID | Category | Focus | Audit Script |
 | :--- | :--- | :--- | :--- |
 | [`maple-dev-playbook`](../packages/agent-skills/skills/maple-dev-playbook/SKILL.md) | `engineering` | Cross-project delivery, CI-first release guards & dual-host deploy | `scripts/workspace-audit.mjs` |
 | [`computer-use-and-e2e`](../packages/agent-skills/skills/computer-use-and-e2e/SKILL.md) | `testing` | Cross-OS UIA/SoM computer use & OSWorld post-state E2E discipline | `scripts/e2e-aci-audit.mjs` |
 | [`agentic-workflow-and-swarm`](../packages/agent-skills/skills/agentic-workflow-and-swarm/SKILL.md) | `workflow` | SWE-agent ACI search, 3-tier memory, compiled prompts & Anti-MAST swarms | `scripts/workflow-contract-audit.mjs` |
-| [`fe-design-discipline`](../packages/agent-skills/skills/fe-design-discipline/SKILL.md) | `design` | Anti-template UI, bilingual content-driven nav collapse & i18n overflow defense, skippable boot splash with skeleton hand-off, scroll/race locks & anti-scrape security | `scripts/fe-design-audit.mjs` |
+| [`fe-design-discipline`](../packages/agent-skills/skills/fe-design-discipline/SKILL.md) | `design` | Anti-template UI, bilingual content-driven nav collapse & i18n overflow defense, skippable boot splash with skeleton hand-off, scroll/race locks, immersive 3D stage/pure-view/fullscreen-game discipline & anti-scrape security | `scripts/fe-design-audit.mjs` |
 | [`multi-provider-architect`](../packages/agent-skills/skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 capability tiers, honest fallback intersections & cross-process smoke | `scripts/provider-config-audit.mjs` |
 | [`enterprise-backend-architect`](../packages/agent-skills/skills/enterprise-backend-architect/SKILL.md) | `backend` | Multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/tx & Open API HMAC | `scripts/backend-enterprise-audit.mjs` |
-| [`ops-telemetry-and-hygiene`](../packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | Web/app analytics, JSON TraceID logs, RED/USE alerts & retention cleanup | `scripts/ops-telemetry-audit.mjs` |
+| [`ops-telemetry-and-hygiene`](../packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | Web/app analytics, first-party Worker & zero-backend static-page real counters, JSON TraceID logs, RED/USE alerts & retention cleanup | `scripts/ops-telemetry-audit.mjs` |
 | [`open-source-release-surface`](../packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R13 compliance, CI-first release & dual-host website audit | `scripts/release-surface-audit.mjs` |
-| [`promo-video-2k`](../packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding & dual-track TTS QA | `scripts/promo-qa-check.mjs` |
+| [`promo-video-2k`](../packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding, dual-track TTS QA & GPU-free deterministic HTML timeline stage for vertical/landscape cuts | `scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](../packages/agent-skills/skills/code-motion-video/SKILL.md) | `media` | Sandboxed SVG/Canvas motion graphics & high-DPI Chinese infographics | `evals/triggers.json` |
 
 ### Install, Audits, Release & Dual-Host Website Deploy (Node >= 18)

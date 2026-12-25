@@ -1,0 +1,9 @@
+{
+  "fps": 0,
+  "total": 30,
+  "scenes": [
+    { "id": "hook", "start": 1.0, "end": 6.0, "voStart": 0, "voEnd": 7.5, "sub": "开场字幕", "tts": "" },
+    { "id": "hook", "start": 5.0, "end": 12.0, "sub": "", "tts": "重复 id 且字幕缺失" },
+    { "id": "tail", "start": 15.0, "end": 20.0, "voStart": 15.2, "voEnd": 19.8, "sub": "结尾", "tts": "结尾口播" }
+  ]
+}

@@ -1,18 +1,18 @@
 ---
 name: promo-video-2k
-description: 2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, and automated QA gates. Use when recording high-resolution product demos, fixing blurry screen captures, tuning voiceover loudness, or running promo video quality checks. 适用于制作 2K 产品宣传片、高码率录屏、配音与字幕双轨合成及成片画质与响度质检。
+description: 2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, automated QA gates, plus a GPU-free route using real UI screenshots and a deterministic HTML timeline stage rendered frame-by-frame for vertical and landscape cuts. Use when recording high-resolution product demos, fixing blurry captures, tuning voiceover loudness, or running promo video QA checks. 适用于制作 2K/1080p 双版产品宣传片、无 GPU 下的真实截图确定性时间轴渲染、高码率录屏、配音与字幕双轨合成、成片画质/响度/二维码质检及五平台发布文案。
 license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（QA 脚本零 npm 依赖）与 Python 3.12 + Playwright + Pillow + FFmpeg（录制与合成流水线）
 metadata:
   author: hongmaple0820
-  version: "1.1.0"
+  version: "1.2.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
 
 # promo-video-2k
 
-Web / WebGL / 跨端产品 **2K QHD（2560×1440）宣传片与演示视频** 工业化制作规范，沉淀自实战 2K 宣传片流水线（v1 踩坑 → v2 2K 精修）。
+Web / WebGL / 跨端产品 **2K QHD（2560×1440）与 1080p 竖横双版宣传片** 工业化制作规范，沉淀自实战 2K 实机录屏流水线与无 GPU 的真实截图确定性舞台流水线。
 
 ## 1. 四阶段工业化制作流
 
@@ -37,17 +37,34 @@ Web / WebGL / 跨端产品 **2K QHD（2560×1440）宣传片与演示视频** �
 | 2K CDP 抓帧、防丢第 0 帧、零白屏预热、真实交互编排与 NVENC / x264 编码参数 | `references/capture-and-encoding.md` |
 | DOM 事实核查、双轨文案写法、选声对比、FFmpeg 人声母带链与 Sidechain 混音参数 | `references/narration-and-audio.md` |
 | 同源色板 HUD、电影级渐变字幕、片尾 3 秒呼吸区、2K 封面与 24 宫格自动 QA 门禁 | `references/visuals-and-qa-gate.md` |
+| 无 GPU / 真实截图确定性 HTML 时间轴舞台、竖横双版、分句配音与原创合成配乐、二维码实解码与五平台文案 | `references/deterministic-html-stage.md` |
 
-## 4. 交付前自动质检脚本
+## 4. 无 GPU / 真实截图 + 确定性 HTML 时间轴路线
+
+当机器没有 GPU（Chromium 只能走 SwiftShader）、产品 3D 页面实机录屏掉帧，或要同时出竖版与横版时，改走「真实界面截图 + 单文件 `promo.html` 确定性舞台」：`renderAt(t)` 纯函数按秒驱动全部 DOM/CSS 动效，Playwright CDP 逐帧截 JPEG，FFmpeg 两遍 ABR 编码，再配分句 TTS、原创合成配乐与片尾二维码。核心纪律：
+
+- **确定性**：舞台内禁用真实时钟、随机数与 CSS 动画驱动，任意一帧可独立重跑；时间轴 `assets/timeline.json` 是唯一 SSOT。
+- **场景硬切**：每场自带不透明底，禁止整场淡出淡入，避免边界空白/双重曝光帧。
+- **真实截图 + 像素实测**：高亮框与浮层坐标来自真实截图测量或 `getBoundingClientRect()`，不凭目测写百分比。
+- **音频如实**：生成式配乐被平台拦截时改用 numpy 原创合成并在交付说明中如实披露；响度与峰值实测入 QA。
+- **二维码实解码**：片尾帧用 OpenCV `QRCodeDetector` 解码并与目标 URL 逐字符比对，竖横两版都验。
+- **发布闭环**：同时交付竖横成片、封面、二维码与五平台文案（朋友圈/公众号/X/B 站/抖音）。
+
+完整流程、踩坑表与交付清单见 `references/deterministic-html-stage.md`。
+
+## 5. 交付前自动质检脚本
 
 对任意导出成片运行随包零依赖质检脚本 `scripts/promo-qa-check.mjs`（支持 `--json`）：
 
 ```bash
+# 无 ffmpeg 也能跑的离线时间轴静态检查（场景连续性 / 双轨文案 / 配音区间）
+node scripts/promo-qa-check.mjs --timeline assets/timeline.json --json
+# 成片规格 / 黑屏 / 白屏 / 响度门禁（1080p 成片请显式传宽高与时长）
 node scripts/promo-qa-check.mjs --video "<成片.mp4>"
 node scripts/promo-qa-check.mjs --video "<成片.mp4>" --min-duration 60 --min-bitrate 5 --json
 ```
 
-## 5. 一键通用底座执行器与上游参考路径
+## 6. 一键通用底座执行器与上游参考路径
 
 新项目制作 2K 产品宣传片时，**无需重写整套录屏与合成脚本**——直接调用共享底座通用流水线（仅需做完 DOM 事实核查并填写 `promo-plan.json`）：
 

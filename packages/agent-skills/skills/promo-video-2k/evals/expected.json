@@ -1,3 +1,14 @@
 {
-  "skipReason": "promo-qa-check.mjs 依赖真实 MP4 视频流与 ffmpeg/ffprobe 二进制，无纯静态输入模式"
+  "script": "scripts/promo-qa-check.mjs",
+  "args": [
+    "--timeline",
+    "{fixture}",
+    "--json"
+  ],
+  "mustReport": [
+    "timeline-scene-continuity",
+    "timeline-dual-track-copy",
+    "timeline-vo-bounds",
+    "timeline-encoding-params"
+  ]
 }

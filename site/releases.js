@@ -4,8 +4,8 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.2.10',
-  lastUpdated: '2026-12-24',
+  current: '1.3.0',
+  lastUpdated: '2026-12-25',
   roadmap: {
     now: [
       {
@@ -48,7 +48,7 @@ window.MAPLE_SKILLS_RELEASES = {
       },
       {
         id: 'promo-offline-meta-check',
-        status: 'planned',
+        status: 'released',
         zh: {
           title: '2K 宣传片纯静态配置检查模式',
           desc: '为无 ffmpeg 环境补全配置文件/脚本静态断言样本，消除 promo-video-2k 跳过告警。',
@@ -76,10 +76,36 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
+      version: '1.3.0',
+      date: '2026-12-25',
+      zh: {
+        tag: '当前版本',
+        added: [
+          'fe-design-discipline 新增沉浸式 3D 单页体验规范（开机/骨架/首帧、DPR 与上下文丢失兜底、音乐入口去重与主题全可见、纯净模式自由视角、小游戏全屏、3D 旅游沙盘），审计脚本扩至 11 项并新增 immersive-3d-runtime-contract。',
+          'promo-video-2k 新增无 GPU 的真实截图 + 确定性 HTML 时间轴竖横双版路线，QA 脚本新增 --timeline 离线静态检查并补齐行为 Eval，完成路线图离线检查项。',
+          'ops-telemetry-and-hygiene 新增零后端单文件页 Abacus 真实计数规范与提示词模板，覆盖 PV/UV/今日/在线桶、环境隔离与诚实降级。',
+        ],
+        changed: [
+          'fe-design-discipline 升至 v2.5.0、promo-video-2k 升至 v1.2.0、ops-telemetry-and-hygiene 升至 v1.3.0；@hongmaple0820/maple-skills 升至 1.3.0。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'fe-design-discipline adds immersive 3D single-page guidance (splash/skeleton/first-frame hand-off, DPR cap and context-loss recovery, single music entry with visible theme rail, pure-view free camera, fullscreen mini-games, 3D travel sandbox); the audit script grows to 11 checks with immersive-3d-runtime-contract.',
+          'promo-video-2k adds a GPU-free route using real UI screenshots and a deterministic HTML timeline stage for vertical/landscape cuts; promo QA gains a --timeline offline static check and a real behavior eval, completing the roadmap offline-check item.',
+          'ops-telemetry-and-hygiene adds zero-backend Abacus counters for single-file pages (PV/UV/today/30s online buckets, env isolation, honest degradation) plus a ready-to-send prompt template.',
+        ],
+        changed: [
+          'Bumped fe-design-discipline to v2.5.0, promo-video-2k to v1.2.0 and ops-telemetry-and-hygiene to v1.3.0; @hongmaple0820/maple-skills to 1.3.0.',
+        ],
+      },
+    },
+    {
       version: '1.2.10',
       date: '2026-12-24',
       zh: {
-        tag: '当前版本',
+        tag: '稳定版',
         changed: [
           '新增 R13 伙伴推荐轮播、公告条与作者官网首位规范：赞助推荐可进说明文档与公告轮播页并须显式披露；官网顶部层序互换——伙伴轮播置顶固定（sticky + top:var(--header-h) + 实色底），公告条不置顶随页面滚走；轮播第一帧固定作者官网（新窗口、sponsored:false、无联盟参数），赞助商按固定顺序排其后；锚点滚动改 stickyTopOffset() 动态避让；轮播节奏定稿 4.5 秒一帧（命名常量 RAIL_INTERVAL_MS，实测反馈 6.5 秒太慢），悬停 / 聚焦 / 切后台暂停；prefers-reduced-motion 下加 is-instant 只关过渡仍照常 4.5 秒切帧（不再整条停住）；资源带 ?v= 缓存戳（首选兜底）且 _headers 用「! Cache-Control」摘掉 Pages 默认 4 小时缓存后设 max-age=0 协商缓存；伙伴位合作须收费或利润分成、价格不公开不私自定价、只能联系作者本人（文案禁写不收排版费 / 不卖广告位）。',
           'release-surface-audit.mjs 新增 r13-partner-rail 条件检查（检出轮播时校验 sticky、实色底、公告条非 sticky、首帧作者官网、数据源作者条目），--negative-test 扩至 9 类脏样本；升级提示词模板升至 v2.15；open-source-release-surface 升至 v1.5.5。',

@@ -3,6 +3,20 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.3.0 - 2026-12-25
+
+### Added / 新增
+
+- **沉浸式 3D 单页体验规范**：`fe-design-discipline` 新增 `references/immersive-3d-experience.md`，沉淀 3D 节日主题舞台的开机动画 → 同构骨架 → 首帧交接、splash 期间并行预热、主题切换复用 renderer 与资源 `dispose()`、DPR 上限、`document.hidden` 暂停、`webglcontextlost` 恢复与无 WebGL 静态兜底；控制入口去重（顶部音乐总开关 + 下拉面板管理多曲目，禁止底部重复音乐芯片挤占主题切换）、主题胶囊全可见横向滚动、独立「纯净模式」全屏自由视角（环绕/缩放/平移/复位/切主题/Esc 退出/焦点归还）、小游戏全屏与退出恢复、3D 旅游沙盘（按地理分区、环绕/步行/自驾、天气渲染可选）及验收清单。
+- **第 11 项前端静态门禁 `immersive-3d-runtime-contract`**：`fe-design-audit.mjs` 在检出 WebGL / Three.js 时校验 `prefers-reduced-motion` 降级、`Math.min(devicePixelRatio, ≤2)` 上限、可见性暂停与 `webglcontextlost` 处理；坏样本、`evals/expected.json` 与 `--negative-test` 同步扩至 11/11。
+- **无 GPU 的真实截图 + 确定性 HTML 时间轴宣传片路线**：`promo-video-2k` 新增 `references/deterministic-html-stage.md`，覆盖 9 场单文件 `promo.html` + `renderAt(t)` 纯函数驱动、竖版 1080×1920 / 横版 1920×1080 双版本、真实 UI 截图与像素实测高亮、场景硬切消除空白帧、CDP 逐帧 JPEG + 两遍 ABR 编码、分句 TTS 与生成式配乐被拦截时的 numpy 原创合成兜底、片尾二维码 OpenCV 实解码与五平台发布文案。
+- **宣传片离线时间轴静态检查**：`promo-qa-check.mjs` 新增 `--timeline <timeline.json | 目录>` 模式（无需 ffmpeg / 成片），校验场景连续性、双轨 `sub/tts` 文案、配音区间与帧率时长；`promo-video-2k` 补齐 `evals/fixtures/bad` 与 `expected.json` 行为 Eval，消除该 Skill 的跳过告警，完成 ROADMAP「2K 宣传片纯静态配置检查模式」。
+- **零后端单文件静态页真实计数**：`ops-telemetry-and-hygiene` 新增 `references/static-page-third-party-counters.md` 与 `templates/adopt-singlefile-stats-prompt.md`，沉淀 Abacus 公开计数（`/hit` 与只读 `/get`）的 views / visitors / today / 30 秒在线桶键设计、dev/prod 命名空间隔离、404 视为 0、首载只 hit 一次、失败显示 `—` 并可重试、统计浮层遮挡时降级为页脚 in-flow 统计条、无真实来源指标直接隐藏及验收清单。
+
+### Changed / 变更
+
+- `fe-design-discipline` 升至 `v2.5.0`、`promo-video-2k` 升至 `v1.2.0`、`ops-telemetry-and-hygiene` 升至 `v1.3.0`；三者触发 Eval 与目录摘要同步，`@hongmaple0820/maple-skills` 升至 `1.3.0`。
+
 ## 1.2.10 - 2026-12-24
 
 ### Added / 新增

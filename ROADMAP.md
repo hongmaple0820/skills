@@ -1,6 +1,6 @@
 # Roadmap / 路线图
 
-> **Current Version / 当前版本**：`v1.2.1` · **Updated / 更新日期**：`2026-12-19`  
+> **Current Version / 当前版本**：`v1.3.0` · **Updated / 更新日期**：`2026-12-25`  
 > 官网交互式路线图与 GitHub Milestones 镜像：<https://hongmaple0820.github.io/skills/#roadmap>  
 > 已上线变更统一归档于 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -12,7 +12,7 @@
 ## Next（近期规划）
 
 - **Skill 双层 Eval 语义评测增强 / Semantic Model-in-the-Loop Skill Evals**（`[PLAN]` / planned）：在零依赖词法基准外接入可选 CLI/API 语义评测变体（A/B 对比 `overallScore` 回归），联动 `scale prompt eval`。
-- **2K 宣传片纯静态配置检查模式 / Offline Metadata Check for `promo-video-2k`**（`[PLAN]` / planned）：为无 `ffmpeg` 环境补全配置文件/脚本静态断言样本，消除 `promo-video-2k` 跳过告警。
+- **2K 宣传片纯静态配置检查模式 / Offline Metadata Check for `promo-video-2k`**（`[DONE]` / released，v1.3.0）：`promo-qa-check.mjs --timeline` 已支持无 `ffmpeg` 的时间轴连续性/双轨文案/配音区间/编码参数静态校验，并补齐坏样本行为 Eval。
 
 ## Later（远期演进）
 

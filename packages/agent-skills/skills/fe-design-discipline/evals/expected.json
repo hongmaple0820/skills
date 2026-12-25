@@ -1,6 +1,12 @@
 {
   "script": "scripts/fe-design-audit.mjs",
-  "args": ["--root", "{fixture}", "--mode", "manual", "--json"],
+  "args": [
+    "--root",
+    "{fixture}",
+    "--mode",
+    "manual",
+    "--json"
+  ],
   "mustReport": [
     "narrow-nav-visible",
     "no-ai-slop-gradient",
@@ -9,6 +15,7 @@
     "fe-security-hygiene",
     "ux-motion-discipline",
     "boot-splash-contract",
-    "i18n-overflow-defense"
+    "i18n-overflow-defense",
+    "immersive-3d-runtime-contract"
   ]
 }
