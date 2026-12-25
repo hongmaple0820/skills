@@ -3,7 +3,7 @@
 **[English](README.md) · [简体中文](README.zh-CN.md)**
 
 [![GitHub Stars](https://img.shields.io/github/stars/hongmaple0820/skills?style=social)](https://github.com/hongmaple0820/skills/stargazers)
-[![version](https://img.shields.io/badge/version-1.2.10-d97706.svg)](#)
+[![version](https://img.shields.io/badge/version-1.3.0-d97706.svg)](#)
 [![license](https://img.shields.io/badge/license-Community%20v2.0-10b981.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
 [![i18n](https://img.shields.io/badge/i18n-English%20%7C%20%E4%B8%AD%E6%96%87-0ea5e9.svg)](#国际化)
@@ -20,22 +20,22 @@
 
 ## 插件阐述
 
-`@hongmaple0820/maple-skills`（当前 `v1.2.10`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **10 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
+`@hongmaple0820/maple-skills`（当前 `v1.3.0`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **10 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
 
 ## 收录技能与静态审计（10 项）
 
 | Skill ID | 版本 | 分类 | 随包资产 | 配套审计 / Eval 脚本 |
 | :--- | :--- | :--- | :--- | :--- |
 | [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.5.0` | `engineering` | refs:5 / scripts:2 | `skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs` |
-| [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | refs:3 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
+| [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.2.0` | `media` | refs:4 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
 | [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.5.5` | `release` | refs:5 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
-| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.4.0` | `design` | refs:5 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
+| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.5.0` | `design` | refs:6 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
 | [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | refs:2 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
 | [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | refs:2 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
 | [`enterprise-backend-architect`](skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | refs:4 / scripts:1 | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
-| [`ops-telemetry-and-hygiene`](skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.2.2` | `operations` | refs:4 / scripts:1 | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
+| [`ops-telemetry-and-hygiene`](skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.3.0` | `operations` | refs:5 / scripts:1 | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
 
 ## 快速上手
 

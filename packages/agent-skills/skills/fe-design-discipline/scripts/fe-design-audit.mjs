@@ -409,14 +409,28 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
 
   // 11. Immersive 3D runtime contract (WebGL / Three.js)
   const allRuntimeCode = [...allCode, ...allHtml].map(c => c.content).join('\n');
-  const webglDetected = /THREE\.|WebGLRenderer|getContext\s*\(\s*['"]webgl/i.test(allRuntimeCode);
+  // 仅在真实 WebGL 代码上触发（大小写敏感的 `THREE.` 命名空间 / WebGLRenderer / getContext('webgl')），
+  // 避免命中普通文案（如 "Three.js r160 · …" 介绍字符串）造成误报。
+  const webglDetected = /(?:^|[^A-Za-z0-9_$])THREE\.|\bWebGLRenderer\b|getContext\s*\(\s*['"](?:webgl2?|experimental-webgl)['"]/.test(allRuntimeCode);
   const immersiveIssues = [];
   if (webglDetected) {
     const motionText = `${allRuntimeCode}\n${combinedCss}`;
     if (!/prefers-reduced-motion\s*:\s*reduce/i.test(motionText)) {
       immersiveIssues.push('缺少 prefers-reduced-motion 降级（应关闭自动环绕或降低粒子/动画强度）');
     }
-    if (!/Math\.min\s*\([^)\n]*devicePixelRatio[^)\n]*,\s*(?:1(?:\.\d+)?|2(?:\.0+)?|DPR_CAP|MAX_DPR|[A-Z_]*DPR[A-Z_]*)\s*\)/i.test(allRuntimeCode)) {
+    // DPR 上限：接受 Math.min(devicePixelRatio, <=2 的数字字面量) 或任意常量标识符
+    // （如 DPR_CAP / MAX_PIXEL_RATIO / qualityCap；若同文件能解析到其数值定义则要求 <= 2）
+    const dprCaps = [...allRuntimeCode.matchAll(/Math\.min\s*\([^)\n]*devicePixelRatio[^)\n]*,\s*([^)\n]+?)\s*\)/gi)].map(m => m[1].trim());
+    const hasDprCap = dprCaps.some(cap => {
+      if (/^[A-Za-z_$][\w$]*$/.test(cap)) {
+        const defRe = new RegExp(`(?:const|let|var)\\s+${cap.replace(/\$/g, '\\$')}\\s*=\\s*(\\d+(?:\\.\\d+)?)`);
+        const def = defRe.exec(allRuntimeCode);
+        return !def || Number(def[1]) <= 2;
+      }
+      const n = Number(cap);
+      return Number.isFinite(n) && n > 0 && n <= 2;
+    });
+    if (!hasDprCap) {
       immersiveIssues.push('缺少 devicePixelRatio 上限（要求 Math.min(devicePixelRatio, <=2)，如 renderer.setPixelRatio）');
     }
     if (!/visibilitychange|document\.hidden|document\.visibilityState/.test(allRuntimeCode)) {

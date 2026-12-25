@@ -22,7 +22,7 @@ metadata:
 4. **启动态三段式与加载纪律（Splash → 骨架屏 → 真实内容）**：开机动画最短展示 `MIN_VISIBLE_MS`（品牌首屏 3–5s，需求明确「不少于 5 秒」取 `5000`）且**必须可跳过**（跳过按钮 / 点击卡片外 / `Esc` 三通道）；**满时长无条件交接骨架屏**，严禁把「接口就绪」当退出条件；骨架与真实布局同构保证 `CLS < 0.1`，`<200ms` 接口不闪骨架，失败立刻撤骨架给重试；多入口项目 splash 与控制器必须**单源注入**（构建期占位符，禁逐模板复制）；仅用 `transform`/`opacity` 动画且必配 `prefers-reduced-motion: reduce` 降级，严禁 Loading 僵尸态。
 5. **前端安全与分层防爬**：禁用 `eval`/`document.write`/未清洗 `innerHTML`，外链 `target="_blank"` 必配 `rel="noopener noreferrer"`，生产禁用公开 `.map` SourceMap；Refresh Token 放 `HttpOnly` Cookie，配合 CSP、Edge WAF/Turnstile 挑战、游标分页禁深页码爬库与 Honeypot 蜜罐。
 6. **品牌资产与二维码零敷衍**：logo / `favicon.svg` 源自 `assets/brand/` 且哈希一致；二维码禁用 `loading="lazy"` 并配灯箱放大。
-7. **文案反冗余、去开发化与心智边界**：原型没有的灰色说明小字不加，严禁暴露库表字段（如 `tb_user_*.col`）、技术诊断告警或旧项目名到主界面（诊断工具收纳进设置折叠区）；工具型应用顶部明示「零密钥离线即用 vs 填 Key 云端增强」边界；异常态与空态作为一等公民（缓存秒开 + 明确重试）；用轻量 URL 参数串联功能闭环。
+7. **文案反冗余、去开发化与心智边界**：原型没有的灰色说明小字不加，严禁暴露库表字段（如 `tb_user_*.col`）、技术诊断告警或旧项目名到主界面（诊断工具收纳进设置折叠区）；工具型应用顶部明示「零密钥离线即用 vs 填 Key 云端增强」边界；异常态与空态作为一等公民（缓存秒开 + 明确重试，画布空态提供零密钥预置模板）；用轻量 URL 参数协议串联功能闭环，消灭功能孤岛。
 8. **合规前置与性能体积克制**：小程序与商店端冷启动严禁强弹授权框（用户主动点击按需申最小权限）；重渲染（WebGL2/3D/大 Canvas）与低频重页拆懒加载 chunk 或独立分包并限制 DPR 上限与重绘节流；静态官网严守零构建，业务后台复用既有组件库。
 9. **沉浸式 3D 舞台与全屏小游戏纪律**：开机 logo 与站点头部/favicon 单源复用，splash 期间并行预热 3D 模块并按「splash → 同构骨架 → 3D 首帧」交接；同一能力只留一个入口（音乐总开关 + 下拉面板管理多曲目，禁止底部重复音乐芯片挤占主题切换），主题胶囊全部可见可横向滚动；「纯净模式」全屏自由视角可进可退（Esc/按钮/焦点归还）并支持拖拽环绕、缩放、平移、复位与切主题；小游戏可全屏且退出恢复页面状态；WebGL 必配 DPR≤2、可见性暂停、减动效降级、`webglcontextlost` 恢复与无 WebGL 静态兜底。
 
@@ -46,7 +46,7 @@ node scripts/fe-design-audit.mjs --negative-test
 ```
 
 第 9 项 `boot-splash-contract` 仅在检出启动屏时生效：校验跳过通道、`MIN_VISIBLE_MS` 下限常量与收尾清理；无启动屏的项目视为不适用（PASS）。
-第 10 项 `i18n-overflow-defense` 仅在检出多语言切换时生效：校验 CSS flex 收缩/断行防线（`min-width:0` + `ellipsis` 或 `overflow-wrap`），存在折叠导航开关时还要求内容驱动折叠（`scrollWidth > clientWidth` 实测）。
+第 10 项 `i18n-overflow-defense` 仅在检出多语言切换时生效：校验 flex 收缩/断行防线与折叠导航内容驱动实测。
 第 11 项 `immersive-3d-runtime-contract` 仅在检出 WebGL / Three.js 时生效：校验 `prefers-reduced-motion` 降级、`Math.min(devicePixelRatio, ≤2)` DPR 上限、`visibilitychange`/`document.hidden` 暂停与 `webglcontextlost` 恢复处理。
 
 ## 4. 上游权威参考路径

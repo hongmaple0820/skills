@@ -16,7 +16,7 @@ metadata:
 
 ## 1. 六条可观测性与生产运维铁律
 
-1. **Web / App 统计真实驱动与隐私合规**：静态站优先第一方 Cloudflare Worker + KV（**需要「在线人数」或给多个项目共用时优先自建多站点计数 Worker**）；已有 Vercount 的项目可走**双源分项**（Vercount 管全站访问 / 独立访客，本页浏览按产品可选；Worker 管在线人数与「今日」访客 `todayUv`；两套状态独立降级、只置灰各自读数），不要推倒重来；**无后端/无 Worker 的单文件静态页**可用零密钥 Abacus 公开计数组合 PV/UV/今日/在线（环境命名空间隔离、失败显示 `—` 并可重试，见 `references/static-page-third-party-counters.md`）。读数默认放首屏或概览区的 in-flow 仪表组；**统计浮层若遮挡正文或移动端按钮，降级为页脚 in-flow 统计条，不做固定浮层**；共享域（`*.github.io` / `*.pages.dev`）按产品需要决定是否注入脚本，脚本迟到时状态机自愈不清零；App 与富前端采用 `<domain>_<object>_<action>` 规范埋点 + 离线批量 gzip 上报；**禁止用 `localStorage` 自增或随机数伪造 PV/UV**；没有真实来源的指标直接隐藏，未经隐私授权不采设备高危指纹，埋点禁传明文手机号/身份证/密码。
+1. **Web / App 统计真实驱动与隐私合规**：静态站遵循多方案（51.la 专业采集 / Vercount 主备展示 / 第一方 Cloudflare Worker + KV，**需要「在线人数」或给多个项目共用时优先自建多站点计数 Worker**）；已有 Vercount 的项目可走**双源分项**（Vercount 管全站访问 / 独立访客，本页浏览按产品可选；Worker 管在线人数与「今日」访客 `todayUv`；两套状态独立降级、只置灰各自读数），不要推倒重来；**无后端/无 Worker 的单文件静态页**可用零密钥 Abacus 公开计数组合 PV/UV/今日/在线（环境命名空间隔离、失败显示 `—` 并可重试，见 `references/static-page-third-party-counters.md`）。读数放首屏或概览区的 in-flow 仪表组（不放页脚、不做浮层；**仅当统计浮层遮挡正文或移动端按钮时，降级为页脚 in-flow 统计条，不做固定浮层**），共享域（`*.github.io` / `*.pages.dev`）不注入计数脚本，脚本迟到时状态机自愈不清零；App 与富前端采用 `<domain>_<object>_<action>` 规范埋点 + 离线批量 gzip 上报；**禁止用 `localStorage` 自增或随机数伪造 PV/UV**；没有真实来源的指标直接隐藏，未经隐私授权不采设备高危指纹，埋点禁传明文手机号/身份证/密码。
 2. **指标单一口径（Metric SSOT）**：全公司对 DAU/MAU、留存率、转化漏斗、Crash-Free Sessions 与冷热数据采集口径使用同一事实文档，不把第三方展示计数与专业报表后台数字混称相等。
 3. **结构化 JSON 日志 + 全链路 TraceID**：生产统一输出单行 JSON，透传 `X-Request-Id` / W3C `traceparent`；统一由序列化中间件对 `password`、`Authorization`、Cookie、手机号、身份证做掩码脱敏。
 4. **面向行动的 RED / USE 告警**：所有对外服务监控速率、错误率与 P95/P99 时延（RED），基础设施监控使用率、饱和度与磁盘水位（USE）；严禁无 Runbook、无持续时间窗口的噪音告警。

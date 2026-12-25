@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "7ac821291666"
+      "hash": "a0ffc465dd0a"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "2db30b6ef0b8"
+      "hash": "698482e35920"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "8464ac81ad13"
+      "hash": "c8e9111ac5de"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "fa486ba42dfe"
+      "hash": "2e83c5c23eab"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "4605beda079e"
+      "hash": "f4b7f5f3cf4c"
     },
     {
       "slug": "roadmap",
@@ -73,7 +73,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "演进路线图（ROADMAP）",
       "titleEn": "Roadmap",
       "file": "ROADMAP.md",
-      "hash": "4f5568d31992"
+      "hash": "fbdcb4cff2be"
     },
     {
       "slug": "changelog",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "5117cf6cf5f2"
+      "hash": "ff17728f5e2d"
     },
     {
       "slug": "license",
@@ -103,9 +103,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-promo-video-2k",
       "group": "skills",
       "title": "promo-video-2k · 2K 产品宣传片自动化制作工坊",
-      "titleEn": "promo-video-2k (v1.1.0)",
+      "titleEn": "promo-video-2k (v1.2.0)",
       "file": "packages/agent-skills/skills/promo-video-2k/SKILL.md",
-      "hash": "f84dfc253bb1"
+      "hash": "0e916ae7b21e"
     },
     {
       "slug": "skill-code-motion-video",
@@ -135,9 +135,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
       "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.4.0)",
+      "titleEn": "fe-design-discipline (v2.5.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "de0d7386c82b"
+      "hash": "733b5b07bf33"
     },
     {
       "slug": "skill-computer-use-and-e2e",
@@ -167,9 +167,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-ops-telemetry-and-hygiene",
       "group": "skills",
       "title": "ops-telemetry-and-hygiene · 全端数据统计、可观测性与生产运维清理",
-      "titleEn": "ops-telemetry-and-hygiene (v1.2.2)",
+      "titleEn": "ops-telemetry-and-hygiene (v1.3.0)",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md",
-      "hash": "ff0fc2a0aecd"
+      "hash": "4cc9cbc6ce3f"
     }
   ],
   "catalog": [
@@ -200,20 +200,25 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "promo-video-2k",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "media",
       "title": "2K 产品宣传片自动化制作工坊",
       "enTitle": "Promo Video 2k",
-      "zhDesc": "适用于制作 2K 产品宣传片、高码率录屏、配音与字幕双轨合成及成片画质与响度质检。",
-      "enDesc": "2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, and automated QA gates. Use when recording high-resolution product demos, fixing blurry screen captures, tuning voiceover loudness, or running promo video quality checks.",
+      "zhDesc": "适用于制作 2K/1080p 双版产品宣传片、无 GPU 下的真实截图确定性时间轴渲染、高码率录屏、配音与字幕双轨合成、成片画质/响度/二维码质检及五平台发布文案。",
+      "enDesc": "2K QHD product promo video production workflow using Chrome CDP screencast, GPU NVENC encoding, dual-track narration/TTS audio mastering, HUD overlays, automated QA gates, plus a GPU-free route using real UI screenshots and a deterministic HTML timeline stage rendered frame-by-frame for vertical and landscape cuts. Use when recording high-resolution product demos, fixing blurry captures, tuning voiceover loudness, or running promo video QA checks.",
       "tags": [
         "promo-video",
         "2k-cdp",
         "nvenc",
         "tts",
-        "qa"
+        "qa",
+        "deterministic-html-stage",
+        "screenshot",
+        "vertical-video",
+        "qr-decode",
+        "release-copy"
       ],
-      "refsCount": 3,
+      "refsCount": 4,
       "scriptsCount": 1,
       "templatesCount": 0,
       "auditScript": "skills/promo-video-2k/scripts/promo-qa-check.mjs",
@@ -293,12 +298,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
       "enTitle": "Fe Design Discipline",
-      "zhDesc": "适用于前端去 AI 模板味、多端多系统自适应、中英文长文案溢出/重叠治理与内容驱动导航折叠、开机加载动画与骨架屏交接、回顶吸底与防重点击、前端安全防爬与 390px 验收。",
-      "enDesc": "Anti-template frontend design system, multi-platform responsive UX, and HTML/CSS security discipline covering engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual (i18n) content-driven nav collapse with long-copy overflow/overlap defense, skippable boot splash with skeleton hand-off, back-to-top and scroll-to-bottom streaming UX, double-submit/race locks, XSS/CSRF/CSP and reduced-motion discipline, target_blank noopener hygiene, and layered anti-scraping checks. Use when designing or auditing websites, multi-OS apps, dashboards, bilingual layouts, startup/loading animations, scroll interactions, or frontend security gates.",
+      "zhDesc": "适用于前端去AI模板味、多端自适应、中英文长文案溢出与内容驱动导航折叠、开机动画与骨架屏交接、沉浸式3D主题舞台与纯净模式、全屏小游戏、回顶吸底与防重点击、前端安全防爬及390px验收。",
+      "enDesc": "Anti-template frontend design system, responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual content-driven nav collapse with long-copy overflow defense, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP and reduced-motion discipline, target_blank noopener hygiene, anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, boot-logo continuity, DPR cap/visibility pause/context-loss fallback. Use when designing or auditing websites, multi-OS apps, bilingual layouts, loading animations, 3D immersive pages, or frontend security gates.",
       "tags": [
         "frontend",
         "design-system",
@@ -313,9 +318,13 @@ window.MAPLE_SKILLS_DOCS = {
         "qa",
         "boot-splash",
         "loading",
-        "i18n"
+        "i18n",
+        "immersive-3d",
+        "webgl",
+        "pure-view",
+        "fullscreen-game"
       ],
-      "refsCount": 5,
+      "refsCount": 6,
       "scriptsCount": 1,
       "templatesCount": 0,
       "auditScript": "skills/fe-design-discipline/scripts/fe-design-audit.mjs",
@@ -397,12 +406,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "ops-telemetry-and-hygiene",
-      "version": "1.2.2",
+      "version": "1.3.0",
       "category": "operations",
       "title": "全端数据统计、可观测性与生产运维清理",
       "enTitle": "Ops Telemetry And Hygiene",
-      "zhDesc": "适用于网站与 App 全端事件埋点统计、自建多站点访问计数（PV/UV/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。",
-      "enDesc": "Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts.",
+      "zhDesc": "适用于网站与 App 全端事件埋点统计、自建多站点或零后端单文件页访问计数（PV/UV/今日/在线人数）、隐私合规、结构化日志 TraceID 与脱敏、运维告警、冷热归档、大表与孤儿文件清理及备份恢复演练。",
+      "enDesc": "Full-stack analytics telemetry, observability, and production maintenance standard covering first-party multi-site Cloudflare Worker + KV visit counters (PV/UV/today/online presence, ?site= whitelist, read/write split), zero-backend static-page counters via Abacus public API with honest degradation, web/app event tracking schemas, privacy consent gates, RED/USE golden metrics, structured JSON logging with TraceID and PII masking, log rotation, batched DB partition sweeps, OSS orphan file cleanup, Redis TTL hygiene, and backup restore drills. Use when designing app/web analytics, self-hosted or serverless online/PV/UV counting, logging/alerting pipelines, or auditing production retention and cleanup scripts.",
       "tags": [
         "telemetry",
         "analytics",
@@ -417,11 +426,15 @@ window.MAPLE_SKILLS_DOCS = {
         "cloudflare-worker",
         "kv",
         "online-presence",
-        "pv-uv"
+        "pv-uv",
+        "abacus",
+        "static-page",
+        "zero-backend",
+        "honest-degradation"
       ],
-      "refsCount": 4,
+      "refsCount": 5,
       "scriptsCount": 1,
-      "templatesCount": 1,
+      "templatesCount": 2,
       "auditScript": "skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs",
       "docSlug": "skill-ops-telemetry-and-hygiene",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md"
