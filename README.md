@@ -38,7 +38,7 @@
 | [`multi-provider-architect`](packages/agent-skills/skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 能力分级、降级链交集诚实原则与跨进程烟测 | `scripts/provider-config-audit.mjs` |
 | [`enterprise-backend-architect`](packages/agent-skills/skills/enterprise-backend-architect/SKILL.md) | `backend` | 多语言后端契约、幂等、防注入与 RBAC、分布式锁/事务及开放接口规范 | `scripts/backend-enterprise-audit.mjs` |
 | [`ops-telemetry-and-hygiene`](packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | 网站/App 全端统计埋点、TraceID 日志脱敏与生产数据清理备份演练 | `scripts/ops-telemetry-audit.mjs` |
-| [`open-source-release-surface`](packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | 开源发布面 R1–R12 标准化升级、CI-First 发版防线与双部署规范 | `scripts/release-surface-audit.mjs` |
+| [`open-source-release-surface`](packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | 开源发布面 R1–R13 标准化升级、CI-First 发版防线与双部署规范 | `scripts/release-surface-audit.mjs` |
 | [`promo-video-2k`](packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K CDP Q96 录屏、GPU NVENC 编码与双轨 TTS 成片质检 | `scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](packages/agent-skills/skills/code-motion-video/SKILL.md) | `media` | 沙箱 SVG/Canvas 代码动效、KPI 仪表盘与高清中文矢量信息图 | `evals/triggers.json` |
 

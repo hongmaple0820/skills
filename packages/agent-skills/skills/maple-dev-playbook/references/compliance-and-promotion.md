@@ -20,6 +20,7 @@
    - **方案 A（推荐）**：私有源码仓 + 安装包落 `.gitignore` 忽略的 `public/downloads/` 走边缘静态托管直链（单文件 `< 25 MiB`，超限平滑切 R2 对象存储，10 GB 免费存储 + 免费出口）。
    - **方案 B（商业标准）**：私有源码仓 + 零源码的 Public 纯产物仓（Fine-grained Token 跨仓发 Release，适合需公开 Release 页或超大安装包）。
    - **方案 C（零 GitHub 残留）**：产物迁至静态托管后删除云端源码仓，失去免费云端 macOS 编译额度，适合自备全套构建机团队。
+   - **私有仓 macOS / iOS 额度耗尽处置**：详见 `references/release-and-multiplatform.md` §2.7（临时切 Public 构建窗口后强制回切 Private、共享构建中枢仓、Codemagic 500 分钟免费 M2、CircleCI 或 GitHub 小额 Spending Limit）。
    - **转私有后必查**：可见性确认为 Private、`public/downloads/` 已忽略且无 HTML 错误页伪装下载（`curl -I` 核对 200 与非 `text/html`）、README/前端无私有仓 404 外链与 Star 图表、未公证 macOS 安装包保留放行指引。
 2. **安全与供应链门禁**：
    - 本地管理后台与 Dashboard 默认仅监听 `127.0.0.1`，开启远程监听必须显式声明并加鉴权；

@@ -4,7 +4,9 @@
     "Build a zero-build docs portal with roadmap sync, guestbook, and plugin docs audit",
     "帮我升级开源项目发布面 R1 到 R11，同步三份 README 和更新日志",
     "发版前需要做开源合规审计，检查双轨授权和官网锚点",
-    "Run pre-release compliance audit for changelog sync and interactive CLI banners"
+    "Run pre-release compliance audit for changelog sync and interactive CLI banners",
+    "把官网顶部赞助商轮播改成置顶固定，公告条不要置顶，作者官网放第一位",
+    "Add a sticky sponsor rail with an announcement bar and disclose affiliate links in the docs"
   ],
   "should_not_trigger": [
     "Audit CSS tokens and 390px narrow-viewport responsive layout",

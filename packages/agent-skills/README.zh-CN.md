@@ -2,6 +2,14 @@
 
 **[English](README.md) · [简体中文](README.zh-CN.md)**
 
+[![GitHub Stars](https://img.shields.io/github/stars/hongmaple0820/skills?style=social)](https://github.com/hongmaple0820/skills/stargazers)
+[![version](https://img.shields.io/badge/version-1.2.10-d97706.svg)](#)
+[![license](https://img.shields.io/badge/license-Community%20v2.0-10b981.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
+[![i18n](https://img.shields.io/badge/i18n-English%20%7C%20%E4%B8%AD%E6%96%87-0ea5e9.svg)](#国际化)
+
+> **⭐ 如果这套技能库帮你省了时间，欢迎点个 Star** —— [在 GitHub 一键 Star](https://github.com/hongmaple0820/skills/stargazers)，让更多开发者发现它，也告诉我们哪些能力值得继续打磨。免费，且不解锁任何功能。
+
 > **作者**：鸿枫 / [hongmaple](https://scale-os.hongmaple.top/) · **上游仓库**：[github.com/hongmaple0820/skills](https://github.com/hongmaple0820/skills)  
 > **许可证**：[Maple Skills Community License v2.0](LICENSE)（制品免费含商用 · 源码商用需授权）  
 > **作者官网**：https://scale-os.hongmaple.top/ · **项目官网**：https://hongmaple0820.github.io/skills/ · **商业授权**：`2496155694@qq.com`
@@ -12,7 +20,7 @@
 
 ## 插件阐述
 
-`@hongmaple0820/maple-skills`（当前 `v1.2.9`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **10 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
+`@hongmaple0820/maple-skills`（当前 `v1.2.10`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **10 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
 
 ## 收录技能与静态审计（10 项）
 
@@ -21,7 +29,7 @@
 | [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.5.0` | `engineering` | refs:5 / scripts:2 | `skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs` |
 | [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | refs:3 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
-| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.5.4` | `release` | refs:4 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
+| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.5.5` | `release` | refs:5 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
 | [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.4.0` | `design` | refs:5 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
 | [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | refs:2 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
@@ -54,7 +62,7 @@ npx @hongmaple0820/maple-skills health
 ```
 
 自然语言触发示例：
-- *「按 R1–R12 检查这个开源仓库的 README、官网统计、双托管部署和 CI-First 发版防线。」*
+- *「按 R1–R13 检查这个开源仓库的 README、官网统计、双托管部署和 CI-First 发版防线。」*
 - *「用企业级后端和全端运维技能审计当前服务的接口幂等、防注入、分布式锁和日志清理。」*
 
 ## 安装方式
@@ -85,6 +93,24 @@ npx @hongmaple0820/maple-skills health
 
 - 提供完整的 `README.md`（英文）与 `README.zh-CN.md`（简体中文）互链。
 - 全部 Skill 触发词与双宿主官网支持中英双语切换（遵循 `NO_COLOR=1`、`TERM=dumb` 与非 TTY `--json` 纯净输出契约）。
+
+## ⭐ Star
+
+**如果这套技能库帮你省了时间，欢迎点个 Star** —— [在 GitHub 一键 Star](https://github.com/hongmaple0820/skills/stargazers)。每个 Star 都会让更多开发者发现它，也是我们继续打磨能力的最直接信号。Star 免费，且不解锁任何功能。
+
+为什么值得点一个 Star：
+
+- **10 个工程级 Skill，零运行时依赖** —— 每个都配规则入口、领域手册、可执行的零依赖静态审计脚本与双层 Eval，100% 本地离线运行。
+- **双宿主原生支持** —— 一条 `npx` 命令接入 Antigravity 与 Claude Code（以及通用 `~/.agents/skills`），自带 `doctor`、`update`、`uninstall` 与纯净 JSON 输出。
+- **持续维护** —— 新技能、审计规则与修复持续合入，路线图与更新日志公开可查。
+
+点完 Star 后，还有三件小事可以顺手做：
+
+1. **认领一件事做** —— 筛选 [`good first issue` 开放 Issue](https://github.com/hongmaple0820/skills/issues?q=is%3Aissue+label%3A%22good+first+issue%22)，或 [新开 Issue](https://github.com/hongmaple0820/skills/issues/new) 提你想要的技能 / 审计规则；真实使用场景决定下一个版本。
+2. **跟进新版本** —— 在仓库选择 **Watch → Custom → Releases only**，或收藏 [更新日志](https://github.com/hongmaple0820/skills/blob/main/CHANGELOG.md)，新版本第一时间可见。
+3. **把帮助传下去** —— 把 [在线文档](https://hongmaple0820.github.io/skills/) 转给同事或群聊；[社区章节](https://hongmaple0820.github.io/skills/#community) 列出了作者渠道与自愿赞助方式 —— 完全可选，且不影响许可证。
+
+> 感谢使用 `@hongmaple0820/maple-skills` —— 每一个 Star、Issue 与想法都算数。
 
 ## 社区
 

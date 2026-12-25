@@ -104,6 +104,24 @@
   6. **强制 `--dry-run` 预演**：本地必测 `setup-secrets --dry-run`，确认 GitHub API 可达、仓库 admin 权限与 Actions 公钥获取成功、两项 Secret 加密成功且**未向远端上传任何内容**。
 - **初始化后验收**：前往 GitHub 仓库 Actions 页面，确认 `Deploy to Cloudflare Pages` 真实运行记录成功（而不是之前的「跳过部署」提示），且 Cloudflare Pages 自定义域名主站与 GitHub Pages 镜像双端均返回 HTTP 200。
 
+### 2.7 私有仓 macOS / iOS 云端编译额度耗尽与多渠道替代方案
+
+GitHub Free 私有仓每月仅含 `2,000` 标准分钟，而 `macos-latest` 按 **10 倍计费**（折合每月约 `200` 分钟真实 macOS 构建时长）。高频发版触发 `recent account payments have failed or your spending limit needs to be increased` 时，按以下 5 套方案分级处置：
+
+| 方案 | 私有仓 macOS 额度 / 成本 | 改造量 | 适用场景与关键约束 |
+| :--- | :--- | :--- | :--- |
+| **1. 临时切 Public 构建窗口（应急最快）** | **无限免费**（Public 仓 Actions 免费） | **零代码改动** | **仅限已通过零密钥自检的仓库**；切换 → `gh run rerun` → 产物归档后**第一时间切回 Private** 并复核可见性；若因账号全局账单风控仍被拒，10 秒内立即切回 Private |
+| **2. 共享构建中枢私有仓（Shared Build Hub）** | 独立账号约 **200 分钟/月** | 低（写 `workflow_dispatch`） | 中枢仓仅存构建流水线，通过目标仓只读 Fine-Grained PAT（`Contents: Read`）临时拉码编译并回传 Release；遵守平台条款，仅限独立协作/组织账号 |
+| **3. Codemagic（第三方免费首选）** | **500 分钟/月**（Apple Silicon M2，不乘 10x） | 中（新增 `codemagic.yaml`） | 免费额度为 GitHub 私有仓的 **2.5 倍**；直连私有 GitHub 仓，支持 Tauri Rust + Capacitor iOS 与自动回传 GitHub Release |
+| **4. CircleCI（第三方备选）** | 30,000 Credits/月（约 **400–600 分钟**） | 中（新增 `.circleci/config.yml`） | 私有仓友好、Rust 缓存较快，适合作为 Codemagic 备份通道 |
+| **5. GitHub 小额 Spending Limit / Mac Self-Hosted Runner** | 官方按量约 `$0.06–$0.08/分钟`（设 `$5/月` 上限）；自建 Mac 无限免费 | 零改动 / 挂 Runner | 单次双架构 macOS + iOS 约 12–18 分钟（成本 `< $1.5`）；手头有闲置 Mac 时挂 Self-Hosted Runner 1–2 分钟即可出包 |
+
+**临时切 Public 打包标准安全操作（严格 4 步，严禁漏回切）**：
+1. **切前安全门禁**：先跑 `npm run preflight`（明文密钥 0 命中）并核对 `git ls-files` 无 `.env`、证书、Cookie 或未脱敏凭据；确认 `gh secret list` 无未保护泄漏面（GitHub Secrets 本身对公网不可见）。
+2. **切公网并重跑**：`gh repo edit <owner>/<repo> --visibility public --accept-visibility-change-consequences`，随即 `gh run rerun <run_id>` 并静待 10–15 秒核对状态已进入 `queued`/`in_progress`。
+3. **追踪并拉取产物**：轮询 `gh run list` 至全部 `completed/success`，核验 Release 资产与 `SHA256SUMS` 齐全。
+4. **强制回切 Private 并验真**：无论构建成功或失败，必须立即执行 `gh repo edit <owner>/<repo> --visibility private --accept-visibility-change-consequences`，并用 `gh repo view <owner>/<repo> --json visibility,isPrivate` 确认返回 `PRIVATE / true` 后才算收尾。
+
 ## 3. 数据统计三方案与运行时可观测性
 
 所有统计遵循「**实测驱动、严禁写死或本地自增伪造、离线/拦截静默降级、不残留 Loading**」：

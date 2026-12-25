@@ -522,6 +522,33 @@ export function runHealthChecks(root) {
     pluginIssues.length ? pluginIssues.join('；') : 'plugin.json 与 .claude-plugin/plugin.json 合法且无 BOM'
   );
 
+  // 4.57 插件包 README 求 Star 引导：顶部真实 Star 徽章 + 号召 + 独立 Star 小节 +
+  // 「免费且不解锁功能」的诚实说明 + 点完 Star 的下一步清单（防退化成文末一句弱引导）。
+  const readmeStarIssues = [];
+  for (const [rel, isZh] of [['README.md', false], ['README.zh-CN.md', true]]) {
+    const text = readText(path.join(root, rel)) || '';
+    if (!text) {
+      readmeStarIssues.push(`缺少 ${rel}`);
+      continue;
+    }
+    const head = text.split(/\r?\n/).slice(0, 40).join('\n');
+    if (!/img\.shields\.io\/github\/stars\/hongmaple0820\/skills/.test(head)) readmeStarIssues.push(`${rel} 顶部缺少真实 Star 徽章（img.shields.io/github/stars）`);
+    if (!/\*\*⭐/.test(head)) readmeStarIssues.push(`${rel} 顶部缺少求 Star 号召`);
+    if (!head.includes('/stargazers')) readmeStarIssues.push(`${rel} 顶部缺少直达 stargazers 的 Star 链接`);
+    if (!/^## ⭐ Star/m.test(text)) readmeStarIssues.push(`${rel} 缺少独立「## ⭐ Star」小节`);
+    if (!text.includes(isZh ? '不解锁' : 'unlocks nothing')) readmeStarIssues.push(`${rel} 缺少「Star 免费、不解锁功能」的诚实说明`);
+    for (const token of ['good+first+issue', 'Releases only', '#community']) {
+      if (!text.includes(token)) readmeStarIssues.push(`${rel} 缺少 Star 后下一步清单项：${token}`);
+    }
+  }
+  add(
+    'plugin-readme-star',
+    '插件包 README 求 Star 引导（顶部徽章 + 号召 + 独立 Star 小节 + 下一步清单）',
+    readmeStarIssues.length === 0,
+    'error',
+    readmeStarIssues.length ? readmeStarIssues.join('；') : 'README.md / README.zh-CN.md 均含完整 Star 引导模块'
+  );
+
   // 4.56 Root Community License v2.0 & SEE LICENSE IN LICENSE parity
   const rootLicense = path.join(root, 'LICENSE');
   const monorepoLicense = path.resolve(root, '..', '..', 'LICENSE');
@@ -743,6 +770,7 @@ function runNegativeSelfTest() {
       'local-path-leak',
       'root-license',
       'trigger-eval',
+      'plugin-readme-star',
       'index-ssot-sync'
     ];
     const missed = mustFailIds.filter(id => {

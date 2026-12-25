@@ -46,7 +46,7 @@
 1. **自动化门禁全绿**：`node --check`、i18n `zh == en`、`release-surface-audit.mjs` + `--negative-test`、项目 `docs:health` / `site-check` / `npm test`、主+子包 `LICENSE` SHA-256 一致、全库 `grep` 旧条款/旧命名（`Noncommercial` / `非商用免费` / `License & Support`）为 0。
 2. **视觉四组合截图验收**：浅色×中 / 浅色×英 / 深色×中 / 深色×英，并在 `1280 / 820 / 600 / 390px` 确认导航可见、无横向溢出、二维码灯箱可清晰放大。
 3. **交付输出四要素**：
-   - 需求 `R1–R11` → 文件 → 行号 → 改动对照表；
+   - 需求 `R1–R13` → 文件 → 行号 → 改动对照表；
    - 按 `feat(license)` / `docs(site)` / `docs` / `chore` 拆 3–5 个单行英文 subject 的 conventional commit；
    - 推送后 `curl` 站点 `HTTP 200` + grep 新版特征字符串 + CI/Pages 状态 `success`；
    - 若 Star 增长慢，从「发现路径 / 一句话价值 / 场景截图 / 分发渠道」四个维度给出可落地的诊断建议。

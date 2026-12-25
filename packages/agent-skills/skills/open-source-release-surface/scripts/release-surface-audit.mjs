@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * open-source-release-surface 只读合规审计脚本（零 npm 依赖 ESM，Node >= 18）
- * 覆盖开源发布面 R1–R11 核心机检项，并内置 --negative-test 负向自测：
+ * 覆盖开源发布面 R1–R13 核心机检项，并内置 --negative-test 负向自测：
  *   1. R1 双轨协议：根 LICENSE 含 Community License v2.0 / PolyForm Perimeter、无旧 Noncommercial 残留、
  *      与 packages/<pkg>/LICENSE 及 plugins/<pkg>/LICENSE 逐字节 SHA-256 一致、package.json#license 为 SEE LICENSE IN LICENSE
  *   2. R2 / R5 三份 README 与双官网：检查 README.md / .github/README.md / .github/README.zh-CN.md、
@@ -10,6 +10,10 @@
  *   4. R6 / R9 版本三方一致与文件完备：ROADMAP.md & CHANGELOG.md 存在；package.json#version == CHANGELOG 最新段 == docs/releases.js#current
  *   5. R3 / R5 / R10 官网静态核查（当 docs/index.html 存在时）：无重复 DOM id、二维码图禁用 loading="lazy"、核心锚点存在
  *   6. 工作区干净度与 docs/ 临时截图残留检查
+ *   7. R12 CI-First 发版防线、Secrets 初始化与双托管部署契约
+ *   8. R11 子包 dist 零本机路径泄漏
+ *   9. R5 多开发者贡献者展示（列表 / 头像 / 作者仓库地址）
+ *  10. R13 伙伴轮播层序（sticky + 实色底）、公告条不置顶、首帧作者官网与数据源作者条目（检出轮播时启用）
  *
  * 用法：
  *   node scripts/release-surface-audit.mjs --root <项目根目录> [--json]
@@ -447,6 +451,136 @@ export function runReleaseSurfaceAudit(root) {
     );
   }
 
+  // 10. R13 Partner rail layering (sticky + solid bg), non-sticky notice bar, author-site first slide (conditional)
+  const partnerIssues = [];
+  let railEnabled = false;
+  if (siteHtml) {
+    const collectCss = () => {
+      let css = '';
+      for (const m of siteHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) css += `\n${m[1]}`;
+      const walk = (dir) => {
+        if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          if (e.isDirectory()) { if (e.name !== 'node_modules') walk(path.join(dir, e.name)); }
+          else if (e.name.toLowerCase().endsWith('.css')) css += `\n${readText(path.join(dir, e.name)) || ''}`;
+        }
+      };
+      walk(path.join(root, siteDirRel));
+      return css;
+    };
+    const siteCss = collectCss();
+    railEnabled = /id=["']partner-rail["']/.test(siteHtml) || /\.partner-rail\b/.test(siteCss);
+    if (railEnabled) {
+      const findRule = (selector) => {
+        const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const m = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 'm').exec(siteCss);
+        return m ? m[1] : null;
+      };
+      const railRule = findRule('.partner-rail');
+      if (!railRule) {
+        partnerIssues.push('缺少 .partner-rail 样式规则');
+      } else {
+        if (!/position\s*:\s*sticky/.test(railRule)) partnerIssues.push('伙伴轮播未置顶固定（.partner-rail 缺 position:sticky）');
+        if (!/top\s*:\s*var\(--header-h\)/.test(railRule)) partnerIssues.push('伙伴轮播未跟随页头高度（.partner-rail 缺 top:var(--header-h)）');
+        const bgMatch = /background-color\s*:\s*([^;]+)/.exec(railRule);
+        const bgVal = bgMatch ? bgMatch[1].trim() : '';
+        if (!bgVal) {
+          partnerIssues.push('伙伴轮播缺实色底色（.partner-rail 缺 background-color:var(--bg)）');
+        } else if (/^(transparent|none)$/i.test(bgVal) || /rgba\(\s*[^)]*,\s*0(?:\.0+)?\s*\)/i.test(bgVal)) {
+          partnerIssues.push(`伙伴轮播底色透明（${bgVal}），正文滚动时会透出`);
+        }
+      }
+      const noticeRule = findRule('.notice-bar');
+      if (noticeRule) {
+        if (/position\s*:\s*sticky/.test(noticeRule)) partnerIssues.push('公告条仍为 sticky（置顶位只属于伙伴轮播，公告条应为 position:relative）');
+        if (!/position\s*:\s*relative/.test(noticeRule)) partnerIssues.push('公告条缺 position:relative（应随页面滚走）');
+      }
+      const railIdx = siteHtml.search(/id=["']partner-rail["']/);
+      const railHtml = railIdx >= 0 ? siteHtml.slice(railIdx) : '';
+      const slideMatch = /<a\b[^>]*>/i.exec(railHtml);
+      if (!slideMatch) {
+        partnerIssues.push('伙伴轮播内未找到轮播帧 <a>');
+      } else {
+        const tag = slideMatch[0];
+        const hrefMatch = /href=["']([^"']+)["']/i.exec(tag);
+        const href = hrefMatch ? hrefMatch[1] : '';
+        if (!href.includes('scale-os.hongmaple.top')) {
+          partnerIssues.push(`伙伴轮播第一帧不是作者官网（实际 href=${href || '空'}），作者官网必须固定排在第一位`);
+        }
+        if (!/target=["']_blank["']/i.test(tag)) {
+          partnerIssues.push('伙伴轮播第一帧（作者官网）缺 target="_blank"');
+        }
+      }
+      const sponsorsCandidates = ['data/sponsors.js', 'docs/sponsors.js', 'site/sponsors.js'];
+      const sponsorsRel = sponsorsCandidates.find(rel => fs.existsSync(path.join(root, rel)));
+      if (sponsorsRel) {
+        const sponsorsRaw = readText(path.join(root, sponsorsRel)) || '';
+        if (!sponsorsRaw.includes('scale-os.hongmaple.top')) {
+          partnerIssues.push(`${sponsorsRel} 缺少作者官网条目 (https://scale-os.hongmaple.top/)`);
+        }
+        // 找到包含作者条目的对象块（id: 'author-site' 或 kind: 'author'），要求 sponsored:false 且无联盟参数
+        const markerMatch = /(?:id\s*:\s*['"]author-site['"]|kind\s*:\s*['"]author['"])/.exec(sponsorsRaw);
+        if (!markerMatch) {
+          partnerIssues.push(`${sponsorsRel} 缺少作者官网条目（id:'author-site' / kind:'author'）`);
+        } else {
+          let depth = 0;
+          let start = -1;
+          for (let i = markerMatch.index; i >= 0; i--) {
+            if (sponsorsRaw[i] === '}') depth++;
+            else if (sponsorsRaw[i] === '{') { if (depth === 0) { start = i; break; } depth--; }
+          }
+          let block = '';
+          if (start >= 0) {
+            let d = 0;
+            for (let j = start; j < sponsorsRaw.length; j++) {
+              if (sponsorsRaw[j] === '{') d++;
+              else if (sponsorsRaw[j] === '}') { d--; if (d === 0) { block = sponsorsRaw.slice(start, j + 1); break; } }
+            }
+          }
+          if (!block) {
+            partnerIssues.push(`${sponsorsRel} 作者条目无法解析为对象`);
+          } else {
+            if (!/sponsored\s*:\s*false/.test(block)) partnerIssues.push(`${sponsorsRel} 作者官网条目必须标记 sponsored:false`);
+            if (/ref=|utm_/i.test(block)) partnerIssues.push(`${sponsorsRel} 作者官网条目不得带 ref/utm 联盟参数`);
+          }
+        }
+      }
+      // 锚点滚动避让：存在 scrollTo 时不得写死页头偏移魔法数字
+      // 站点脚本同时覆盖 site.js 与 js/app.js（不少零构建站把路由 / 轮播写在后者）
+      const appJs = readText(path.join(root, siteDirRel, 'js', 'app.js')) || '';
+      const siteScript = `${siteJs}\n${appJs}`;
+      if (/scrollTo\s*\(/.test(siteScript) && /-\s*(?:70|80)\b/.test(siteScript) && !/stickyTopOffset|offsetHeight/.test(siteScript)) {
+        partnerIssues.push('锚点滚动写死了页头偏移（应使用 stickyTopOffset() / offsetHeight 动态避让）');
+      }
+      // prefers-reduced-motion 降级：不得把整条轮播停住，须加 is-instant 关过渡后继续按时切换
+      if (/prefers-reduced-motion/i.test(siteScript)) {
+        if (!siteScript.includes('is-instant') && !siteCss.includes('is-instant')) {
+          partnerIssues.push('伙伴轮播缺 is-instant：prefers-reduced-motion 下应只关过渡并继续按时轮播，而不是停住');
+        }
+        if (/if\s*\(\s*(?:reduce|reduced)\s*\)\s*\{[^}]*return\s*;/.test(siteScript)) {
+          partnerIssues.push('prefers-reduced-motion 下轮播被整条停住（应加 is-instant 后继续按时切换）');
+        }
+      }
+      if (siteScript.includes('RAIL_INTERVAL_MS') && !/RAIL_INTERVAL_MS\s*=\s*4500\b/.test(siteScript)) {
+        partnerIssues.push('伙伴轮播间隔应为 4.5 秒（RAIL_INTERVAL_MS = 4500）');
+      }
+      // 静态资源缓存戳：本地脚本 / 样式引用必须带 ?v=，否则会被 CDN 长缓存命中旧版本
+      const bareLocalScript = /<script\b[^>]*\bsrc=["']((?:js|data)\/[^"'?]+)["']/i.exec(siteHtml);
+      if (bareLocalScript) {
+        partnerIssues.push(`静态资源缺 ?v= 缓存戳（${bareLocalScript[1]}），改版后用户会继续跑旧脚本`);
+      }
+    }
+  }
+  add(
+    'r13-partner-rail',
+    'R13 伙伴轮播层序（sticky + 实色底）、公告条不置顶与作者官网首位',
+    partnerIssues.length === 0,
+    partnerIssues.length ? 'error' : 'info',
+    !railEnabled
+      ? '未启用伙伴轮播 / 公告条（跳过）'
+      : (partnerIssues.length ? partnerIssues.join('；') : '伙伴轮播置顶固定且实色底、公告条不置顶、首帧为作者官网（新窗口）且数据源作者条目 sponsored:false')
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { root, ok: errors === 0, errors, warnings, checks };
@@ -480,7 +614,12 @@ function runNegativeSelfTest() {
     fs.writeFileSync(path.join(sandbox, 'docs', 'releases.js'), 'export const RELEASES = { current: "1.5.0" };\n', 'utf8');
     fs.writeFileSync(
       path.join(sandbox, 'docs', 'index.html'),
-      '<div id="dup"></div><div id="dup"></div><img src="assets/wechat-mp.png" loading="lazy">',
+      [
+        '<div id="dup"></div><div id="dup"></div><img src="assets/wechat-mp.png" loading="lazy">',
+        '<div id="partner-rail"><a class="pr-slide is-active" href="https://example.com/sponsor" target="_self">Sponsor</a></div>',
+        '<div class="notice-bar"></div>',
+        '<style>.partner-rail{position:relative;top:var(--header-h);z-index:70}.notice-bar{position:sticky;top:0}</style>',
+      ].join('\n'),
       'utf8'
     );
     fs.writeFileSync(path.join(sandbox, 'docs', '_tmp_preview.png'), 'x', 'utf8');
@@ -494,7 +633,8 @@ function runNegativeSelfTest() {
       'r3-r10-docs-site',
       'docs-residue',
       'r12-release-guard',
-      'r5-contributors'
+      'r5-contributors',
+      'r13-partner-rail'
     ];
     const missed = mustFail.filter(id => {
       const item = rep.checks.find(c => c.id === id);
@@ -510,14 +650,65 @@ function runNegativeSelfTest() {
     fs.writeFileSync(path.join(sandbox, 'README.md'), validContribReadme, 'utf8');
     fs.writeFileSync(path.join(sandbox, '.github', 'README.md'), validContribReadme, 'utf8');
     fs.writeFileSync(path.join(sandbox, '.github', 'README.zh-CN.md'), validContribReadme, 'utf8');
+    // 正向复核：按 R13 修正轮播（sticky + 实色底 + 首帧作者官网 + 公告条 relative + 数据源作者条目）后 r13-partner-rail 必须通过
+    fs.writeFileSync(
+      path.join(sandbox, 'docs', 'index.html'),
+      [
+        '<div id="dup"></div><div id="dup"></div><img src="assets/wechat-mp.png" loading="lazy">',
+        '<div id="partner-rail"><a class="pr-slide is-active" href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener noreferrer" data-rail-author>Author</a></div>',
+        '<div class="notice-bar"></div>',
+        '<style>.partner-rail{position:sticky;top:var(--header-h);z-index:70;background-color:var(--bg)}.notice-bar{position:relative;z-index:45}</style>',
+      ].join('\n'),
+      'utf8'
+    );
+    fs.mkdirSync(path.join(sandbox, 'data'), { recursive: true });
+    fs.writeFileSync(
+      path.join(sandbox, 'data', 'sponsors.js'),
+      "export const SPONSORS = [{ id: 'author-site', kind: 'author', slot: 0, url: 'https://scale-os.hongmaple.top/', sponsored: false }];\n",
+      'utf8'
+    );
     const posRep = runReleaseSurfaceAudit(sandbox);
     const posContribOk = posRep.checks.find(c => c.id === 'r5-contributors')?.ok === true;
+    const posRailOk = posRep.checks.find(c => c.id === 'r13-partner-rail')?.ok === true;
     if (!posContribOk) missed.push('r5-contributors(positive)');
+    if (!posRailOk) missed.push('r13-partner-rail(positive)');
+    // 负向：prefers-reduced-motion 下把整条轮播停住（if (reduce) … return）必须被拦截
+    fs.mkdirSync(path.join(sandbox, 'docs', 'js'), { recursive: true });
+    fs.writeFileSync(
+      path.join(sandbox, 'docs', 'js', 'app.js'),
+      "const mq = matchMedia('(prefers-reduced-motion: reduce)');\nif (reduce) { paint(0); return; }\nsetInterval(tick, RAIL_INTERVAL_MS);\n",
+      'utf8'
+    );
+    const reduceRep = runReleaseSurfaceAudit(sandbox);
+    const reduceBlocked = reduceRep.checks.find(c => c.id === 'r13-partner-rail')?.ok === false;
+    if (!reduceBlocked) missed.push('r13-partner-rail(reduce-freeze)');
+    // 负向：静态脚本引用缺 ?v= 缓存戳必须被拦截
+    fs.writeFileSync(
+      path.join(sandbox, 'docs', 'js', 'app.js'),
+      "const RAIL_INTERVAL_MS = 4500;\nconst mq = matchMedia('(prefers-reduced-motion: reduce)');\nrail.classList.toggle('is-instant', mq.matches);\nsetInterval(tick, RAIL_INTERVAL_MS);\n",
+      'utf8'
+    );
+    fs.writeFileSync(
+      path.join(sandbox, 'docs', 'index.html'),
+      [
+        '<div id="partner-rail"><a class="pr-slide is-active" href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener noreferrer" data-rail-author>Author</a></div>',
+        '<div class="notice-bar"></div>',
+        '<style>.partner-rail{position:sticky;top:var(--header-h);z-index:70;background-color:var(--bg)}.notice-bar{position:relative;z-index:45}</style>',
+        '<script src="js/app.js"></script>',
+      ].join('\n'),
+      'utf8'
+    );
+    const cacheRep = runReleaseSurfaceAudit(sandbox);
+    const cacheBlocked = cacheRep.checks.find(c => c.id === 'r13-partner-rail')?.ok === false;
+    if (!cacheBlocked) missed.push('r13-partner-rail(missing-version-stamp)');
     return {
       ok: !rep.ok && missed.length === 0,
       expectedFailures: mustFail,
       caughtFailures: rep.checks.filter(c => !c.ok).map(c => c.id),
       positiveContributorsPass: posContribOk,
+      positivePartnerRailPass: posRailOk,
+      reduceFreezeBlocked: reduceBlocked,
+      missingVersionStampBlocked: cacheBlocked,
       missed
     };
   } finally {
@@ -540,7 +731,7 @@ function main() {
       console.log('\n=== release-surface-audit 负向自测 ===');
       console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
       console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
-      console.log(`结论: ${neg.ok ? 'PASS（6 类脏样本全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+      console.log(`结论: ${neg.ok ? `PASS（${neg.expectedFailures.length} 类脏样本全部精准阻断）` : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
     }
     process.exit(neg.ok ? 0 : 1);
   }

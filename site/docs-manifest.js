@@ -17,7 +17,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "常见问题解答（FAQ）",
       "titleEn": "Frequently Asked Questions",
       "file": "FAQ.md",
-      "hash": "978780b294ee"
+      "hash": "5bc481243278"
     },
     {
       "slug": "skills-index",
@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "90b0d9317b91"
+      "hash": "7ac821291666"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "a2fe9ece0f28"
+      "hash": "2db30b6ef0b8"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "b3bb509ee163"
+      "hash": "8464ac81ad13"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "d3f1de67442e"
+      "hash": "fa486ba42dfe"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "7b42c3a71feb"
+      "hash": "4605beda079e"
     },
     {
       "slug": "roadmap",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "95fa7e284148"
+      "hash": "5117cf6cf5f2"
     },
     {
       "slug": "license",
@@ -118,10 +118,10 @@ window.MAPLE_SKILLS_DOCS = {
     {
       "slug": "skill-open-source-release-surface",
       "group": "skills",
-      "title": "open-source-release-surface · 开源发布面 R1–R12 升级与门禁审计",
-      "titleEn": "open-source-release-surface (v1.5.4)",
+      "title": "open-source-release-surface · 开源发布面 R1–R13 升级与门禁审计",
+      "titleEn": "open-source-release-surface (v1.5.5)",
       "file": "packages/agent-skills/skills/open-source-release-surface/SKILL.md",
-      "hash": "edc79775bf0a"
+      "hash": "a0e2ad030f82"
     },
     {
       "slug": "skill-multi-provider-architect",
@@ -244,12 +244,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.5.4",
+      "version": "1.5.5",
       "category": "release",
-      "title": "开源发布面 R1–R12 升级与门禁审计",
+      "title": "开源发布面 R1–R13 升级与门禁审计",
       "enTitle": "Open Source Release Surface",
-      "zhDesc": "适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署及合规审计。",
-      "enDesc": "Standardizes open-source release surfaces (R1-R12) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, and CI-first release with dual-host deploy. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, or pre-release compliance audit.",
+      "zhDesc": "适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署、伙伴推荐轮播与公告条层序及合规审计。",
+      "enDesc": "Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and partner/sponsor rails with announcement bars. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, sponsor rail or notice bar layout, or pre-release compliance audit.",
       "tags": [
         "open-source",
         "release-surface",
@@ -258,9 +258,10 @@ window.MAPLE_SKILLS_DOCS = {
         "docs-site",
         "cli",
         "i18n",
-        "qa"
+        "qa",
+        "sponsor-rail"
       ],
-      "refsCount": 4,
+      "refsCount": 5,
       "scriptsCount": 1,
       "templatesCount": 1,
       "auditScript": "skills/open-source-release-surface/scripts/release-surface-audit.mjs",

@@ -15,7 +15,7 @@
 | [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.5.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 2 | ✓ 已启用 |
 | [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`code-motion-video`](./skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | 代码动效视频与高清中文矢量信息图规范 | refs: 0 / scripts: 0 | ✓ 已启用 |
-| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.5.4` | `release` | 开源发布面 R1–R12 升级与门禁审计 | refs: 4 / scripts: 1 / templates: 1 | ✓ 已启用 |
+| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.5.5` | `release` | 开源发布面 R1–R13 升级与门禁审计 | refs: 5 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.4.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 5 / scripts: 1 | ✓ 已启用 |
 | [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
@@ -44,10 +44,10 @@
 - **标签**：`code-render` · `motion-graphics` · `svg` · `nvenc` · `infographic`
 - **上游权威源**：`https://github.com/hongmaple0820/skills`
 
-#### `open-source-release-surface`（v1.5.4）
-- **定位**：Standardizes open-source release surfaces (R1-R12) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, and CI-first release with dual-host deploy. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署及合规审计。
-- **标签**：`open-source` · `release-surface` · `license` · `readme` · `docs-site` · `cli` · `i18n` · `qa`
-- **参考文档**：[`references/cli-plugins-and-gates.md`](./skills/open-source-release-surface/references/cli-plugins-and-gates.md)、[`references/install-lifecycle-and-release.md`](./skills/open-source-release-surface/references/install-lifecycle-and-release.md)、[`references/license-and-readme.md`](./skills/open-source-release-surface/references/license-and-readme.md)、[`references/site-and-docs.md`](./skills/open-source-release-surface/references/site-and-docs.md)
+#### `open-source-release-surface`（v1.5.5）
+- **定位**：Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and partner/sponsor rails with announcement bars. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, sponsor rail or notice bar layout, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署、伙伴推荐轮播与公告条层序及合规审计。
+- **标签**：`open-source` · `release-surface` · `license` · `readme` · `docs-site` · `cli` · `i18n` · `qa` · `sponsor-rail`
+- **参考文档**：[`references/cli-plugins-and-gates.md`](./skills/open-source-release-surface/references/cli-plugins-and-gates.md)、[`references/install-lifecycle-and-release.md`](./skills/open-source-release-surface/references/install-lifecycle-and-release.md)、[`references/license-and-readme.md`](./skills/open-source-release-surface/references/license-and-readme.md)、[`references/partner-rail-and-notice.md`](./skills/open-source-release-surface/references/partner-rail-and-notice.md)、[`references/site-and-docs.md`](./skills/open-source-release-surface/references/site-and-docs.md)
 - **配套脚本**：[`scripts/release-surface-audit.mjs`](./skills/open-source-release-surface/scripts/release-surface-audit.mjs)
 - **随包模板**：[`templates/upgrade-prompt.md`](./skills/open-source-release-surface/templates/upgrade-prompt.md)
 - **上游权威源**：`https://github.com/hongmaple0820/magpie-plugin-pack`、`https://github.com/hongmaple0820/dsh-plugin-pack`、`https://github.com/hongmaple0820/scale-engine`

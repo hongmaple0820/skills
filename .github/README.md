@@ -34,7 +34,7 @@ Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant wit
 | [`multi-provider-architect`](../packages/agent-skills/skills/multi-provider-architect/SKILL.md) | `architecture` | L1/L2/L3 capability tiers, honest fallback intersections & cross-process smoke | `scripts/provider-config-audit.mjs` |
 | [`enterprise-backend-architect`](../packages/agent-skills/skills/enterprise-backend-architect/SKILL.md) | `backend` | Multi-lang APIs, idempotency, SQLi/RBAC, distributed locks/tx & Open API HMAC | `scripts/backend-enterprise-audit.mjs` |
 | [`ops-telemetry-and-hygiene`](../packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md) | `operations` | Web/app analytics, JSON TraceID logs, RED/USE alerts & retention cleanup | `scripts/ops-telemetry-audit.mjs` |
-| [`open-source-release-surface`](../packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R12 compliance, CI-first release & dual-host website audit | `scripts/release-surface-audit.mjs` |
+| [`open-source-release-surface`](../packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R13 compliance, CI-first release & dual-host website audit | `scripts/release-surface-audit.mjs` |
 | [`promo-video-2k`](../packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding & dual-track TTS QA | `scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](../packages/agent-skills/skills/code-motion-video/SKILL.md) | `media` | Sandboxed SVG/Canvas motion graphics & high-DPI Chinese infographics | `evals/triggers.json` |
 

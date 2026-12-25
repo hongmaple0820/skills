@@ -24,6 +24,11 @@ const CATALOG_PATH = path.join(PKG_ROOT, 'skills-catalog.json');
 const ASSETS_DIR = path.join(PKG_ROOT, 'assets');
 const SITE_ASSETS_DIR = path.join(REPO_ROOT, 'site', 'assets');
 
+const REPO_SLUG = 'hongmaple0820/skills';
+const REPO_URL = `https://github.com/${REPO_SLUG}`;
+const STAR_URL = `${REPO_URL}/stargazers`;
+const SITE_URL = 'https://hongmaple0820.github.io/skills/';
+
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
@@ -108,6 +113,14 @@ function buildEnglishReadme(pkg, skills) {
 
 **[English](README.md) · [简体中文](README.zh-CN.md)**
 
+[![GitHub Stars](https://img.shields.io/github/stars/${REPO_SLUG}?style=social)](${STAR_URL})
+[![version](https://img.shields.io/badge/version-${ver}-d97706.svg)](#)
+[![license](https://img.shields.io/badge/license-Community%20v2.0-10b981.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
+[![i18n](https://img.shields.io/badge/i18n-English%20%7C%20%E4%B8%AD%E6%96%87-0ea5e9.svg)](#internationalization)
+
+> **⭐ Star this project if it saves you time** — [one click on GitHub](${STAR_URL}) helps more developers discover these skills and shows us what to keep building. Free, and nothing is locked behind it.
+
 > **Author:** 鸿枫 / [hongmaple](https://scale-os.hongmaple.top/) · **Upstream:** [github.com/hongmaple0820/skills](https://github.com/hongmaple0820/skills)  
 > **License:** [Maple Skills Community License v2.0](LICENSE) (published artifacts free including commercial use; commercial source redistribution requires authorization)  
 > **Author Website:** https://scale-os.hongmaple.top/ · **Project Website:** https://hongmaple0820.github.io/skills/ · **Commercial Licensing:** \`2496155694@qq.com\`
@@ -151,7 +164,7 @@ npx @hongmaple0820/maple-skills health
 \`\`\`
 
 Example prompts once installed:
-- *"Audit this repository's release surface against R1–R12 and check 390px mobile navigation."*
+- *"Audit this repository's release surface against R1–R13 and check 390px mobile navigation."*
 - *"Review our backend endpoints for idempotency, SQLi safety, Redis lock fences, and Open API HMAC."*
 
 ## Installation
@@ -184,6 +197,24 @@ Example prompts once installed:
 - Bilingual skill trigger keywords and portal UI (\`EN / 中文\`, persistent \`localStorage\` preference).
 - Terminal diagnostics respect \`NO_COLOR=1\`, \`TERM=dumb\`, and non-TTY \`--json\` outputs.
 
+## ⭐ Star
+
+**Star this project if it saves you time** — [one click on GitHub](${STAR_URL}). Every Star makes the pack easier to find for the next developer who needs it, and it is the clearest signal of what to keep sharpening. Starring is free and unlocks nothing extra.
+
+Why developers star it:
+
+- **10 production-grade skills, zero runtime dependencies** — each pairs actionable rules with domain references, executable static audit scripts and two-layer evals that run 100% offline.
+- **Dual-host by design** — one \`npx\` install wires Antigravity and Claude Code (plus a generic \`~/.agents/skills\` target), with \`doctor\`, \`update\`, \`uninstall\` and clean JSON output.
+- **Actively maintained** — new skills, audit rules and fixes ship continuously against a public roadmap and changelog.
+
+After starring, three small things you can do next:
+
+1. **Pick up something to work on** — filter [open issues by \`good first issue\`](${REPO_URL}/issues?q=is%3Aissue+label%3A%22good+first+issue%22), or [open an issue](${REPO_URL}/issues/new) for a skill or audit rule you want; real use cases shape the next release.
+2. **Follow new releases** — choose **Watch → Custom → Releases only** on the repository, or bookmark the [changelog](${REPO_URL}/blob/main/CHANGELOG.md); new versions land there first.
+3. **Pass the support on** — send the [live docs](${SITE_URL}) to a teammate or your group chat; the [community section](${SITE_URL}#community) lists author channels and voluntary sponsorship options — always optional and never changes the license.
+
+> Thank you for using \`${pkg.name}\` — every Star, issue and idea counts.
+
 ## Community
 
 - **Copyright:** \`Copyright 2026 鸿枫 (hongmaple)\`
@@ -210,6 +241,14 @@ function buildChineseReadme(pkg, skills) {
   return `# \`${pkg.name}\`
 
 **[English](README.md) · [简体中文](README.zh-CN.md)**
+
+[![GitHub Stars](https://img.shields.io/github/stars/${REPO_SLUG}?style=social)](${STAR_URL})
+[![version](https://img.shields.io/badge/version-${ver}-d97706.svg)](#)
+[![license](https://img.shields.io/badge/license-Community%20v2.0-10b981.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
+[![i18n](https://img.shields.io/badge/i18n-English%20%7C%20%E4%B8%AD%E6%96%87-0ea5e9.svg)](#国际化)
+
+> **⭐ 如果这套技能库帮你省了时间，欢迎点个 Star** —— [在 GitHub 一键 Star](${STAR_URL})，让更多开发者发现它，也告诉我们哪些能力值得继续打磨。免费，且不解锁任何功能。
 
 > **作者**：鸿枫 / [hongmaple](https://scale-os.hongmaple.top/) · **上游仓库**：[github.com/hongmaple0820/skills](https://github.com/hongmaple0820/skills)  
 > **许可证**：[Maple Skills Community License v2.0](LICENSE)（制品免费含商用 · 源码商用需授权）  
@@ -254,7 +293,7 @@ npx @hongmaple0820/maple-skills health
 \`\`\`
 
 自然语言触发示例：
-- *「按 R1–R12 检查这个开源仓库的 README、官网统计、双托管部署和 CI-First 发版防线。」*
+- *「按 R1–R13 检查这个开源仓库的 README、官网统计、双托管部署和 CI-First 发版防线。」*
 - *「用企业级后端和全端运维技能审计当前服务的接口幂等、防注入、分布式锁和日志清理。」*
 
 ## 安装方式
@@ -285,6 +324,24 @@ npx @hongmaple0820/maple-skills health
 
 - 提供完整的 \`README.md\`（英文）与 \`README.zh-CN.md\`（简体中文）互链。
 - 全部 Skill 触发词与双宿主官网支持中英双语切换（遵循 \`NO_COLOR=1\`、\`TERM=dumb\` 与非 TTY \`--json\` 纯净输出契约）。
+
+## ⭐ Star
+
+**如果这套技能库帮你省了时间，欢迎点个 Star** —— [在 GitHub 一键 Star](${STAR_URL})。每个 Star 都会让更多开发者发现它，也是我们继续打磨能力的最直接信号。Star 免费，且不解锁任何功能。
+
+为什么值得点一个 Star：
+
+- **10 个工程级 Skill，零运行时依赖** —— 每个都配规则入口、领域手册、可执行的零依赖静态审计脚本与双层 Eval，100% 本地离线运行。
+- **双宿主原生支持** —— 一条 \`npx\` 命令接入 Antigravity 与 Claude Code（以及通用 \`~/.agents/skills\`），自带 \`doctor\`、\`update\`、\`uninstall\` 与纯净 JSON 输出。
+- **持续维护** —— 新技能、审计规则与修复持续合入，路线图与更新日志公开可查。
+
+点完 Star 后，还有三件小事可以顺手做：
+
+1. **认领一件事做** —— 筛选 [\`good first issue\` 开放 Issue](${REPO_URL}/issues?q=is%3Aissue+label%3A%22good+first+issue%22)，或 [新开 Issue](${REPO_URL}/issues/new) 提你想要的技能 / 审计规则；真实使用场景决定下一个版本。
+2. **跟进新版本** —— 在仓库选择 **Watch → Custom → Releases only**，或收藏 [更新日志](${REPO_URL}/blob/main/CHANGELOG.md)，新版本第一时间可见。
+3. **把帮助传下去** —— 把 [在线文档](${SITE_URL}) 转给同事或群聊；[社区章节](${SITE_URL}#community) 列出了作者渠道与自愿赞助方式 —— 完全可选，且不影响许可证。
+
+> 感谢使用 \`${pkg.name}\` —— 每一个 Star、Issue 与想法都算数。
 
 ## 社区
 

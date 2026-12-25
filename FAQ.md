@@ -14,18 +14,18 @@
 5. `multi-provider-architect`（L1/L2/L3 能力分级、降级链交集校验与跨进程烟测）
 6. `enterprise-backend-architect`（多语言 API、四层幂等、防注入/RBAC、分布式锁/事务与 HMAC 开放接口）
 7. `ops-telemetry-and-hygiene`（Web/App 统计埋点、TraceID 日志脱敏、RED/USE 告警与生产清理/备份演练）
-8. `open-source-release-surface`（开源发布面 R1–R12 合规规范与自动化门禁）
+8. `open-source-release-surface`（开源发布面 R1–R13 合规规范与自动化门禁）
 9. `promo-video-2k`（2K QHD CDP 录屏、GPU NVENC 与双轨 TTS 成片质检）
 10. `code-motion-video`（沙箱 SVG/Canvas 动效与高清中文信息图）
 
-Inside `packages/agent-skills/skills/`, Maple Skills ships **10 zero-dependency skills** covering end-to-end delivery, cross-OS computer use & E2E, Anti-MAST agentic swarms, frontend UX & security, multi-provider resilience, enterprise backend architecture, full-stack telemetry/ops hygiene, open-source R1–R12 release surfaces, 2K promo video QA, and code-motion graphics.
+Inside `packages/agent-skills/skills/`, Maple Skills ships **10 zero-dependency skills** covering end-to-end delivery, cross-OS computer use & E2E, Anti-MAST agentic swarms, frontend UX & security, multi-provider resilience, enterprise backend architecture, full-stack telemetry/ops hygiene, open-source R1–R13 release surfaces, 2K promo video QA, and code-motion graphics.
 
 ---
 
 ### 2. 这个仓库与 `scale-engine` 是什么关系？ / How does Maple Skills relate to `scale-engine`?
-`maple/skills` 是独立、零 npm 依赖的 `@hongmaple0820/maple-skills` 工程技能与静态门禁包（`packages/agent-skills/`）加 Python Skills Workflow 平台（`apps/workflow-platform/`）；`scale-engine` 则是可执行 TypeScript 治理引擎（GateCatalog、Shield Hooks、Orchestrator、Cortex）。两者均采用鸿枫双轨许可与 R1–R12 发布面标准，并通过同样的 Cloudflare / GitHub 双托管流水线联动。
+`maple/skills` 是独立、零 npm 依赖的 `@hongmaple0820/maple-skills` 工程技能与静态门禁包（`packages/agent-skills/`）加 Python Skills Workflow 平台（`apps/workflow-platform/`）；`scale-engine` 则是可执行 TypeScript 治理引擎（GateCatalog、Shield Hooks、Orchestrator、Cortex）。两者均采用鸿枫双轨许可与 R1–R13 发布面标准，并通过同样的 Cloudflare / GitHub 双托管流水线联动。
 
-Maple Skills is a standalone zero-dependency skill & audit suite packaged as `@hongmaple0820/maple-skills` (plus the Python workflow platform), whereas `scale-engine` is the executable TypeScript governance engine. Both follow the same R1–R12 standards and release pipelines.
+Maple Skills is a standalone zero-dependency skill & audit suite packaged as `@hongmaple0820/maple-skills` (plus the Python workflow platform), whereas `scale-engine` is the executable TypeScript governance engine. Both follow the same R1–R13 standards and release pipelines.
 
 ---
 

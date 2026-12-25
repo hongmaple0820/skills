@@ -2,6 +2,14 @@
 
 **[English](README.md) · [简体中文](README.zh-CN.md)**
 
+[![GitHub Stars](https://img.shields.io/github/stars/hongmaple0820/skills?style=social)](https://github.com/hongmaple0820/skills/stargazers)
+[![version](https://img.shields.io/badge/version-1.2.10-d97706.svg)](#)
+[![license](https://img.shields.io/badge/license-Community%20v2.0-10b981.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
+[![i18n](https://img.shields.io/badge/i18n-English%20%7C%20%E4%B8%AD%E6%96%87-0ea5e9.svg)](#internationalization)
+
+> **⭐ Star this project if it saves you time** — [one click on GitHub](https://github.com/hongmaple0820/skills/stargazers) helps more developers discover these skills and shows us what to keep building. Free, and nothing is locked behind it.
+
 > **Author:** 鸿枫 / [hongmaple](https://scale-os.hongmaple.top/) · **Upstream:** [github.com/hongmaple0820/skills](https://github.com/hongmaple0820/skills)  
 > **License:** [Maple Skills Community License v2.0](LICENSE) (published artifacts free including commercial use; commercial source redistribution requires authorization)  
 > **Author Website:** https://scale-os.hongmaple.top/ · **Project Website:** https://hongmaple0820.github.io/skills/ · **Commercial Licensing:** `2496155694@qq.com`
@@ -12,7 +20,7 @@
 
 ## Overview
 
-`@hongmaple0820/maple-skills` (`v1.2.9`, Node `>=18`, **0 npm runtime dependencies**) is a modular `agentskills.io/v1` engineering skill pack for **Antigravity** and **Claude Code**. Each of the **10 skills** pairs actionable rules with domain reference guides, executable zero-dependency static audit scripts, and two-layer lexical + behavioral evals.
+`@hongmaple0820/maple-skills` (`v1.2.10`, Node `>=18`, **0 npm runtime dependencies**) is a modular `agentskills.io/v1` engineering skill pack for **Antigravity** and **Claude Code**. Each of the **10 skills** pairs actionable rules with domain reference guides, executable zero-dependency static audit scripts, and two-layer lexical + behavioral evals.
 
 ## Included Skills & Audits (10)
 
@@ -21,7 +29,7 @@
 | [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.5.0` | `engineering` | refs:5 / scripts:2 | `skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs` |
 | [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.1.0` | `media` | refs:3 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
-| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.5.4` | `release` | refs:4 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
+| [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.5.5` | `release` | refs:5 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
 | [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.4.0` | `design` | refs:5 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
 | [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | refs:2 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
@@ -54,7 +62,7 @@ npx @hongmaple0820/maple-skills health
 ```
 
 Example prompts once installed:
-- *"Audit this repository's release surface against R1–R12 and check 390px mobile navigation."*
+- *"Audit this repository's release surface against R1–R13 and check 390px mobile navigation."*
 - *"Review our backend endpoints for idempotency, SQLi safety, Redis lock fences, and Open API HMAC."*
 
 ## Installation
@@ -86,6 +94,24 @@ Example prompts once installed:
 - Bilingual documentation pairing: `README.md` (English) and `README.zh-CN.md` (Simplified Chinese).
 - Bilingual skill trigger keywords and portal UI (`EN / 中文`, persistent `localStorage` preference).
 - Terminal diagnostics respect `NO_COLOR=1`, `TERM=dumb`, and non-TTY `--json` outputs.
+
+## ⭐ Star
+
+**Star this project if it saves you time** — [one click on GitHub](https://github.com/hongmaple0820/skills/stargazers). Every Star makes the pack easier to find for the next developer who needs it, and it is the clearest signal of what to keep sharpening. Starring is free and unlocks nothing extra.
+
+Why developers star it:
+
+- **10 production-grade skills, zero runtime dependencies** — each pairs actionable rules with domain references, executable static audit scripts and two-layer evals that run 100% offline.
+- **Dual-host by design** — one `npx` install wires Antigravity and Claude Code (plus a generic `~/.agents/skills` target), with `doctor`, `update`, `uninstall` and clean JSON output.
+- **Actively maintained** — new skills, audit rules and fixes ship continuously against a public roadmap and changelog.
+
+After starring, three small things you can do next:
+
+1. **Pick up something to work on** — filter [open issues by `good first issue`](https://github.com/hongmaple0820/skills/issues?q=is%3Aissue+label%3A%22good+first+issue%22), or [open an issue](https://github.com/hongmaple0820/skills/issues/new) for a skill or audit rule you want; real use cases shape the next release.
+2. **Follow new releases** — choose **Watch → Custom → Releases only** on the repository, or bookmark the [changelog](https://github.com/hongmaple0820/skills/blob/main/CHANGELOG.md); new versions land there first.
+3. **Pass the support on** — send the [live docs](https://hongmaple0820.github.io/skills/) to a teammate or your group chat; the [community section](https://hongmaple0820.github.io/skills/#community) lists author channels and voluntary sponsorship options — always optional and never changes the license.
+
+> Thank you for using `@hongmaple0820/maple-skills` — every Star, issue and idea counts.
 
 ## Community
 

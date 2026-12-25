@@ -11,7 +11,7 @@
       { id: 'multi-provider-architect', version: '1.0.0', category: 'architecture', title: '多供应商容错与能力分级设计器', enTitle: 'Multi Provider Architect', zhDesc: 'L1/L2/L3 能力分级、降级链交集校验与跨进程烟测。', enDesc: 'L1/L2/L3 capability tiering, honest fallback intersections & cross-process smoke.', refsCount: 1, scriptsCount: 1, auditScript: 'skills/multi-provider-architect/scripts/provider-config-audit.mjs', docSlug: 'skill-multi-provider-architect', file: 'packages/agent-skills/skills/multi-provider-architect/SKILL.md' },
       { id: 'enterprise-backend-architect', version: '1.0.0', category: 'backend', title: '企业级后端多语言架构、安全与分布式规范', enTitle: 'Enterprise Backend Architect', zhDesc: 'Java/Go/Node/Py/Rust 接口、幂等、防注入、RBAC、分布式锁/事务与 HMAC 开放接口。', enDesc: 'Multi-lang APIs, idempotency, SQLi/RBAC defense, Redis locks, Outbox/Saga & Open API HMAC.', refsCount: 4, scriptsCount: 1, auditScript: 'skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs', docSlug: 'skill-enterprise-backend-architect', file: 'packages/agent-skills/skills/enterprise-backend-architect/SKILL.md' },
       { id: 'ops-telemetry-and-hygiene', version: '1.0.0', category: 'operations', title: '全端数据统计、可观测性与生产运维清理', enTitle: 'Ops Telemetry & Hygiene', zhDesc: 'Web/App 全端统计、TraceID 日志脱敏、RED/USE 告警与生产清理/备份演练。', enDesc: 'Web/app analytics, TraceID JSON logs, RED/USE alerts & retention restore drills.', refsCount: 3, scriptsCount: 1, auditScript: 'skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs', docSlug: 'skill-ops-telemetry-and-hygiene', file: 'packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md' },
-      { id: 'open-source-release-surface', version: '1.2.0', category: 'release', title: '开源发布面 R1–R12 升级与门禁审计', enTitle: 'Open Source Release Surface', zhDesc: '双轨许可、三份 README、零构建官网、统计与双部署审计。', enDesc: 'Dual-track license, README family, zero-build docs portal, telemetry & R12 release guards.', refsCount: 1, scriptsCount: 1, auditScript: 'skills/open-source-release-surface/scripts/release-surface-audit.mjs', docSlug: 'skill-open-source-release-surface', file: 'packages/agent-skills/skills/open-source-release-surface/SKILL.md' },
+      { id: 'open-source-release-surface', version: '1.2.0', category: 'release', title: '开源发布面 R1–R13 升级与门禁审计', enTitle: 'Open Source Release Surface', zhDesc: '双轨许可、三份 README、零构建官网、统计与双部署审计。', enDesc: 'Dual-track license, README family, zero-build docs portal, telemetry & R12 release guards.', refsCount: 1, scriptsCount: 1, auditScript: 'skills/open-source-release-surface/scripts/release-surface-audit.mjs', docSlug: 'skill-open-source-release-surface', file: 'packages/agent-skills/skills/open-source-release-surface/SKILL.md' },
       { id: 'promo-video-2k', version: '1.1.0', category: 'media', title: '2K 产品宣传片自动化制作工坊', enTitle: 'Promo Video 2K', zhDesc: '2K QHD CDP 录屏、GPU NVENC 与双轨 TTS 成片质检。', enDesc: '2K QHD CDP screencast, GPU NVENC encoding & dual-track TTS QA.', refsCount: 2, scriptsCount: 1, auditScript: 'skills/promo-video-2k/scripts/promo-qa-check.mjs', docSlug: 'skill-promo-video-2k', file: 'packages/agent-skills/skills/promo-video-2k/SKILL.md' },
       { id: 'code-motion-video', version: '1.0.0', category: 'media', title: '代码动效视频与高清中文矢量信息图规范', enTitle: 'Code Motion Video', zhDesc: '沙箱 SVG/Canvas 动效视频与高清中文矢量信息图。', enDesc: 'Sandboxed SVG/Canvas motion graphics & high-DPI Chinese infographics.', refsCount: 4, scriptsCount: 0, auditScript: 'skills/code-motion-video/evals/triggers.json', docSlug: 'skill-code-motion-video', file: 'packages/agent-skills/skills/code-motion-video/SKILL.md' }
     ];
@@ -25,11 +25,11 @@
   var FAQS = [
     {
       zh: { q: 'Maple Skills 一共包含几个 Skill？它们之间是什么关系？', a: '共包含 10 个零依赖工程技能：maple-dev-playbook（研发与发版防线）、computer-use-and-e2e、agentic-workflow-and-swarm、fe-design-discipline、multi-provider-architect、enterprise-backend-architect、ops-telemetry-and-hygiene、open-source-release-surface、promo-video-2k 与 code-motion-video。每个 Skill 都自带 references 参考手册与可执行静态检查脚本，既可单独调用，也可由插件整体导入。' },
-      en: { q: 'How many skills are in Maple Skills and how are they organized?', a: 'Maple Skills includes 10 standalone, zero-dependency engineering skills covering end-to-end delivery, computer-use E2E, Anti-MAST swarm workflows, frontend UX/security, multi-provider resilience, enterprise backend architecture, full-stack telemetry/ops hygiene, open-source R1-R12 release surfaces, 2K promo videos, and code-motion graphics.' }
+      en: { q: 'How many skills are in Maple Skills and how are they organized?', a: 'Maple Skills includes 10 standalone, zero-dependency engineering skills covering end-to-end delivery, computer-use E2E, Anti-MAST swarm workflows, frontend UX/security, multi-provider resilience, enterprise backend architecture, full-stack telemetry/ops hygiene, open-source R1-R13 release surfaces, 2K promo videos, and code-motion graphics.' }
     },
     {
-      zh: { q: '这个仓库与 scale-engine 是什么关系？', a: 'maple/skills 是独立的零依赖 Skill 套件与双宿主插件（@hongmaple0820/maple-skills）加 Python Skills Workflow 平台；scale-engine 是可执行 TypeScript 工程治理引擎（GateCatalog / Shield / Orchestrator / Cortex）。两者均遵循 R1–R12 开源发布标准并共享同一套 Cloudflare + GitHub 双托管流水线。' },
-      en: { q: 'How does Maple Skills relate to scale-engine?', a: 'Maple Skills is a standalone zero-dependency skill suite and dual-host plugin (@hongmaple0820/maple-skills) paired with the Python workflow platform, whereas scale-engine is the executable TypeScript governance engine. Both share R1-R12 open-source standards and dual-host deployment pipelines.' }
+      zh: { q: '这个仓库与 scale-engine 是什么关系？', a: 'maple/skills 是独立的零依赖 Skill 套件与双宿主插件（@hongmaple0820/maple-skills）加 Python Skills Workflow 平台；scale-engine 是可执行 TypeScript 工程治理引擎（GateCatalog / Shield / Orchestrator / Cortex）。两者均遵循 R1–R13 开源发布标准并共享同一套 Cloudflare + GitHub 双托管流水线。' },
+      en: { q: 'How does Maple Skills relate to scale-engine?', a: 'Maple Skills is a standalone zero-dependency skill suite and dual-host plugin (@hongmaple0820/maple-skills) paired with the Python workflow platform, whereas scale-engine is the executable TypeScript governance engine. Both share R1-R13 open-source standards and dual-host deployment pipelines.' }
     },
     {
       zh: { q: '运行时需要联网或大模型 API Key 吗？', a: '不需要。安装插件、discover/doctor 诊断以及所有 10 项静态门禁均在本地 Node.js >= 18 下 100% 离线执行，不读取业务密钥也不会外传源码。' },
@@ -77,7 +77,7 @@
       themeToggleLight: '浅色',
       heroTitleMain: '§ 10 项可执行工程技能，',
       heroTitleSub: '双宿主即装即验。',
-      heroLead: '零 npm 依赖的 agentskills.io/v1 工程技能库（@hongmaple0820/maple-skills）：内置全流程研发指南、跨系统电脑控制与 E2E、反 MAST Swarm、去 AI 味前端、企业级后端、全端运维统计、开源发布面 R1–R12 与双托管 CI-First 部署防线。',
+      heroLead: '零 npm 依赖的 agentskills.io/v1 工程技能库（@hongmaple0820/maple-skills）：内置全流程研发指南、跨系统电脑控制与 E2E、反 MAST Swarm、去 AI 味前端、企业级后端、全端运维统计、开源发布面 R1–R13 与双托管 CI-First 部署防线。',
       ctaInstall: '安装插件',
       ctaCatalog: '浏览全部 10 个 Skill',
       ctaGuide: '站内阅读教程 →',
@@ -95,7 +95,7 @@
       afterTitle: '三步验证工作流',
       after1: '执行 install 将全部 10 个核心技能与包文档同步到 Antigravity 与 Claude Code；',
       after2: '执行 discover --json / doctor --json 检查 Node 版本（>=18）、宿主发现数与离线健康状态；',
-      after3: '进入任意业务仓库按需调用 R1–R12 发布面审计、前端反模板审计、后端架构与运维埋点审计，或运行 setup-secrets + deploy-site 完成 Cloudflare / GitHub 双托管部署。',
+      after3: '进入任意业务仓库按需调用 R1–R13 发布面审计、前端反模板审计、后端架构与运维埋点审计，或运行 setup-secrets + deploy-site 完成 Cloudflare / GitHub 双托管部署。',
       installTip: '提示：非交互脚本请附加 --json 或 --check，CI-First 发版防线默认等待云端工作流绿灯并逐字节核验 SHA256SUMS.txt。',
       catalogTitle: '10 个核心技能与站内 SKILL.md 阅读',
       catalogDesc: 'Maple Skills 不止一个 Skill —— 以下 10 个独立可执行技能覆盖研发规范、前端、后端、运维、E2E、多 Agent、发版与视频工坊，点击任意卡片即可在站内直接阅读完整 SKILL.md。',
@@ -246,7 +246,7 @@
       themeToggleLight: 'Light',
       heroTitleMain: '§ 10 Executable Engineering Skills,',
       heroTitleSub: 'Ready Across Agent Hosts.',
-      heroLead: 'Zero-dependency agentskills.io/v1 engineering suite (@hongmaple0820/maple-skills): end-to-end delivery playbooks, computer-use E2E gates, Anti-MAST swarms, anti-slop frontend UX, enterprise backends, telemetry & ops hygiene, open-source R1-R12 audits, and CI-first dual-host deploy.',
+      heroLead: 'Zero-dependency agentskills.io/v1 engineering suite (@hongmaple0820/maple-skills): end-to-end delivery playbooks, computer-use E2E gates, Anti-MAST swarms, anti-slop frontend UX, enterprise backends, telemetry & ops hygiene, open-source R1-R13 audits, and CI-first dual-host deploy.',
       ctaInstall: 'Install Plugin',
       ctaCatalog: 'Explore All 10 Skills',
       ctaGuide: 'Read Tutorials In-Site →',
@@ -264,7 +264,7 @@
       afterTitle: '3-Step Verification Flow',
       after1: 'Run install to sync all 10 curated skills, docs, and schematic assets into Antigravity & Claude Code;',
       after2: 'Run discover --json and doctor --json to verify Node >= 18, host discovery, and offline health;',
-      after3: 'Run R1-R12 release surface, frontend, backend, or ops audits in any repo, or bootstrap Cloudflare Secrets with setup-secrets + deploy-site.',
+      after3: 'Run R1-R13 release surface, frontend, backend, or ops audits in any repo, or bootstrap Cloudflare Secrets with setup-secrets + deploy-site.',
       installTip: 'Tip: pass --json or --check for non-interactive CI pipelines; CI-first release waits for green Actions and checks SHA256SUMS.txt.',
       catalogTitle: '10 Core Skills & In-Site SKILL.md Reader',
       catalogDesc: 'Maple Skills ships 10 distinct skills rather than a single prompt. Filter by domain or click any card below to inspect its full SKILL.md directly inside the portal.',

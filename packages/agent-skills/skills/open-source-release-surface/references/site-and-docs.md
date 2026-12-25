@@ -1,6 +1,6 @@
-# R3 / R6 / R8 / R10：工程手册官网、路线图、教程 FAQ、站内阅读器与统计
+# R3 / R6 / R8 / R10 / R13：工程手册官网、路线图、教程 FAQ、站内阅读器、统计与伙伴轮播
 
-沉淀自开源升级总模板（R3/R6/R8/R10）与 `OPEN_SOURCE_GUIDELINES.md`（§9/§11/§12）。
+沉淀自开源升级总模板（R3/R6/R8/R10/R13）与 `OPEN_SOURCE_GUIDELINES.md`（§9/§11/§12）。
 
 ## 1. R3 零构建工程手册风官网
 
@@ -54,3 +54,11 @@
 - **Cloudflare 直接部署 + 自定义域名**：项目无 `wrangler.toml`/`wrangler.jsonc` 时默认使用 **`cf` CLI**，存在 Wrangler 配置时用 `wrangler`；直接推送静态/构建产物后绑定自定义域名与代理 DNS CNAME（SSL `Full (strict)`），并验证自定义域名 HTTPS 200 与线上 Hash 一致；
 - **双端自动联动（`push main` + `<project-root>/scripts/release-both.cmd`）**：主站走 `.github/workflows/deploy-cloudflare-pages.yml`（自定义域名），镜像走 `.github/workflows/pages.yml`；配备 `deploy-site.ps1` + `scripts/deploy-site.mjs`（支持 `--target github-pages|cloudflare|both`）并在交付用户命令时展开真实绝对路径；
 - **Actions Secrets 一键初始化（`<project-root>/scripts/setup-secrets.mjs` + `<project-root>/scripts/setup-secrets.cmd`）**：仅需用户按最小权限（`Account: Cloudflare Pages Edit` + `Account Settings Read`，可选 `Zone: DNS Edit` + `Zone Read`）创建 Cloudflare Custom API Token 并粘贴一次（隐藏输入），脚本自动用本机 Git Credential Manager 验证仓库 `admin` 权限、校验 Token 并提取 `Account ID`、以 GitHub Actions 公钥 + PyNaCl SealedBox 加密写入 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID` 并触发 `Deploy to Cloudflare Pages`；本地必测 `--dry-run`，初始化后在 GitHub Actions 核验真实运行而非「跳过部署」。
+
+### 4.6 R13 伙伴推荐轮播、公告条与作者官网首位
+
+- **准入**：赞助商 / 伙伴推荐**允许进入**官网页顶伙伴轮播 `#partner-rail`、开源项目说明文档（README 伙伴区、文档站说明区）与公告轮播条 / 公告页；推广须可辨识（`sponsored: true` 或文案明示），不伪装成功能或公告事实，不占核心能力卡 / 教程 / FAQ 正文与首屏主 CTA，不写死价格数字与倒计时，且**合作要收费或利润分成**（不免费、不做免费友情链接），价格不公开、不能私自定价，只能联系作者本人；`sponsor.desc` / `sponsor.applyDesc` 中英须写明收费或利润分成并指向作者本人，禁止「不卖广告位 / 不收排版费」免费口径。
+- **顶部层序**：页头 sticky（`z-index:80`）→ **伙伴轮播置顶固定**（`position:sticky; top:var(--header-h); z-index:70`，**实色 `background-color:var(--bg)`**，高 `--rail-h`）→ **公告条不置顶**（`position:relative; z-index:45`，随页面滚走，禁止写回 sticky）→ 正文。
+- **作者官网固定第一位**：轮播首帧永远是作者官网 `https://scale-os.hongmaple.top/`（`target="_blank" rel="noopener noreferrer"`、`data-rail-author`、`sponsored:false`、无 `ref`/`utm`、`slot:0`）；赞助商按固定顺序排其后，不按出价排序，末尾留「伙伴位开放中」招募帧；单一事实源 `data/sponsors.js` 与 HTML 首帧双向一致。
+- **交互与披露**：≥2 帧才轮播（4.5s 间隔，命名常量 `RAIL_INTERVAL_MS = 4500`，不调回 6.5s）、悬停 / 切后台 / 聚焦暂停、`prefers-reduced-motion` 走 `is-instant` 只关过渡仍按时轮播（不得整条停住）、可关闭、进赞助页自动隐藏；窄屏 ≤680px 单行省略无溢出；i18n 中英成对；联盟链接显式披露返佣；锚点滚动用 `stickyTopOffset()` 动态避让（禁止写死 `-70/-80`）。
+- **门禁**：`release-surface-audit.mjs` 的 `r13-partner-rail` 为条件检查（检出轮播才启用），校验 sticky + 实色底 + 首帧作者官网 + 公告条非 sticky + 数据源作者条目 `sponsored:false`；`--negative-test` 含脏样本。完整规范与实现样板见 `references/partner-rail-and-notice.md`。

@@ -3,6 +3,19 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.2.10 - 2026-12-24
+
+### Added / 新增
+
+- **R13 伙伴推荐轮播、公告条与作者官网首位规范**：`open-source-release-surface` 新增 `references/partner-rail-and-notice.md` 与 `templates/upgrade-prompt.md` v2.15 R13 专节——① 赞助商 / 伙伴推荐**允许进入**开源项目说明文档（README 伙伴区、文档站说明区）与**公告轮播条 / 公告页**，但推广须显式披露（`sponsored` / 文案明示）、不伪装成功能或公告事实、不占核心能力卡与正文；② 官网顶部层序**互换**：伙伴轮播 `#partner-rail` **置顶固定**（`position:sticky; top:var(--header-h); z-index:70`，必须有实色 `background-color:var(--bg)`），公告条 `#notice-bar` **不置顶**（`position:relative`，随页面滚走），禁止两条同时 sticky；③ **轮播第一帧固定是作者官网** `https://scale-os.hongmaple.top/`（`target="_blank"`、`sponsored:false`、无 `ref`/`utm`、`slot:0`），赞助商按固定顺序排其后、不按出价排序，末尾留「伙伴位开放中」招募帧；数据源 `data/sponsors.js` 与 HTML 首帧双向一致；④ 锚点滚动避让改为动态量 `stickyTopOffset()`（页头 + 轮播实测高 + 12），禁止写死 `-70/-80`；⑤ 交互细则：≥2 帧才轮播（**4.5 秒一帧**，用户 2026-12-24 反馈 6.5 秒太慢后定稿，用命名常量 `RAIL_INTERVAL_MS = 4500` 承载）、悬停 / 聚焦 / 切后台暂停、`prefers-reduced-motion: reduce` 走 `is-instant` 只关过渡仍照常 4.5 秒切帧（不得 `if (reduce) … return` 整条停住，用户实测报「没轮播」的根因之一）、可关闭、进赞助页自动隐藏、390px 无横向溢出、i18n 中英成对；⑥ 静态资源缓存戳：`index.html` 的 CSS / `data/*.js` / `js/*.js` 带 `?v=` 戳记、`_headers` 对 `/css/*` `/js/*` `/data/*` 先 `! Cache-Control` 摘除后设 `public, max-age=0, must-revalidate`（实测 zone 默认 Browser Cache TTL 4 小时仍会盖过 `_headers`，`curl` 仍返 14400，需 zone 设 Respect Existing Headers；真正兜底的是 `?v=` 戳记）；⑦ 收费口径：伙伴位合作**必须收费或利润分成**（不免费上车、不做免费友情链接），价格不公开、不能私自定价，只能联系作者本人一对一谈——`sponsor.desc` / `sponsor.applyDesc` 中英必须写明收费或利润分成并指向作者本人，禁止「不卖广告位 / 不收排版费」免费口径回流。
+- **审计脚本新增 `r13-partner-rail` 条件检查**：`release-surface-audit.mjs` 在检出 `#partner-rail` 或 `.partner-rail` 时校验 sticky + `top:var(--header-h)` + 非透明实色底、公告条非 sticky 且 `relative`、首帧作者官网外链、数据源作者条目 `sponsored:false` 且无联盟参数、脚本无写死页头偏移；`--negative-test` 扩至 **9 类**脏样本（新增轮播脏样本，并含修复后正向通过校验）；`evals/triggers.json` 补 2 条中英触发样本；规范同步钉住 4.5 秒节奏常量、悬停 / 切后台暂停规则、`is-instant` 降级与 `?v=` 缓存戳纪律（用户实测反馈 6.5 秒太慢、随后报「没轮播」定位到 reduce 停轮播 + 旧脚本缓存）。
+- `references/site-and-docs.md` 新增 §4.6（R13 摘要与门禁指引）；`SKILL.md` description / 五步执行流 / 参考表 / 硬边界同步 R13。
+- **插件包 README 求 Star 引导模块**：`packages/agent-skills/README.md` 与 `README.zh-CN.md` 由 `scripts/build-package-docs.mjs` 生成，顶部新增真实 Star 徽章（`img.shields.io/github/stars/hongmaple0820/skills` + 直达 `/stargazers`）与加粗号召，`## 社区` 前新增独立 `## ⭐ Star` 小节——加粗 CTA、三条值得 Star 的理由、「Star 后顺手三件事」（筛选 `good first issue` / 新开 Issue、Watch → Custom → Releases only 或 CHANGELOG、转发在线文档并查看 `#community` 自愿赞助），并明确「Star 免费，且不解锁任何功能」。`scripts/skills-health.mjs` 新增 `plugin-readme-star` 硬门禁并纳入 `--negative-test`（防止退化成文末弱引导）。
+
+### Changed / 变更
+
+- **技能升级**：`open-source-release-surface` 升至 `v1.5.5`（`templates/upgrade-prompt.md` 升至 **v2.15**）；`@hongmaple0820/maple-skills` 升至 `1.2.10`；官网技能目录、README / FAQ 与站点文案（`R1–R12` → `R1–R13`）同步。
+
 ## 1.2.9 - 2026-12-24
 
 ### Changed / 变更
