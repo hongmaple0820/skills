@@ -6,8 +6,7 @@
   <title>Maple Skills · 可执行工程技能库与双宿主治理插件</title>
   <meta name="description" content="零 npm 依赖的 agentskills.io/v1 工程技能库（10 个核心技能）：覆盖全流程开发、电脑控制与 E2E、反 MAST 多 Agent 编排、去 AI 味前端、企业级后端、全端统计运维、R1-R13 开源发布面与双托管自动部署。" />
   <link rel="icon" type="image/svg+xml" href="assets/maple-skills-icon.svg" />
-  <link rel="stylesheet" href="site.css?v=20261224a" />
-  <link rel="stylesheet" href="./assets/maple-portal-kit.css?v=20261225a" />
+  <link rel="stylesheet" href="site.css?v=20261226a" />
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">跳到主要内容</a>
@@ -30,6 +29,17 @@
         <a href="#faq" data-i18n="navFaq">FAQ</a>
         <a href="#guestbook" data-i18n="navGuestbook">留言板</a>
         <a href="#community" data-i18n="navCommunity">社区</a>
+        <div class="nav-more" id="masterNavMore">
+          <button id="masterNavBtn" class="nav-more-btn" type="button" aria-expanded="false" aria-controls="masterNavMenu" aria-haspopup="true">
+            <span data-i18n="navMasterGroup">主站</span>
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="masterNavMenu" class="nav-more-menu" hidden>
+            <a href="https://scale-os.hongmaple.top/ai-news" target="_blank" rel="noopener noreferrer" data-i18n="navMasterAiNews">AI 资讯 ↗</a>
+            <a href="https://scale-os.hongmaple.top/blog" target="_blank" rel="noopener noreferrer" data-i18n="navMasterBlog">博客 ↗</a>
+            <a href="https://scale-os.hongmaple.top/software" target="_blank" rel="noopener noreferrer" data-i18n="navMasterSoftware">软件推荐 ↗</a>
+          </div>
+        </div>
       </nav>
       <div class="header-actions">
         <button id="langToggle" class="icon-btn" type="button" aria-label="Switch language">EN</button>
@@ -38,6 +48,9 @@
       </div>
     </div>
   </header>
+
+  <div id="skillsPartnerRail" class="partner-rail" role="region" aria-label="主站与赞助伙伴轮播"></div>
+  <div id="skillsNoticeBar" class="local-notice" role="region" aria-label="Maple Skills 站内公告"></div>
 
   <main id="main">
     <section id="overview" class="hero">
@@ -519,11 +532,15 @@ node scripts/deploy-site.mjs --target both --dry-run</pre>
         </div>
       </div>
     
-    <div class="wrap" style="margin-top:18px;margin-bottom:8px;"><div id="mpk-community-qr-slot"></div></div>
-  </section>
+        <div id="skillsCommunityQr" class="fed-qr-wrap"></div>
+      </div>
+    </section>
+
+    <section id="sponsors" class="section section-alt fed-section" aria-labelledby="skillsSponsorsTitle"></section>
+    <section id="worksMatrix" class="section fed-section" aria-labelledby="skillsWorksTitle"></section>
+    <section id="friends" class="section section-alt fed-section" aria-labelledby="skillsFriendsTitle"></section>
   </main>
 
-  <div id="mpk-works-slot"></div>
   <footer class="site-footer">
     <div class="container">
       <div class="footer-inner">
@@ -536,6 +553,11 @@ node scripts/deploy-site.mjs --target both --dry-run</pre>
           <a href="#faq" data-i18n="navFaq">FAQ</a>
           <a href="#guestbook" data-i18n="navGuestbook">留言板</a>
           <a href="#community" data-i18n="navCommunity">社区</a>
+          <a href="#sponsors" data-i18n="navSponsors">赞助商</a>
+          <a href="#friends" data-i18n="navFriends">友链</a>
+          <a href="https://scale-os.hongmaple.top/ai-news" target="_blank" rel="noopener noreferrer" data-i18n="navMasterAiNews">AI 资讯 ↗</a>
+          <a href="https://scale-os.hongmaple.top/blog" target="_blank" rel="noopener noreferrer" data-i18n="navMasterBlog">博客 ↗</a>
+          <a href="https://scale-os.hongmaple.top/software" target="_blank" rel="noopener noreferrer" data-i18n="navMasterSoftware">软件推荐 ↗</a>
           <a href="https://scale-os.hongmaple.top/" target="_blank" rel="noopener" data-i18n="footerAuthorSite">作者官网</a>
           <a href="https://github.com/hongmaple0820/skills" target="_blank" rel="noopener">GitHub</a>
         </div>
@@ -589,9 +611,9 @@ node scripts/deploy-site.mjs --target both --dry-run</pre>
 
   <script src="releases.js?v=20261222a"></script>
   <script src="docs-manifest.js?v=20261222a"></script>
-  <script src="site.js?v=20261224b"></script>
-  <script src="./assets/maple-portal-fallback.js?v=20261225a"></script>
-  <script src="./assets/maple-portal-kit.js?v=20261225a"></script>
-  <script>if(window.MaplePortalKit){window.MaplePortalKit.init({"siteId":"maple-skills","siteName":"Maple Skills","headerSelector":".site-header","enableRail":true,"isSponsorPage":false,"enableNotice":true,"enableWorks":true,"worksTarget":"#mpk-works-slot","qrTarget":"#mpk-community-qr-slot","localWechatQr":"./assets/wechat-group-qr.webp","localZsxqQr":"./assets/knowledge-planet-poster.webp","legacySelectorsToHide":[],"aboutGuide":{"href":"#community","name":"Maple Skills · 关于与社区","nameEn":"Maple Skills · About & Community","copy":"查看技能库说明、开源双轨协议、微信交流群与知识星球「枫琳 Agent 社群」","copyEn":"Skills catalog, dual-track license, WeChat group & Knowledge Planet","cta":"关于与社区","ctaEn":"Community"},"sponsorGuide":{"href":"https://scale-os.hongmaple.top/sponsors","name":"赞助商与伙伴席位","nameEn":"Sponsor & Partner Slot","copy":"付费或分成合作 · 面向优质 AI 与开发者工具开放，联系作者本人对接","copyEn":"Paid or revenue-share placement for AI & developer tools","cta":"前往赞助页","ctaEn":"Sponsors"}});}</script>
+  <script src="site.js?v=20261226a"></script>
+  <script src="./assets/maple-portal-fallback.js?v=20261226a"></script>
+  <script src="./assets/maple-data-client.js?v=20261226a"></script>
+  <script src="portal-federation.js?v=20261226a"></script>
 </body>
 </html>

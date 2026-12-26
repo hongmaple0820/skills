@@ -474,5 +474,126 @@ body.doc-open { overflow: hidden; }
   .quick-jump-btn { transition: none; }
 }
 @media print {
-  .quick-jump { display: none; }
+  .quick-jump, .partner-rail, .local-notice { display: none; }
+}
+
+/* ── Native Engineering-Manual Portal Federation (Data-Only Master SSOT) ─── */
+.nav-more { position: relative; display: inline-flex; align-items: center; }
+.nav-more-btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0;
+  background: transparent; color: var(--ink-soft); font: inherit; cursor: pointer;
+}
+.nav-more-btn:hover, .nav-more-btn[aria-expanded="true"] { color: var(--accent); }
+.nav-more-menu {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 80; min-width: 164px;
+  padding: 6px; background: var(--paper); border: 1px solid var(--line);
+  box-shadow: var(--shadow); display: grid; gap: 2px;
+}
+.nav-more-menu[hidden] { display: none; }
+.nav-more-menu a {
+  display: block; padding: 7px 10px; font-size: 0.84rem; color: var(--ink);
+  text-decoration: none; white-space: nowrap;
+}
+.nav-more-menu a:hover { background: var(--paper-2); color: var(--accent); }
+
+/* Pinned Sponsor Carousel (sticky below .site-header, opaque paper surface) */
+.partner-rail {
+  position: sticky; top: 62px; z-index: 44; background: var(--paper-2);
+  border-bottom: 1px solid var(--line); color: var(--ink); font-size: 0.84rem;
+}
+.partner-rail[hidden] { display: none; }
+.pr-inner { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 5px 0; }
+.pr-tag {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft);
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em;
+}
+.pr-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.pr-nav, .pr-close {
+  flex: none; width: 24px; height: 24px; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink-soft); display: inline-grid; place-items: center; cursor: pointer; font-size: 14px; line-height: 1;
+}
+.pr-nav:hover, .pr-close:hover { border-color: var(--accent); color: var(--accent); }
+.pr-viewport { position: relative; flex: 1 1 auto; min-width: 0; height: 28px; overflow: hidden; }
+.pr-slide {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 9px;
+  text-decoration: none; color: var(--ink); opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+}
+.pr-slide.is-active { opacity: 1; pointer-events: auto; }
+.partner-rail.is-instant .pr-slide { transition: none; }
+.pr-badge {
+  flex: none; padding: 1px 6px; border: 1px solid var(--line); background: var(--paper);
+  font-family: var(--mono); font-size: 0.7rem; color: var(--ink-soft);
+}
+.pr-badge.is-author { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.pr-name { flex: none; font-family: var(--serif); font-weight: 700; color: var(--ink); white-space: nowrap; }
+.pr-copy { flex: 1 1 auto; min-width: 0; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-cta {
+  flex: none; padding: 2px 8px; border: 1px solid var(--accent); color: var(--accent);
+  font-family: var(--mono); font-size: 0.72rem; white-space: nowrap;
+}
+.pr-slide:hover .pr-cta { background: var(--accent); color: var(--accent-ink); }
+
+/* Local Non-Sticky Rotating Notice Bar (Maple Skills own releases/notices) */
+.local-notice {
+  position: relative; background: var(--paper); border-bottom: 1px dashed var(--line); font-size: 0.82rem;
+}
+.local-notice[hidden] { display: none; }
+.ln-inner { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 5px 0; }
+.ln-pill {
+  flex: none; font-family: var(--mono); font-size: 0.7rem; padding: 1px 7px;
+  border: 1px solid var(--warn); color: var(--warn);
+}
+.ln-viewport { flex: 1 1 auto; min-width: 0; }
+.ln-slide { display: none; align-items: center; gap: 8px; color: var(--ink-soft); text-decoration: none; }
+.ln-slide.is-active { display: flex; }
+.ln-slide:hover { color: var(--accent); }
+.ln-tag { flex: none; font-family: var(--mono); font-size: 0.72rem; color: var(--accent); font-weight: 700; }
+.ln-text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ln-ctrl {
+  flex: none; width: 22px; height: 22px; border: 1px solid var(--line); background: var(--paper-2);
+  color: var(--ink-soft); cursor: pointer; display: inline-grid; place-items: center; font-size: 13px;
+}
+.ln-ctrl:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Sponsors, Works Matrix, Friends & Community Dual QR (Paper/Ink Field Manual) */
+.fed-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.fed-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.fed-tab {
+  padding: 5px 12px; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink-soft); font-family: var(--mono); font-size: 0.78rem; cursor: pointer;
+}
+.fed-tab.is-active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.fed-sponsor-grid, .fed-works-grid, .fed-friends-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px;
+}
+.fed-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 18px;
+  border: 1px solid var(--line); background: var(--paper);
+}
+.fed-card.is-current { border-color: var(--accent); }
+.fed-card-shot { aspect-ratio: 16 / 10; margin: -18px -18px 4px; border-bottom: 1px solid var(--line); overflow: hidden; background: var(--paper-2); }
+.fed-card-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fed-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fed-badge {
+  font-family: var(--mono); font-size: 0.72rem; padding: 2px 7px; border: 1px solid var(--line);
+  background: var(--paper-2); color: var(--ink-soft);
+}
+.fed-badge.is-accent { border-color: var(--accent); color: var(--accent); }
+.fed-card h3 { margin: 0; font-family: var(--serif); font-size: 1.08rem; }
+.fed-card p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; flex: 1; }
+.fed-card-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--line); }
+.fed-disclosure { margin-top: 14px; font-family: var(--mono); font-size: 0.75rem; color: var(--ink-faint); }
+.fed-qr-wrap { margin-top: 20px; }
+.fed-qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.fed-qr-item {
+  display: flex; align-items: center; gap: 14px; padding: 14px;
+  border: 1px solid var(--line); background: var(--paper);
+}
+.fed-qr-item img { width: 92px; height: 92px; object-fit: contain; background: #fff; padding: 4px; border: 1px solid var(--line); flex: none; }
+.fed-qr-item strong { display: block; font-family: var(--serif); font-size: 0.96rem; margin-bottom: 4px; }
+.fed-qr-item small { display: block; font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
+@media (max-width: 760px) {
+  .pr-tag, .pr-cta { display: none; }
+  .pr-inner { gap: 6px; }
 }
