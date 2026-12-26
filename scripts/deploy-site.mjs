@@ -260,6 +260,18 @@ async function main() {
   const steps = [];
   const tools = [];
 
+  if (!opts.dryRun) {
+    const syncScript = path.join(REPO_ROOT, 'scripts', 'sync-master-bundle.mjs');
+    if (fs.existsSync(syncScript)) {
+      try {
+        runCmd(process.execPath, [syncScript, '--data-dir=./site/assets', '--qr-dir=./site/assets']);
+        steps.push('[master-sync] 已同步主站最新赞助/作品/友链与三张二维码到 site/assets/');
+      } catch (err) {
+        console.warn('[deploy-site] master sync failed; continuing with bundled fallback:', err?.message || err);
+      }
+    }
+  }
+
   if (opts.target === 'cloudflare' || opts.target === 'both') {
     tools.push(await executeCloudflareTarget(opts, steps));
   }

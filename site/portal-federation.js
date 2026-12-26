@@ -1,6 +1,7 @@
-/* Maple Skills — Native Engineering-Manual Portal Federation (Pure Data Layer v2)
- * Consumes ONLY Master SCALE OS data (Sponsors, Works Matrix, Friends).
- * Announcements are 100% Maple Skills local (from MAPLE_SKILLS_RELEASES).
+/* Maple Skills — Native Engineering-Manual Portal Federation (Pure Data Layer v2.1)
+ * - Unified Carousel Standard: Left/Right Arrows + <=5 Sliding Window Dots + Centered Text + Session Temp Dismiss
+ * - Consumes ONLY Master SCALE OS data (Sponsors, Works Matrix, Friends, 3 Community QRs).
+ * - Announcements are 100% Maple Skills local (from MAPLE_SKILLS_RELEASES).
  */
 (function () {
   'use strict';
@@ -8,6 +9,7 @@
   var MASTER_ORIGIN = 'https://scale-os.hongmaple.top';
   var RAIL_INTERVAL_MS = 4500;
   var NOTICE_INTERVAL_MS = 5500;
+  var MAX_DOTS = 5;
 
   function getLang() {
     var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
@@ -18,6 +20,30 @@
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function computeDots(mdc, active, total) {
+    if (mdc && typeof mdc.computePaginationWindow === 'function') {
+      return mdc.computePaginationWindow(active, total, MAX_DOTS);
+    }
+    var count = Math.min(total, MAX_DOTS);
+    var start = Math.max(0, active - Math.floor(count / 2));
+    if (start + count > total) start = Math.max(0, total - count);
+    var indices = [];
+    for (var i = 0; i < count; i++) indices.push(start + i);
+    return { indices: indices, hasPrevWindow: start > 0, hasNextWindow: start + count < total };
+  }
+
+  function renderDotsHtml(mdc, active, total, labels, attrName, wrapCls, dotCls) {
+    if (total < 2) return '';
+    var win = computeDots(mdc, active, total);
+    return '<div class="' + wrapCls + '" role="tablist">' +
+      win.indices.map(function (dotIdx, pos) {
+        var isEdge = (pos === 0 && win.hasPrevWindow) || (pos === win.indices.length - 1 && win.hasNextWindow);
+        var cls = dotCls + (dotIdx === active ? ' is-active' : '') + (isEdge ? ' is-edge' : '');
+        return '<button type="button" class="' + cls + '" ' + attrName + '="' + dotIdx + '" role="tab" aria-selected="' + String(dotIdx === active) + '" aria-label="' + esc(labels[dotIdx] || ('Slide ' + (dotIdx + 1))) + '"></button>';
+      }).join('') +
+    '</div>';
   }
 
   function initMasterDropdown() {
@@ -58,24 +84,70 @@
     applyMotion();
     if (motionQ && motionQ.addEventListener) motionQ.addEventListener('change', applyMotion);
 
-    var slides = [];
+    var builtSlides = [];
     var idx = 0;
     var timer = null;
     var lastData = null;
 
     var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
-    var paint = function (n) {
-      slides.forEach(function (el, k) { el.classList.toggle('is-active', k === n); });
+    var paint = function () {
+      if (!builtSlides.length || rail.hidden) return;
+      if (idx < 0 || idx >= builtSlides.length) idx = 0;
+      var isEn = getLang() === 'en';
+      var labels = builtSlides.map(function (s) { return s.name; });
+
+      rail.innerHTML =
+        '<div class="container pr-inner">' +
+          '<div class="pr-side">' +
+            '<span class="pr-tag">' + (isEn ? 'PARTNER' : '主站与伙伴') + '</span>' +
+            (builtSlides.length > 1 ? '<button type="button" class="pr-nav" data-pr-prev aria-label="' + (isEn ? 'Previous' : '上一条') + '">&#8249;</button>' : '') +
+          '</div>' +
+          '<div class="pr-viewport">' +
+            builtSlides.map(function (item, k) {
+              var ext = item.external ? (' target="_blank" rel="' + (item.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer') + '"') : '';
+              var badgeCls = item.kind === 'author' ? 'pr-badge is-author' : 'pr-badge';
+              return '<a class="pr-slide' + (k === idx ? ' is-active' : '') + '" href="' + esc(item.href) + '"' + ext + '>' +
+                '<span class="' + badgeCls + '">' + esc(item.badge) + '</span>' +
+                '<span class="pr-name">' + esc(item.name) + '</span>' +
+                '<span class="pr-copy">' + esc(item.copy) + '</span>' +
+                '<span class="pr-cta">' + esc(item.cta) + ' ↗</span>' +
+              '</a>';
+            }).join('') +
+          '</div>' +
+          '<div class="pr-side">' +
+            renderDotsHtml(mdc, idx, builtSlides.length, labels, 'data-pr-dot', 'pr-dots', 'pr-dot') +
+            (builtSlides.length > 1 ? '<button type="button" class="pr-nav" data-pr-next aria-label="' + (isEn ? 'Next' : '下一条') + '">&#8250;</button>' : '') +
+            '<button type="button" class="pr-close" data-pr-close aria-label="' + (isEn ? 'Close' : '关闭') + '">×</button>' +
+          '</div>' +
+        '</div>';
+
+      var pBtn = rail.querySelector('[data-pr-prev]');
+      var nBtn = rail.querySelector('[data-pr-next]');
+      var cBtn = rail.querySelector('[data-pr-close]');
+      if (pBtn) pBtn.addEventListener('click', function () { step(-1); });
+      if (nBtn) nBtn.addEventListener('click', function () { step(1); });
+      if (cBtn) cBtn.addEventListener('click', function () {
+        stop();
+        rail.hidden = true;
+        try { sessionStorage.setItem('skills:rail:closed', '1'); } catch (_) {}
+      });
+      rail.querySelectorAll('[data-pr-dot]').forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var next = Number(dot.getAttribute('data-pr-dot'));
+          if (Number.isFinite(next)) { idx = next; paint(); start(); }
+        });
+      });
     };
+
     var start = function () {
       stop();
-      if (slides.length < 2) return;
-      timer = setInterval(function () { idx = (idx + 1) % slides.length; paint(idx); }, RAIL_INTERVAL_MS);
+      if (builtSlides.length < 2 || rail.hidden || document.hidden) return;
+      timer = setInterval(function () { idx = (idx + 1) % builtSlides.length; paint(); }, RAIL_INTERVAL_MS);
     };
     var step = function (d) {
-      if (slides.length < 2) return;
-      idx = (idx + d + slides.length) % slides.length;
-      paint(idx);
+      if (builtSlides.length < 2) return;
+      idx = (idx + d + builtSlides.length) % builtSlides.length;
+      paint();
       start();
     };
 
@@ -83,8 +155,7 @@
       if (!payload) return;
       lastData = payload;
       var lang = getLang();
-      var isEn = lang === 'en';
-      var built = mdc.buildSubsiteRailSlides(payload, {
+      builtSlides = mdc.buildSubsiteRailSlides(payload, {
         siteId: 'maple-skills',
         siteName: 'Maple Skills',
         lang: lang,
@@ -106,72 +177,52 @@
           cta: '查看赞助区',
           ctaEn: 'Sponsors',
         },
-      });
-      if (!built || !built.length) return;
-
-      rail.innerHTML =
-        '<div class="container pr-inner">' +
-          '<span class="pr-tag">' + (isEn ? 'PARTNER' : '主站与伙伴') + '</span>' +
-          '<button type="button" class="pr-nav" data-pr-prev aria-label="' + (isEn ? 'Previous' : '上一条') + '">&#8249;</button>' +
-          '<div class="pr-viewport">' +
-            built.map(function (item, k) {
-              var ext = item.external ? (' target="_blank" rel="' + (item.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer') + '"') : '';
-              var badgeCls = item.kind === 'author' ? 'pr-badge is-author' : 'pr-badge';
-              return '<a class="pr-slide' + (k === 0 ? ' is-active' : '') + '" href="' + esc(item.href) + '"' + ext + '>' +
-                '<span class="' + badgeCls + '">' + esc(item.badge) + '</span>' +
-                '<span class="pr-name">' + esc(item.name) + '</span>' +
-                '<span class="pr-copy">' + esc(item.copy) + '</span>' +
-                '<span class="pr-cta">' + esc(item.cta) + ' ↗</span>' +
-              '</a>';
-            }).join('') +
-          '</div>' +
-          '<button type="button" class="pr-nav" data-pr-next aria-label="' + (isEn ? 'Next' : '下一条') + '">&#8250;</button>' +
-          '<button type="button" class="pr-close" data-pr-close aria-label="' + (isEn ? 'Close' : '关闭') + '">×</button>' +
-        '</div>';
-
-      slides = Array.prototype.slice.call(rail.querySelectorAll('.pr-slide'));
+      }) || [];
+      if (!builtSlides.length) return;
       idx = 0;
-      paint(0);
+      paint();
       start();
-
-      var pBtn = rail.querySelector('[data-pr-prev]');
-      var nBtn = rail.querySelector('[data-pr-next]');
-      var cBtn = rail.querySelector('[data-pr-close]');
-      if (pBtn) pBtn.addEventListener('click', function () { step(-1); });
-      if (nBtn) nBtn.addEventListener('click', function () { step(1); });
-      if (cBtn) cBtn.addEventListener('click', function () {
-        stop();
-        rail.hidden = true;
-        try { sessionStorage.setItem('skills:rail:closed', '1'); } catch (_) {}
-      });
     };
 
     rail.addEventListener('pointerenter', stop);
     rail.addEventListener('pointerleave', start);
     rail.addEventListener('focusin', stop);
     rail.addEventListener('focusout', start);
+    rail.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+    var touchX = null;
+    rail.addEventListener('touchstart', function (e) { touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+    rail.addEventListener('touchend', function (e) {
+      if (touchX == null) return;
+      var dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : touchX) - touchX;
+      touchX = null;
+      if (Math.abs(dx) >= 36) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
 
     return { render: render, rerender: function () { if (lastData) render(lastData); } };
   }
 
-  function mountLocalNotice() {
+  function mountLocalNotice(mdc) {
     var host = document.getElementById('skillsNoticeBar');
     if (!host) return null;
     try { if (sessionStorage.getItem('skills:notice:closed') === '1') { host.hidden = true; return null; } } catch (_) {}
 
     var timer = null;
+    var idx = 0;
+    var items = [];
     var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
 
-    var render = function () {
-      stop();
+    var buildItems = function () {
       var isEn = getLang() === 'en';
       var rel = window.MAPLE_SKILLS_RELEASES || {};
       var ver = rel.current || '1.3.0';
       var latest = Array.isArray(rel.changelog) && rel.changelog[0] ? rel.changelog[0] : null;
       var latestSummary = latest && (isEn ? latest.en && latest.en.summary : latest.zh && latest.zh.summary);
 
-      var items = [
+      var list = [
         {
           tag: 'v' + ver,
           text: latestSummary || (isEn ? 'Maple Skills v' + ver + ' released: 10 zero-dep executable engineering skills.' : 'Maple Skills v' + ver + ' 已发布：10 项零依赖可执行工程技能，双宿主即装即验。'),
@@ -188,44 +239,104 @@
           href: '#community',
         },
       ];
+      var rmNow = rel.roadmap && Array.isArray(rel.roadmap.now) ? rel.roadmap.now : [];
+      for (var i = 0; i < rmNow.length && list.length < 6; i++) {
+        var r = rmNow[i];
+        var loc = isEn ? r.en : r.zh;
+        if (loc && loc.title) {
+          list.push({
+            tag: isEn ? 'ROADMAP' : '路线图',
+            text: loc.title + (loc.desc ? (' — ' + loc.desc) : ''),
+            href: '#roadmap',
+          });
+        }
+      }
+      return list;
+    };
+
+    var paint = function () {
+      if (!items.length || host.hidden) return;
+      if (idx < 0 || idx >= items.length) idx = 0;
+      var isEn = getLang() === 'en';
+      var labels = items.map(function (it) { return it.tag; });
 
       host.innerHTML =
         '<div class="container ln-inner">' +
-          '<span class="ln-pill">' + (isEn ? 'NOTICE' : '站内公告') + '</span>' +
+          '<div class="ln-side">' +
+            '<span class="ln-pill">' + (isEn ? 'NOTICE' : '站内公告') + '</span>' +
+            (items.length > 1 ? '<button type="button" class="ln-ctrl" data-ln-prev aria-label="' + (isEn ? 'Previous notice' : '上一条公告') + '">&#8249;</button>' : '') +
+          '</div>' +
           '<div class="ln-viewport" role="status" aria-live="polite">' +
             items.map(function (it, k) {
-              return '<a class="ln-slide' + (k === 0 ? ' is-active' : '') + '" href="' + esc(it.href) + '">' +
+              return '<a class="ln-slide' + (k === idx ? ' is-active' : '') + '" href="' + esc(it.href) + '">' +
                 '<span class="ln-tag">[' + esc(it.tag) + ']</span>' +
                 '<span class="ln-text">' + esc(it.text) + '</span>' +
               '</a>';
             }).join('') +
           '</div>' +
-          '<button type="button" class="ln-ctrl" data-ln-prev aria-label="' + (isEn ? 'Previous notice' : '上一条公告') + '">&#8249;</button>' +
-          '<button type="button" class="ln-ctrl" data-ln-next aria-label="' + (isEn ? 'Next notice' : '下一条公告') + '">&#8250;</button>' +
-          '<button type="button" class="ln-ctrl" data-ln-close aria-label="' + (isEn ? 'Dismiss notice' : '收起公告') + '">×</button>' +
+          '<div class="ln-side">' +
+            renderDotsHtml(mdc, idx, items.length, labels, 'data-ln-dot', 'ln-dots', 'ln-dot') +
+            (items.length > 1 ? '<button type="button" class="ln-ctrl" data-ln-next aria-label="' + (isEn ? 'Next notice' : '下一条公告') + '">&#8250;</button>' : '') +
+            '<button type="button" class="ln-ctrl" data-ln-close aria-label="' + (isEn ? 'Dismiss notice' : '收起公告') + '">×</button>' +
+          '</div>' +
         '</div>';
 
-      var slides = Array.prototype.slice.call(host.querySelectorAll('.ln-slide'));
-      var idx = 0;
-      var paint = function (n) { slides.forEach(function (s, k) { s.classList.toggle('is-active', k === n); }); };
-      var start = function () {
-        stop();
-        if (slides.length > 1) {
-          timer = setInterval(function () { idx = (idx + 1) % slides.length; paint(idx); }, NOTICE_INTERVAL_MS);
-        }
-      };
-      var step = function (d) { idx = (idx + d + slides.length) % slides.length; paint(idx); start(); };
-      host.querySelector('[data-ln-prev]').addEventListener('click', function () { step(-1); });
-      host.querySelector('[data-ln-next]').addEventListener('click', function () { step(1); });
-      host.querySelector('[data-ln-close]').addEventListener('click', function () {
+      var pBtn = host.querySelector('[data-ln-prev]');
+      var nBtn = host.querySelector('[data-ln-next]');
+      var cBtn = host.querySelector('[data-ln-close]');
+      if (pBtn) pBtn.addEventListener('click', function () { step(-1); });
+      if (nBtn) nBtn.addEventListener('click', function () { step(1); });
+      if (cBtn) cBtn.addEventListener('click', function () {
         stop();
         host.hidden = true;
         try { sessionStorage.setItem('skills:notice:closed', '1'); } catch (_) {}
       });
-      host.onpointerenter = stop;
-      host.onpointerleave = start;
+      host.querySelectorAll('[data-ln-dot]').forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var next = Number(dot.getAttribute('data-ln-dot'));
+          if (Number.isFinite(next)) { idx = next; paint(); start(); }
+        });
+      });
+    };
+
+    var start = function () {
+      stop();
+      if (items.length > 1 && !host.hidden && !document.hidden) {
+        timer = setInterval(function () { idx = (idx + 1) % items.length; paint(); }, NOTICE_INTERVAL_MS);
+      }
+    };
+    var step = function (d) {
+      if (items.length < 2) return;
+      idx = (idx + d + items.length) % items.length;
+      paint();
       start();
     };
+
+    var render = function () {
+      stop();
+      items = buildItems();
+      idx = 0;
+      paint();
+      start();
+    };
+
+    host.addEventListener('pointerenter', stop);
+    host.addEventListener('pointerleave', start);
+    host.addEventListener('focusin', stop);
+    host.addEventListener('focusout', start);
+    host.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+    var touchX = null;
+    host.addEventListener('touchstart', function (e) { touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+    host.addEventListener('touchend', function (e) {
+      if (touchX == null) return;
+      var dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : touchX) - touchX;
+      touchX = null;
+      if (Math.abs(dx) >= 36) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
 
     render();
     return { rerender: render };
@@ -269,13 +380,21 @@
   }
 
   function renderCommunityQr(mdc, payload) {
-    var host = document.getElementById('skillsCommunityQr');
-    if (!host || !payload) return;
-    var isEn = getLang() === 'en';
     var qr = mdc.resolveCommunityQrUrls(payload, {
       localWechatQr: './assets/wechat-group-qr.webp',
       localZsxqQr: './assets/knowledge-planet-poster.webp',
+      localWechatPublicQr: './assets/wechat-public-qr.jpg',
     });
+
+    // Enhance existing Official Account QR image in #community to load Master-first with fallback
+    document.querySelectorAll('img[src*="wechat-mp.png"]').forEach(function (img) {
+      var chain = qr.wechatPublic.concat(['assets/wechat-mp.png']);
+      mdc.bindResilientImg(img, chain);
+    });
+
+    var host = document.getElementById('skillsCommunityQr');
+    if (!host || !payload) return;
+    var isEn = getLang() === 'en';
     host.innerHTML =
       '<div class="fed-qr-grid">' +
         '<div class="fed-qr-item">' +
@@ -286,9 +405,14 @@
           '<img id="skillsFedZsxqQr" alt="' + (isEn ? 'Knowledge Planet QR' : '知识星球「枫琳 Agent 社群」二维码') + '" width="92" height="92" decoding="async" />' +
           '<div><strong>' + (isEn ? 'Knowledge Planet · Fenglin' : '知识星球 · 枫琳 Agent 社群') + '</strong><small>' + (isEn ? 'Deep-dive agent architecture & source discussions' : '夏韵鸿峰 · 深度工程实战与源码交流') + '</small></div>' +
         '</div>' +
+        '<div class="fed-qr-item">' +
+          '<img id="skillsFedPubQr" alt="' + (isEn ? 'WeChat Official Account QR' : '微信公众号「鸿枫技术栈」二维码') + '" width="92" height="92" decoding="async" />' +
+          '<div><strong>' + (isEn ? 'WeChat Official · Hongfeng' : '微信公众号 · 鸿枫技术栈') + '</strong><small>' + (isEn ? 'Synced live with master · engineering field notes & releases' : '主站统一同步 · 获取工程治理文章与版本更新') + '</small></div>' +
+        '</div>' +
       '</div>';
     mdc.bindResilientImg(document.getElementById('skillsFedWxQr'), qr.wechat);
     mdc.bindResilientImg(document.getElementById('skillsFedZsxqQr'), qr.zsxq);
+    mdc.bindResilientImg(document.getElementById('skillsFedPubQr'), qr.wechatPublic);
   }
 
   function createWorksRenderer(mdc) {
@@ -401,8 +525,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initMasterDropdown();
-    var noticeApi = mountLocalNotice();
     var mdc = window.MapleDataClient;
+    var noticeApi = mountLocalNotice(mdc);
     if (!mdc) return;
 
     var railApi = mountPartnerRail(mdc);

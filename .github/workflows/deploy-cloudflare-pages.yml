@@ -55,6 +55,17 @@ jobs:
           echo "Resolved Pages subdomain: ${subdomain}"
           echo "subdomain=${subdomain}" >> "$GITHUB_OUTPUT"
 
+      - name: Setup Node.js
+        if: steps.cf_check.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync Master SSOT (Sponsors, Works, Friends & 3 QRs)
+        if: steps.cf_check.outputs.ready == 'true'
+        continue-on-error: true
+        run: node scripts/sync-master-bundle.mjs --data-dir=./site/assets --qr-dir=./site/assets
+
       - name: Deploy to Cloudflare Pages
         if: steps.cf_check.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
