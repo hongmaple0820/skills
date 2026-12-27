@@ -74,3 +74,26 @@
   2. `_headers` 给 `/css/*`、`/js/*`、`/data/*` 写 `! Cache-Control` **再**写 `Cache-Control: public, max-age=0, must-revalidate`（`deploy-cf-pages.mjs` 与 `publish-manifest.mjs` 两个生成器都要一致；`!` 摘除仍建议保留，免得与其它规则同名拼接）。**注意实测坑（2026-12-24）**：自定义域名所在 Cloudflare zone 的默认 Browser Cache TTL 是 4 小时，会盖过 `_headers` 写的 Cache-Control——`curl -sSI /js/app.js?v=…` 仍返回 `public, max-age=14400, must-revalidate`。要真的降到 0，得在 zone 的 Caching → Configuration 把 Browser Cache TTL 设为 **Respect Existing Headers**（或配 Cache Rules）；但**最可靠的保证是 `?v=` 戳记**：新 URL 必是新请求，不依赖 zone 设置。所以两条都要做，别只靠 `_headers`。
 - 门禁校验：`index.html` 必须含 `js/app.js?v=` 与 `css/style.css?v=`；负向测试去掉戳记要失败。
 - 线上排查顺序：① `curl -sSI https://<域名>/js/app.js?v=<戳记>` 看是否 200 且内容哈希等于本地（`Cache-Control` 若仍是 `max-age=14400`，是 zone 默认 Browser Cache TTL 所致，优先核对 HTML 的 `?v=` 是否已更新）；② 比对线上与本地文件 SHA-256；③ headless 分别用 `reducedMotion: 'reduce' | 'no-preference'` 观测首帧与 5 秒后的 `is-active` 索引（`reduce` 下 rail 应带 `is-instant` 且照样换帧）。
+
+
+## 7. 主站纯数据联邦（`MapleDataClient v2.2.0`）、0ms 秒显三码热更新与非激活帧防叠压
+
+当作者生态存在「1 个主站（SSOT）+ N 个独立风格子站」矩阵时，子站严禁从主站拉取统一 UI/CSS 破坏自身品牌感，而应采用 **纯数据联邦 + 单副本自同步 + 本地 0ms 秒显热更新**：
+
+1. **职责边界（纯数据层，零 UI 注入）**：
+   - **主站（SSOT）**：公开提供只读 CORS JSON/二进制接口——`/api/sponsors?surface=subsite`（`slot: 0` 永驻主站官网、`sponsored: false`）、`/api/works`（作品矩阵）、`/api/friends`（友链）、`/api/assets/{wechat-group-qr,knowledge-planet-qr,wechat-public-qr,wechat-id-qr}`（全站二维码单一源，响应头带 `Access-Control-Allow-Origin: *`、`ETag` 与边缘 SWR 缓存 `public, max-age=300, s-maxage=3600, stale-while-revalidate=86400`）。
+   - **子站**：各自用原生视觉体系渲染赞助商、作品矩阵与友链，并**完全独立维护本站公告**（主站永不导出公告）。
+   - **统一 `<=5` 滑动圆点窗口**：通过 `MapleDataClient.computePaginationWindow(activeIndex, total, 5)` 将长公告/多轮播圆点硬封顶在 5 个以内，边缘点缩小提示可滑动。
+2. **0ms 本地秒显 + 后台主站热替换（彻底消灭 6 秒边缘冷启动白框）**：
+   - **反模式**：直接把远程主站 `/api/assets/*` URL 赋给 `<img>` 初始 `src`——若主站边缘函数冷启动耗时 5–6 秒，子站首屏二维码会长时间显示空白或裂图。
+   - **标准正例（`MapleDataClient v2.2.0` `bindResilientImg` / `bindInstantQrImg`）**：
+     - 发版前各子站通过 `scripts/sync-master-bundle.mjs` 非阻塞拉取主站最新 JSON 快照与 3 张二维码，单副本原地覆盖至本仓静态目录；
+     - 浏览器渲染时，若回退链含本地备份路径，**0ms 直接渲染随包同步的本地二维码**（标记 `data-mpk-qr-source="local-instant"` 并同步 `data-zoom-src` / `[data-zoom]`）；
+     - 后台通过离屏 `new Image()` 静默探测主站 `/api/assets/*`（12s 超时 + 令牌防并发竞态），仅在成功解码且 `naturalWidth > 0` 后无缝热替换 `img.src` 与灯箱大图地址（标记 `master-live`）；
+     - 本地备份自身损坏时自动回退远程链，纯远程链保持顺序回退。
+3. **非激活轮播帧彻底隔离（杜绝盒模型重叠与触摸穿透）**：
+   - 绝对定位叠放的 `.pr-slide` / `.car-slide` 除 `opacity: 0; pointer-events: none;` 外，**必须补充 `visibility: hidden;`**，且在渲染与切换时同步写入 **`aria-hidden="true" tabindex="-1"`**（仅激活帧 `aria-hidden="false" tabIndex = 0`）。
+   - 严禁在遍历 DOM 集合时把 `$$()` 误写成单元素 `$()`，避免 `$(...).forEach is not a function` 阻断圆点切换与二维码热替换。
+4. **独立子站各自发版自同步流水线**：
+   - 每个子站在 `package.json` 的 `prebuild` 与 `scripts/deploy-site.mjs` / CI 工作流中接入 `sync-master-bundle.mjs`（主站异常或断网时告警并保留本地兜底，绝不阻断发版）；
+   - `wrangler pages deploy` 传 `--commit-dirty=true` 消除前置同步刷新时间戳引发的无害脏树告警，并锁定稳定 Wrangler 版本（如 `wrangler@4.160.0`）。

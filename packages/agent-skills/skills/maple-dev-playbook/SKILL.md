@@ -1,11 +1,11 @@
 ---
 name: maple-dev-playbook
-description: End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。
+description: End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, multi-repo federated single-copy sync, idempotent Cloudflare Pages domain binding (8000018) and Wrangler --commit-dirty deployment, dual-channel releases, telemetry, temporary residue cleanup, and 360px/HTTP 200 delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-repo or multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、多站联邦单副本自同步、Cloudflare 幂等部署发版、Windows 跨平台构建、数据统计、临时脚本清理与上线前巡检。
 license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "2.5.0"
+  version: "2.6.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -33,13 +33,15 @@ metadata:
 | 查全部项目根目录、权威文档索引、作者与社区唯一常量 | `references/project-catalog.md` |
 | 外部项目/论文/文章三层调研、素材许可分层、多供应商容错、产品 4 步收敛与方案 5 件套权衡 | `references/sourcing-and-architecture.md` |
 | 跨语言与多栈规范（TS/UTS/Rust/Java/Vue/uni-app x）、Windows/GPU 工程防坑、i18n 键树门禁、多 Agent 分工与临时产物治理 | `references/engineering-standards.md` |
-| 共享内核多端构建、四阶段交付硬卡点、桌面打包前四门禁、5 种发版通道、边界验收回滚与运行时可观测性 | `references/release-and-multiplatform.md` |
-| 开源 R1–R11 与双轨授权、闭源云端编译与安全审计、零跳出官网与 2K 宣传片推广闭环 | `references/compliance-and-promotion.md` |
+| 共享内核多端构建、四阶段硬卡点、桌面四门禁、5 种发版通道与多站联邦 Cloudflare 实战防坑（§2.8） | `references/release-and-multiplatform.md` |
+| 开源 R1–R13 与双轨授权、闭源云端编译与安全审计、零跳出官网与 2K 宣传片推广闭环 | `references/compliance-and-promotion.md` |
+| **多站联邦自同步、360px 验收与双托管发版通用提示词模板（v1.0）** | `templates/multi-repo-federated-deploy-prompt.md` |
 
 ## 3. 跨项目硬红线（违反即阻断）
 
 - **链接与身份不变**：严禁删改发布平台绑定记录、固定项目名与宿主标识（如存在 `references/release-and-multiplatform.local.md`，以其中本机通道约束为准）。
 - **安全与权限边界**：严禁提交 `.env`、`secrets/`、Token、Cookie 与本机隐私路径；本地管理端默认仅绑 `127.0.0.1`；未经用户明确确认不擅自 `git push`、打标签或发正式包。
+- **多站联邦自同步与 Cloudflare 幂等部署**：子站发版前运行非阻塞单副本 `sync-master-bundle.mjs`（主站断网不阻断发版）；Wrangler 锁版本并加 `--commit-dirty=true`，自定义域名 REST API 绑定将 `8000018` 视为幂等成功；跨平台构建用 Node `fs.cpSync` 替代 POSIX `cp -r`；动态资产接口配边缘 SWR（`s-maxage=3600, stale-while-revalidate=86400`）+ 静态 `?v=` 戳记。
 - **CI-First 发版与双托管部署**：分拆/GitHub 发版必须先本地轻量预检 → 推分支与 Tag 触发 CI（`waitCi` 默认开启，缺 `gh` CLI 拒绝盲发 npm）→ 校验 Release `SHA256SUMS.txt` 必需资产齐全后再 `npm publish` → 清理临时 `dist/`，配 `release.ps1` 及 `<project-root>/scripts/release.{mjs,test.mjs}`；站点支持 GitHub Pages 与 Cloudflare 直接部署 + 自定义域名（无 Wrangler 配置用 `cf` CLI，有配置用 `wrangler`），并配 `<project-root>/scripts/setup-secrets.{mjs,cmd}`（GCM 校验 admin + 隐藏输入 CF Token + PyNaCl 公钥加密写 `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` + 触发 CF Pages workflow + `--dry-run`）与 `push main` / `<project-root>/scripts/release-both.cmd` 双端自动联动。
 - **静态门禁优先与桌面打包前四卡点**：改动按 `tsc --noEmit` → 平台 LSP（如 `cli lsp lint`）→ `node --check` 前置拦截，合入前必跑全目标端生产构建（不轻信 Dev Server 热更新）；桌面端打包前强制过「种子库清洗 `VACUUM` → 符号链接零残留 → 内置 `node`/`ffmpeg`/`sharp` 真烟测 → 黑名单瘦身 + NTFS 冒号/0 字节分片扫描」。
 - **单卡显存互斥与进程树回收**：消费级单卡（8GB VRAM）本地 GPU 推理统一接入串行互斥锁（`acquireGpuLock`），Windows 停用多层 Python 子进程必用 `taskkill /F /T /PID` 清理整棵进程树；工具链探针须 `statSync` + `-version` 校验退出码，拒绝裸命令名假阳性回退。

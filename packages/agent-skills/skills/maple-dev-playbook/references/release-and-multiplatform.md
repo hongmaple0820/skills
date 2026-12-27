@@ -133,3 +133,24 @@ GitHub Free 私有仓每月仅含 `2,000` 标准分钟，而 `macos-latest` 按 
 | **③ 同源第一方接口（推荐）** | CF Pages Functions + D1（`MapleSky/functions/api/stats.js` + `migrations/0001_site_stats.sql`） | 采集 + 展示一体 | 零第三方 `<script>`、匿名加盐 SHA-256 按日去重不写 Cookie、支持历史基数种子；未绑 D1 降级内存计数，离线/桌面端静默隐藏整个组件 |
 
 - **研发与运行时可观测性**：性能基线（`scale-engine\performance-trend.csv`、`docs\PERFORMANCE_BASELINE.md`、`scripts\performance\wave3-benchmark.mjs`）、提示词遥测（`src\prompts\PromptTelemetryStore.ts`）、运行时证据与评估（`docs\RUNTIME_EVIDENCE.md`、`docs\WORKFLOW_EVAL.md`）、官网路线图 `#milestoneSync`（公开 GitHub REST API 只读镜像，无 token、不伪造）。
+
+
+### 2.8 多站联邦单副本自同步与 Cloudflare Pages 实战防坑
+
+当生态包含主站 + 多个独立子站（Next.js / Vite / 零构建静态站混合）时，遵循以下 6 条实战沉淀可避免 90% 的跨仓发版与线上回归事故：
+
+1. **各自项目单副本自同步（无中心阻塞）**：
+   - 每个子站自带便携零依赖脚本 `scripts/sync-master-bundle.mjs`，在 `prebuild`、本地 `deploy-site.mjs` 与 GitHub Actions 构建前运行：从主站拉取最新赞助商/作品/友链快照与 3 张二维码，**原地覆盖唯一副本**（不堆积带时间戳历史备份）；主站宕机或断网时只打印告警并沿用本仓既有兜底快照，**绝不阻断子站独立发版**。
+2. **Wrangler `--commit-dirty=true` 与锁版本纪律**：
+   - 发版前置同步若刷新了 `generatedAt` 时间戳，直接运行 `wrangler pages deploy` 会输出脏树告警；统一传入 `--commit-dirty=true` 消除噪音，且提交代码前对「仅变更时间戳、业务内容零差异」的兜底文件执行 `git checkout --` 避免污染提交历史。
+   - CI 与本地发布脚本锁定经过验证的 Wrangler 版本（如 `wrangler@4.160.0`），避免最新小版本偶发依赖漂移（如 `cloudflare/shims/web.js` 缺失）。
+3. **Cloudflare 自定义域名绑定幂等（`8000018` 安全放行）**：
+   - 严禁调用不存在的 `wrangler pages domain add`；通过 Cloudflare REST API `GET/POST /accounts/{account_id}/pages/projects/{project}/domains` 绑定自定义域名，并将返回码 **`8000018`（域名已绑定）** 明确识别为幂等成功（不令 CI 变红）。
+4. **Windows 跨平台构建替代 POSIX `cp -r`**：
+   - `package.json` 的 `build` 脚本（如 Next.js `standalone` 复制 `.next/static` 与 `public`）严禁写 `cp -r` / `rm -rf` 等 POSIX Shell 命令（Windows PowerShell / cmd 直接失败）；统一改用零依赖 Node 脚本（`fs.cpSync(src, dst, { recursive: true, force: true })`）。
+5. **动态二进制接口的边缘 SWR 缓存 + 静态资源 `?v=` 双保险**：
+   - 主站动态供给的二维码/配置接口（如 `/api/assets/[key]`）除 `CORS: *` 与 `ETag` 外，必须下发 `Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400`，大幅降低子站与访客命中冷启动延迟；
+   - 静态站每次改完 CSS/JS 同步推进 `index.html` 的 `?v=YYYYMMDDx` 缓存戳，避免被 Cloudflare Zone 默认 4 小时 Browser Cache TTL 拦截导致「发了没生效」。
+6. **上线前 360×800 Headless Chrome 验收 + 线上全资源 200 核验**：
+   - 涉及顶部轮播、导航、浮窗或二维码的改动，发版前必跑 `360×800`（DPR 2, mobile）CDP 实测（`vw === 360`、`docOv === 0`、零浮窗重叠、零轮播裁剪与隐藏帧叠压、二维码 `distort === 0`、`runtimeErrors === []`）；
+   - 发版后并发探测首页、关键 CSS/JS、兜底快照与全部图片资源 HTTP `200` + `Content-Type` + 特征串，全部绿灯才算交付完成。

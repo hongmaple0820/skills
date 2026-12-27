@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "10 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "a0ffc465dd0a"
+      "hash": "a778308f20b2"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "698482e35920"
+      "hash": "2d1f9c3411f5"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "c8e9111ac5de"
+      "hash": "40e565a9f85b"
     },
     {
       "slug": "workflow-platform",
@@ -95,9 +95,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-maple-dev-playbook",
       "group": "skills",
       "title": "maple-dev-playbook · 跨项目端到端工程开发与发版指南",
-      "titleEn": "maple-dev-playbook (v2.5.0)",
+      "titleEn": "maple-dev-playbook (v2.6.0)",
       "file": "packages/agent-skills/skills/maple-dev-playbook/SKILL.md",
-      "hash": "31b2d6f96f54"
+      "hash": "e7685a37d3e8"
     },
     {
       "slug": "skill-promo-video-2k",
@@ -119,9 +119,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-open-source-release-surface",
       "group": "skills",
       "title": "open-source-release-surface · 开源发布面 R1–R13 升级与门禁审计",
-      "titleEn": "open-source-release-surface (v1.5.5)",
+      "titleEn": "open-source-release-surface (v1.6.0)",
       "file": "packages/agent-skills/skills/open-source-release-surface/SKILL.md",
-      "hash": "a0e2ad030f82"
+      "hash": "2f23446c3a0e"
     },
     {
       "slug": "skill-multi-provider-architect",
@@ -135,9 +135,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
       "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.5.0)",
+      "titleEn": "fe-design-discipline (v2.6.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "733b5b07bf33"
+      "hash": "15525e6f80eb"
     },
     {
       "slug": "skill-computer-use-and-e2e",
@@ -175,12 +175,12 @@ window.MAPLE_SKILLS_DOCS = {
   "catalog": [
     {
       "id": "maple-dev-playbook",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "category": "engineering",
       "title": "跨项目端到端工程开发与发版指南",
       "enTitle": "Maple Dev Playbook",
-      "zhDesc": "适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。",
-      "enDesc": "End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards.",
+      "zhDesc": "适用于跨项目全流程开发规范、多站联邦单副本自同步、Cloudflare 幂等部署发版、Windows 跨平台构建、数据统计、临时脚本清理与上线前巡检。",
+      "enDesc": "End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, multi-repo federated single-copy sync, idempotent Cloudflare Pages domain binding (8000018) and Wrangler --commit-dirty deployment, dual-channel releases, telemetry, temporary residue cleanup, and 360px/HTTP 200 delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-repo or multi-channel deployment, or reviewing engineering standards.",
       "tags": [
         "engineering",
         "playbook",
@@ -189,11 +189,14 @@ window.MAPLE_SKILLS_DOCS = {
         "multi-provider",
         "compliance",
         "i18n",
-        "promo-video"
+        "promo-video",
+        "federated-sync",
+        "cloudflare-pages",
+        "cross-platform-build"
       ],
       "refsCount": 5,
       "scriptsCount": 2,
-      "templatesCount": 0,
+      "templatesCount": 1,
       "auditScript": "skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs",
       "docSlug": "skill-maple-dev-playbook",
       "file": "packages/agent-skills/skills/maple-dev-playbook/SKILL.md"
@@ -249,12 +252,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "open-source-release-surface",
-      "version": "1.5.5",
+      "version": "1.6.0",
       "category": "release",
       "title": "开源发布面 R1–R13 升级与门禁审计",
       "enTitle": "Open Source Release Surface",
-      "zhDesc": "适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署、伙伴推荐轮播与公告条层序及合规审计。",
-      "enDesc": "Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and partner/sponsor rails with announcement bars. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, sponsor rail or notice bar layout, or pre-release compliance audit.",
+      "zhDesc": "适用于开源项目发布面升级、双轨授权、三份 README、纯数据联邦赞助与0ms秒显三码热更新、伙伴轮播防叠压、CI-First 发版防线与双托管部署及合规审计。",
+      "enDesc": "Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and federated pure-data partner/sponsor rails (<=5 sliding dots, inactive slide visibility isolation, 0ms instant local QR with live master hot-swap) with non-sticky local announcement bars. Use when upgrading a repo's licensing, README family, docs portal, federated sponsors/QR sync, CI-first release guard, or pre-release compliance audit.",
       "tags": [
         "open-source",
         "release-surface",
@@ -264,7 +267,10 @@ window.MAPLE_SKILLS_DOCS = {
         "cli",
         "i18n",
         "qa",
-        "sponsor-rail"
+        "sponsor-rail",
+        "federation",
+        "instant-qr",
+        "cloudflare-pages"
       ],
       "refsCount": 5,
       "scriptsCount": 1,
@@ -298,12 +304,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
       "enTitle": "Fe Design Discipline",
-      "zhDesc": "适用于前端去AI模板味、多端自适应、中英文长文案溢出与内容驱动导航折叠、开机动画与骨架屏交接、沉浸式3D主题舞台与纯净模式、全屏小游戏、回顶吸底与防重点击、前端安全防爬及390px验收。",
-      "enDesc": "Anti-template frontend design system, responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual content-driven nav collapse with long-copy overflow defense, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP and reduced-motion discipline, target_blank noopener hygiene, anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, boot-logo continuity, DPR cap/visibility pause/context-loss fallback. Use when designing or auditing websites, multi-OS apps, bilingual layouts, loading animations, 3D immersive pages, or frontend security gates.",
+      "zhDesc": "适用于前端去AI模板味、360px/390px防溢出重叠、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与全屏小游戏、回顶吸底防连点及前端安全防爬验收。",
+      "enDesc": "Anti-template frontend design system, 360px/390px responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area/back-key adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP/target_blank/reduced-motion/anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, DPR cap, visibility pause, and context-loss recovery. Use when designing or auditing websites, mobile layouts, QR cards, carousels, bilingual sites, 3D pages, or frontend security.",
       "tags": [
         "frontend",
         "design-system",
@@ -322,11 +328,15 @@ window.MAPLE_SKILLS_DOCS = {
         "immersive-3d",
         "webgl",
         "pure-view",
-        "fullscreen-game"
+        "fullscreen-game",
+        "mobile-360",
+        "qr-aspect",
+        "floating-rail",
+        "carousel-isolation"
       ],
       "refsCount": 6,
       "scriptsCount": 1,
-      "templatesCount": 0,
+      "templatesCount": 1,
       "auditScript": "skills/fe-design-discipline/scripts/fe-design-audit.mjs",
       "docSlug": "skill-fe-design-discipline",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md"

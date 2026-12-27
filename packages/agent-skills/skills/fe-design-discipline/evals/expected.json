@@ -16,6 +16,7 @@
     "ux-motion-discipline",
     "boot-splash-contract",
     "i18n-overflow-defense",
-    "immersive-3d-runtime-contract"
+    "immersive-3d-runtime-contract",
+    "mobile-360-qr-and-carousel"
   ]
 }

@@ -1,18 +1,18 @@
 ---
 name: open-source-release-surface
-description: Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and partner/sponsor rails with announcement bars. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, sponsor rail or notice bar layout, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署、伙伴推荐轮播与公告条层序及合规审计。
+description: Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and federated pure-data partner/sponsor rails (<=5 sliding dots, inactive slide visibility isolation, 0ms instant local QR with live master hot-swap) with non-sticky local announcement bars. Use when upgrading a repo's licensing, README family, docs portal, federated sponsors/QR sync, CI-first release guard, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、纯数据联邦赞助与0ms秒显三码热更新、伙伴轮播防叠压、CI-First 发版防线与双托管部署及合规审计。
 license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "1.5.5"
+  version: "1.6.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
 
 # open-source-release-surface
 
-将开源项目的「协议、三份 README、零构建官网、CLI 交互、多宿主插件包文档、CI-First 发版防线、双托管部署门禁与伙伴推荐轮播 / 公告条层序」一次做到可交付、防漂移、可验收的标准化发布面体系（整合 `open-source-upgrade-prompt.md` v2.15 R1–R13 与 `OPEN_SOURCE_GUIDELINES.md` v2.8）。
+将开源项目的「协议、三份 README、零构建官网、CLI 交互、多宿主插件包文档、CI-First 发版防线、双托管部署门禁与伙伴推荐轮播 / 公告条层序」一次做到可交付、防漂移、可验收的标准化发布面体系（整合 `open-source-upgrade-prompt.md` v2.16 R1–R13 与 `OPEN_SOURCE_GUIDELINES.md` v2.8）。
 
 ## 1. 五步标准执行流
 
@@ -29,9 +29,9 @@ metadata:
 | **R1 / R2 / R4 / R5**：双轨 Community License v2.0、三份 README 样板、社区命名与作者/二维码唯一常量 | `references/license-and-readme.md` |
 | **R3 / R6 / R8 / R10**：工程手册官网、路线图筛选与 Milestones 镜像、教程/FAQ、站内阅读器、双源留言板与统计三方案 | `references/site-and-docs.md` |
 | **R7 / R9 / R11 / R12**：品牌化交互 CLI、`doctor` 门禁、插件包 SSOT 文档、CI-First 发版防线与交付清单 | `references/cli-plugins-and-gates.md` |
-| **R13**：伙伴推荐轮播与公告条层序、作者官网固定首位、赞助披露与门禁 | `references/partner-rail-and-notice.md` |
+| **R13**：伙伴推荐轮播、非激活帧防叠压、纯数据联邦 v2.2.0 与 0ms 秒显三码热更新 | `references/partner-rail-and-notice.md` |
 | **全平台安装/更新/卸载与部署发版规范**：CLI 全局默认与 Raw-Mode TUI、PC 桌面、移动端、Web 双托管、容器及 i18n | `references/install-lifecycle-and-release.md` |
-| **通用升级提示词模板（v2.15）**：可直接替换占位符投喂 Agent 执行 R1–R13 发布面升级 | `templates/upgrade-prompt.md` |
+| **通用升级提示词模板（v2.16）**：可直接替换占位符投喂 Agent 执行 R1–R13 与联邦发布面升级 | `templates/upgrade-prompt.md` |
 
 > 需要一次性对整个开源项目执行 R1–R13 发布面改造或逐条对照验收时，加载 `templates/upgrade-prompt.md`。
 
@@ -40,7 +40,7 @@ metadata:
 - 仅修改明确列出的文件；零新增依赖、零新增构建步骤，ESM 项目保持 ESM。
 - 中英 i18n 键树递归完全相等，无孤儿键、无缺键；临时截图与预览种子严禁留在 `docs/` 或仓库根。
 - 严禁误写作者名为 `huangmaple` / `黄枫`；严禁把作者官网当作项目官网；严禁写死或 `localStorage` 自增伪造访问量与留言。
-- R13 层序不可颠倒：伙伴轮播置顶（sticky + 实色底 + `top: var(--header-h)`）、公告条不置顶；**轮播第一帧固定作者官网**（`sponsored: false`、无联盟参数、新窗口），赞助商排其后、不按出价排序；推广必须显式披露，不伪装成功能/公告。
+- R13 层序与联邦红线：伙伴轮播置顶（sticky + 实色底 + `top: var(--header-h)`，非激活绝对定位帧必配 `visibility:hidden` + `aria-hidden="true"` + `tabindex="-1"`，圆点 `<=5`）、公告条不置顶且严禁由主站导出；**第一帧固定作者官网**（`sponsored: false`、无联盟参数、新窗口）；子站三码采用 0ms 本地备份首帧 + 后台主站热替换，零冷启动白框。
 - 改完 CLI/构建源码必须重新编译并在 `dist/` 验证品牌横幅与新入口存在，避免用户拿到旧产物。
 
 ## 4. 随包零依赖合规审计脚本
@@ -55,6 +55,6 @@ node scripts/release-surface-audit.mjs --negative-test
 
 ## 5. 上游权威源路径
 
-- 跨项目升级总模板（v2.15，R1–R13）：`templates/upgrade-prompt.md`
+- 跨项目升级总模板（v2.16，R1–R13 + 纯数据联邦 v2.2.0）：`templates/upgrade-prompt.md`
 - 鸿枫开源规范 13 项（v2.8）：`<magpie-plugin-pack>/docs/OPEN_SOURCE_GUIDELINES.md`
 - 标杆参考实现：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`、`https://github.com/hongmaple0820/dsh-plugin-pack`

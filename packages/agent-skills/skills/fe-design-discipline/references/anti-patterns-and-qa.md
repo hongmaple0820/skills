@@ -50,3 +50,21 @@
 2. **动画中途截图**：splash / shimmer / 淡出过渡期间截图会把「过渡帧」误判为布局错位或对比度不足。抓关键时间点（`2s` 与 `6.5s`）并配合 `--virtual-time-budget` 推进虚拟时钟，同时用 `document.querySelector` 断言节点存续状态，而不是只对比像素。
 3. **`--wait-for-timeout` 挂死与慢源站**：`npx playwright screenshot --channel=msedge --wait-for-timeout=9000 <url>` 偶发无输出直接 exit 1 / SIGTERM，同一 URL 去掉该参数却能正常出图 → 问题在等待或导航，不在代码。先 `curl -s -o /dev/null -w "%{time_total}"` 量 TTFB（源站 7s + 9s 等待足以超过工具超时）；主站慢时可先用镜像验证，但主站仍需单独确认后再收工。读具体面板数字时用定向提问（「列出每一行的标签、数值和脚注原文」），不要问「哪里不对」。
 
+
+## 4. 360px 移动端精修反模式补充与 CDP 硬断言
+
+| 反模式 | 典型症状（真实线上复现） | 正确替代方案 |
+| :--- | :--- | :--- |
+| **Grid 默认 `min-width: auto` 被代码块撑爆** | 360px 设备模拟下 `<pre>` 把整页布局视口拉宽到 `vw = 518`，字体整体缩小 | `grid-template-columns: minmax(0, 1fr)` + 子项 `min-width: 0` + `<pre>` `max-width: 100%; overflow-x: auto;` |
+| **外层壳写 `overflow-x: hidden`** | 虽截断溢出却导致页头/置顶轮播 `position: sticky` 失效，且光晕写死 `w-[600px]` 令内部 section 溢出 `+120px` | 全线改用 `overflow-x: clip`，光晕宽度限制为 `w-[min(600px,100%)]` |
+| **二维码锁死正方形或自身带 `padding/border`** | 横版公众号名片（`1710×624`）塞进 `128×128` 畸变率高达 `0.64`，有效扫码区缩水一半 | 白底与边框移至外层 `.qr-frame`，`<img>` 去掉固定宽高属性并设 `box-sizing: content-box; width: auto; height: auto; padding: 0; border: 0; object-fit: contain`（实测 `distort = 0`） |
+| **轮播非激活帧仅靠 `opacity: 0` 隐藏** | 4 帧 `<a>` 盒模型全部重叠在同一矩形上，辅助技术、键盘 Tab 与移动端触摸均会命中被遮挡的赞助/社区项 | 非激活帧必配 `visibility: hidden; pointer-events: none;` + `aria-hidden="true" tabindex="-1"` |
+| **双浮窗各自硬编码定位** | `BackToTop`（`bottom-6 right-6`）与 `SocialFloatWidget`（`bottom-12 right-2`）在 360px 直接重叠 `24×28px` | 统一右侧安全区竖轨，同 `right` 对齐、垂直间隔 ≥16px、脉冲点不越界、展开点空白/`Esc` 收起 |
+| **DOM 集合误用单元素 `$()` 调 `.forEach`** | `$('[data-pr-dot]').forEach(...)` 静默或直接抛 `TypeError`，导致圆点点击与二维码热更新全部失效 | 凡调用 `.forEach` / `.map` 一律使用集合选择器 `$$()` / `querySelectorAll()`，且 CDP 必监听 `Runtime.exceptionThrown` 断言 `runtimeErrors.length === 0` |
+
+**Headless Chrome CDP `360×800`（DPR 2, mobile）验收硬指标**：
+- `window.innerWidth === 360`（不被隐式缩放拉宽）且 `document.documentElement.scrollWidth - window.innerWidth === 0`；
+- 顶部置顶轮播所有帧切换后 `link.scrollWidth <= link.clientWidth`（0 裁剪），可见 `<a>` 恒为 1 个，非激活帧 100% 满足 `(display === 'none' || visibility === 'hidden') && aria-hidden === 'true' && tabIndex === -1`；
+- 右下角全部 `position: fixed` 浮窗两两相交面积为 0（垂直间距 ≥16px），展开菜单后依然 `docOverflowX === 0`；
+- 全部可见二维码 `complete && naturalWidth > 0`、`loading !== 'lazy'`、渲染宽高比与自然宽高比偏差 **`distort === 0`**；
+- `Runtime.exceptionThrown` 捕获数严格等于 `0`。

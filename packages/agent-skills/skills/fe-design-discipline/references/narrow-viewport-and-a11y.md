@@ -96,3 +96,22 @@ function syncNavMode() {
 2. **禁止泄露技术实现给终端用户**：严禁出现 `tb_user_daily_score.emotion_score` 等表名字段名或 SQL 口径，用业务人话表达（如「月榜（现金）」「标记已发放」）。
 3. **术语全页一致**：按钮、弹窗标题、导出文件名与接口提示使用完全一致的对象名称。
 4. **合理默认态与四态齐全**：统计/列表页默认落到最近一期有数据期次；不可逆或资金变更操作强制二次确认；加载中禁用连点、空态说明原因、成功给具体数量、错误给下一步可执行动作。
+
+
+## 6. 360px 极端窄屏硬防线（Grid 防撑宽、二维码零畸变、非激活轮播与浮窗竖轨）
+
+360×800（常见安卓窄屏与折叠屏外屏）会暴露 390px 忽略的最后一公里溢出与叠压，以下五条已沉淀为跨站硬规范：
+
+1. **CSS Grid 防撑宽与 `overflow-x: clip` 替代 `hidden`**：
+   - CSS Grid 默认 `min-width: auto`，当子项含 `<pre>` 代码块、长命令行或输入框时，会把 360px 布局视口静默撑宽到 `500px+`（浏览器缩小整页字号）。必须显式写 `grid-template-columns: minmax(0, 1fr)` 并为所有网格直接子项补 `min-width: 0`；`<pre>` 配 `max-width: 100%; overflow-x: auto;`；长命令 `<code>` 加 `break-all`。
+   - 页面根壳（`html, body` 与独立页外层容器）优先使用 **`overflow-x: clip`** 而非 `overflow-x: hidden`——`hidden` 会创建滚动容器并破坏内部 `position: sticky`（页头/置顶轮播失效），而 `clip` 同样截断横向装饰光晕且完整保留 `sticky`；背景光晕写 `w-[min(600px,100%)]`，严禁写死超视口宽度。
+2. **二维码外框分离与真画幅零畸变（`distort = 0`）**：
+   - 微信公众号横版名片（如 `1710×624`）、微信群/赞赏竖版图（`1222×1768`）、知识星球海报（`750×1311`）画幅差异极大；若强行给 `<img>` 写死正方形 `width="128" height="128"` 或把白底 `padding` + `border` 直接挂在 `<img>` 自身上，会产生 `0.10–0.64` 畸变/留白损耗，大幅缩减有效扫码面积。
+   - **标准正例**：外层包裹 `.qr-frame` 承接白底、内边距与圆角边框，`<img>` 自身移除固定宽高属性并设为 `box-sizing: content-box; width: auto; height: auto; max-width: min(220px, 100%); max-height: 176px; padding: 0; border: 0; object-fit: contain; display: block;`；弹窗灯箱配 `max-w-[min(280px,76vw)] max-h-[62dvh]`，全程禁用 `loading="lazy"`。
+3. **顶部置顶轮播 360px 零裁剪与非激活帧完全隔离**：
+   - 窄屏下 `badge` + `name` + `cta` 若全部写死 `shrink-0`，会在 360px 把 CTA 裁出 3–6px；须将 `name` 改为 `min-w-0 flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis;`、`<400px` 隐藏徽章内次级装饰图标并收紧间距。
+   - 绝对定位叠放的轮播帧（`.pr-slide` / `.car-slide`）**严禁仅靠 `opacity: 0` 隐藏非激活项**——必须同步设置 **`visibility: hidden; pointer-events: none;`** 与 DOM 属性 **`aria-hidden="true" tabindex="-1"`**，彻底消除移动端触摸穿透、键盘焦点误落与 DOM 盒模型多帧重叠。
+4. **右下角多浮窗统一安全区竖轨（零重叠）**：
+   - 当页面同时存在「回顶/回底钮」与「社交/客服浮窗」时，严禁各自拍脑袋写 `bottom-6 right-6` / `bottom-12 right-2`（360px 必撞车）。必须对齐同一右边界（如 `right-3.5 sm:right-5`），用 `env(safe-area-inset-bottom, 0px)` 纵向分层并留出 **≥16px 垂直间距**（底轨 `bottom: calc(1rem + env(safe-area-inset-bottom))`，上轨 `bottom: calc(4.75rem + env(safe-area-inset-bottom))`）；按钮触控热区 ≥44×44px，脉冲提示点收敛在按钮边界内，展开菜单支持点空白/`Esc` 收起且移动抽屉容器使用 `100dvh`。
+5. **窄屏数据表与多档栅格防孤项**：
+   - 权益/参数对比表外层必须 `overflow-x: auto`（禁止只写 `overflow-hidden` 裁字）；2 列生态伙伴卡片在 360px 切单列（`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`）；5 档打赏按钮在 2 列窄屏为末项加 `col-span-2 sm:col-span-1` 消除视觉孤洞。

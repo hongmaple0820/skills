@@ -4,7 +4,9 @@
     "Help me audit temporary residue cleanup and multi-platform build checklists across the repository",
     "帮我按全流程开发规范做一次立项调研、数据统计与上线前巡检",
     "准备多端打包和双通道发版上线，需要检查开发流程与交付清单",
-    "Check asset licensing and dual-channel release checklist for this project"
+    "Check asset licensing and dual-channel release checklist for this project",
+    "给 11 个多仓子站配置发版前非阻塞单副本自同步、Cloudflare Pages 8000018 幂等域名绑定和 Wrangler --commit-dirty=true",
+    "Set up multi-repo federated master bundle sync, cross-platform Node standalone copy, and idempotent Cloudflare Pages deployment"
   ],
   "should_not_trigger": [
     "Record a 2K QHD product promo video with Chrome CDP screencast and NVENC encoding",

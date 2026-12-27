@@ -450,6 +450,41 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
       : '未检出 WebGL/Three.js 场景（不适用，跳过）'
   );
 
+  // 12. 360px carousel slide isolation & QR aspect-ratio zero-distortion contract
+  const carouselOrQrIssues = [];
+  let check12Applicable = false;
+  const slideRuleRe = /\.(?:pr-slide|car-slide)\s*\{([^}]*)\}/g;
+  for (const m of combinedCss.matchAll(slideRuleRe)) {
+    const body = m[1];
+    if (/position\s*:\s*absolute/i.test(body) && /opacity\s*:\s*0(?:\b|\s*;)/i.test(body)) {
+      check12Applicable = true;
+      if (!/visibility\s*:\s*hidden/i.test(body)) {
+        carouselOrQrIssues.push('绝对定位非激活轮播帧仅靠 opacity:0 隐藏（缺少 visibility:hidden，窄屏会发生多帧盒模型叠压与触摸穿透）');
+      }
+    }
+  }
+  for (const h of allHtml) {
+    for (const imgMatch of h.content.matchAll(/<img\b[^>]*>/gi)) {
+      const tag = imgMatch[0];
+      if (!/(?:qr|wechat|wxPay|zfb|knowledge-planet|二维码)/i.test(tag)) continue;
+      check12Applicable = true;
+      const wMatch = /\bwidth\s*=\s*["'](\d+)["']/i.exec(tag);
+      const hMatch = /\bheight\s*=\s*["'](\d+)["']/i.exec(tag);
+      if (wMatch && hMatch && wMatch[1] === hMatch[1]) {
+        carouselOrQrIssues.push(`${h.rel} 二维码 <img> 锁死正方形属性 width="${wMatch[1]}" height="${hMatch[1]}"（会导致横版公众号/竖版海报畸变，应移除固定宽高并外包 .qr-frame）`);
+      }
+    }
+  }
+  add(
+    'mobile-360-qr-and-carousel',
+    '360px 非激活轮播防叠压与二维码真画幅零畸变',
+    carouselOrQrIssues.length === 0,
+    'error',
+    check12Applicable
+      ? (carouselOrQrIssues.length ? carouselOrQrIssues.join('；') : '非激活轮播帧可见性隔离与二维码真画幅渲染均合规')
+      : '未检出绝对定位轮播或二维码图片（不适用，跳过）'
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
@@ -468,7 +503,7 @@ function runNegativeSelfTest() {
         '<header><nav class="nav-links"><a href="https://example.com" target="_blank">A</a></nav></header>',
         '<div id="app-splash" class="app-loading"><span class="logo">Loading</span></div>',
         '<div id="dup">Lorem ipsum dolor</div><div id="dup">tb_user_daily_score.emotion_score</div>',
-        '<img src="assets/wechat-mp.png" loading="lazy">',
+        '<img src="assets/wechat-mp.png" width="128" height="128" loading="lazy">',
         '<button id="navToggle" class="nav-toggle" data-i18n="nav.menu">Menu</button>',
         '</body></html>'
       ].join('\n'),
@@ -484,6 +519,7 @@ function runNegativeSelfTest() {
       [
         '* { backdrop-filter: blur(80px); }',
         '.hero { background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 0 24px #a855f7; }',
+        '.pr-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; }',
         '@keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }',
         '@media (max-width: 900px) { .nav-links { display: none; } }'
       ].join('\n'),
@@ -502,7 +538,8 @@ function runNegativeSelfTest() {
       'ux-motion-discipline',
       'boot-splash-contract',
       'i18n-overflow-defense',
-      'immersive-3d-runtime-contract'
+      'immersive-3d-runtime-contract',
+      'mobile-360-qr-and-carousel'
     ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);

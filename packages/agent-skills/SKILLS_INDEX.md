@@ -12,12 +12,12 @@
 
 | Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.5.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 2 | ✓ 已启用 |
+| [`maple-dev-playbook`](./skills/maple-dev-playbook/SKILL.md) | `v2.6.0` | `engineering` | 跨项目端到端工程开发与发版指南 | refs: 5 / scripts: 2 / templates: 1 | ✓ 已启用 |
 | [`promo-video-2k`](./skills/promo-video-2k/SKILL.md) | `v1.2.0` | `media` | 2K 产品宣传片自动化制作工坊 | refs: 4 / scripts: 1 | ✓ 已启用 |
 | [`code-motion-video`](./skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | 代码动效视频与高清中文矢量信息图规范 | refs: 0 / scripts: 0 | ✓ 已启用 |
-| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.5.5` | `release` | 开源发布面 R1–R13 升级与门禁审计 | refs: 5 / scripts: 1 / templates: 1 | ✓ 已启用 |
+| [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.6.0` | `release` | 开源发布面 R1–R13 升级与门禁审计 | refs: 5 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
-| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.5.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 6 / scripts: 1 | ✓ 已启用 |
+| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.6.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 6 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 2 / scripts: 1 | ✓ 已启用 |
 | [`enterprise-backend-architect`](./skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | 企业级后端多语言架构、安全与分布式规范 | refs: 4 / scripts: 1 | ✓ 已启用 |
@@ -25,11 +25,12 @@
 
 ### 技能明细与文档清单
 
-#### `maple-dev-playbook`（v2.5.0）
-- **定位**：End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, dual-channel releases, telemetry, temporary residue cleanup, and delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、立项调研、多端打包发布、数据统计、临时脚本清理与上线前巡检。
-- **标签**：`engineering` · `playbook` · `multi-platform` · `release` · `multi-provider` · `compliance` · `i18n` · `promo-video`
+#### `maple-dev-playbook`（v2.6.0）
+- **定位**：End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, multi-repo federated single-copy sync, idempotent Cloudflare Pages domain binding (8000018) and Wrangler --commit-dirty deployment, dual-channel releases, telemetry, temporary residue cleanup, and 360px/HTTP 200 delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-repo or multi-channel deployment, or reviewing engineering standards. 适用于跨项目全流程开发规范、多站联邦单副本自同步、Cloudflare 幂等部署发版、Windows 跨平台构建、数据统计、临时脚本清理与上线前巡检。
+- **标签**：`engineering` · `playbook` · `multi-platform` · `release` · `multi-provider` · `compliance` · `i18n` · `promo-video` · `federated-sync` · `cloudflare-pages` · `cross-platform-build`
 - **参考文档**：[`references/compliance-and-promotion.md`](./skills/maple-dev-playbook/references/compliance-and-promotion.md)、[`references/engineering-standards.md`](./skills/maple-dev-playbook/references/engineering-standards.md)、[`references/project-catalog.md`](./skills/maple-dev-playbook/references/project-catalog.md)、[`references/release-and-multiplatform.md`](./skills/maple-dev-playbook/references/release-and-multiplatform.md)、[`references/sourcing-and-architecture.md`](./skills/maple-dev-playbook/references/sourcing-and-architecture.md)
 - **配套脚本**：[`scripts/desktop-prepack-gate.mjs`](./skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs)、[`scripts/workspace-audit.mjs`](./skills/maple-dev-playbook/scripts/workspace-audit.mjs)
+- **随包模板**：[`templates/multi-repo-federated-deploy-prompt.md`](./skills/maple-dev-playbook/templates/multi-repo-federated-deploy-prompt.md)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
 #### `promo-video-2k`（v1.2.0）
@@ -44,9 +45,9 @@
 - **标签**：`code-render` · `motion-graphics` · `svg` · `nvenc` · `infographic`
 - **上游权威源**：`https://github.com/hongmaple0820/skills`
 
-#### `open-source-release-surface`（v1.5.5）
-- **定位**：Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and partner/sponsor rails with announcement bars. Use when upgrading a repo's open-source licensing, README family, docs portal, changelog sync, CI-first release guard, sponsor rail or notice bar layout, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、官网与更新日志同步、CI-First 发版防线与双托管部署、伙伴推荐轮播与公告条层序及合规审计。
-- **标签**：`open-source` · `release-surface` · `license` · `readme` · `docs-site` · `cli` · `i18n` · `qa` · `sponsor-rail`
+#### `open-source-release-surface`（v1.6.0）
+- **定位**：Standardizes open-source release surfaces (R1-R13) including dual-track Community License v2.0, synced READMEs, zero-build docs sites, interactive CLIs, roadmaps, guestbooks, plugin docs, CI-first release with dual-host deploy, and federated pure-data partner/sponsor rails (<=5 sliding dots, inactive slide visibility isolation, 0ms instant local QR with live master hot-swap) with non-sticky local announcement bars. Use when upgrading a repo's licensing, README family, docs portal, federated sponsors/QR sync, CI-first release guard, or pre-release compliance audit. 适用于开源项目发布面升级、双轨授权、三份 README、纯数据联邦赞助与0ms秒显三码热更新、伙伴轮播防叠压、CI-First 发版防线与双托管部署及合规审计。
+- **标签**：`open-source` · `release-surface` · `license` · `readme` · `docs-site` · `cli` · `i18n` · `qa` · `sponsor-rail` · `federation` · `instant-qr` · `cloudflare-pages`
 - **参考文档**：[`references/cli-plugins-and-gates.md`](./skills/open-source-release-surface/references/cli-plugins-and-gates.md)、[`references/install-lifecycle-and-release.md`](./skills/open-source-release-surface/references/install-lifecycle-and-release.md)、[`references/license-and-readme.md`](./skills/open-source-release-surface/references/license-and-readme.md)、[`references/partner-rail-and-notice.md`](./skills/open-source-release-surface/references/partner-rail-and-notice.md)、[`references/site-and-docs.md`](./skills/open-source-release-surface/references/site-and-docs.md)
 - **配套脚本**：[`scripts/release-surface-audit.mjs`](./skills/open-source-release-surface/scripts/release-surface-audit.mjs)
 - **随包模板**：[`templates/upgrade-prompt.md`](./skills/open-source-release-surface/templates/upgrade-prompt.md)
@@ -59,11 +60,12 @@
 - **配套脚本**：[`scripts/provider-config-audit.mjs`](./skills/multi-provider-architect/scripts/provider-config-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
-#### `fe-design-discipline`（v2.5.0）
-- **定位**：Anti-template frontend design system, responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, 390px navigation, safe-area/back-key adaptation, bilingual content-driven nav collapse with long-copy overflow defense, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP and reduced-motion discipline, target_blank noopener hygiene, anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, boot-logo continuity, DPR cap/visibility pause/context-loss fallback. Use when designing or auditing websites, multi-OS apps, bilingual layouts, loading animations, 3D immersive pages, or frontend security gates. 适用于前端去AI模板味、多端自适应、中英文长文案溢出与内容驱动导航折叠、开机动画与骨架屏交接、沉浸式3D主题舞台与纯净模式、全屏小游戏、回顶吸底与防重点击、前端安全防爬及390px验收。
-- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading` · `i18n` · `immersive-3d` · `webgl` · `pure-view` · `fullscreen-game`
+#### `fe-design-discipline`（v2.6.0）
+- **定位**：Anti-template frontend design system, 360px/390px responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area/back-key adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP/target_blank/reduced-motion/anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, DPR cap, visibility pause, and context-loss recovery. Use when designing or auditing websites, mobile layouts, QR cards, carousels, bilingual sites, 3D pages, or frontend security. 适用于前端去AI模板味、360px/390px防溢出重叠、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与全屏小游戏、回顶吸底防连点及前端安全防爬验收。
+- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading` · `i18n` · `immersive-3d` · `webgl` · `pure-view` · `fullscreen-game` · `mobile-360` · `qr-aspect` · `floating-rail` · `carousel-isolation`
 - **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/enterprise-ux-and-multiplatform.md`](./skills/fe-design-discipline/references/enterprise-ux-and-multiplatform.md)、[`references/frontend-security-and-antiscrape.md`](./skills/fe-design-discipline/references/frontend-security-and-antiscrape.md)、[`references/immersive-3d-experience.md`](./skills/fe-design-discipline/references/immersive-3d-experience.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
 - **配套脚本**：[`scripts/fe-design-audit.mjs`](./skills/fe-design-discipline/scripts/fe-design-audit.mjs)
+- **随包模板**：[`templates/mobile-360-audit-prompt.md`](./skills/fe-design-discipline/templates/mobile-360-audit-prompt.md)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
 #### `computer-use-and-e2e`（v1.1.0）

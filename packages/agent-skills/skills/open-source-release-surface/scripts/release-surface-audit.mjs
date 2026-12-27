@@ -495,6 +495,10 @@ export function runReleaseSurfaceAudit(root) {
         if (/position\s*:\s*sticky/.test(noticeRule)) partnerIssues.push('公告条仍为 sticky（置顶位只属于伙伴轮播，公告条应为 position:relative）');
         if (!/position\s*:\s*relative/.test(noticeRule)) partnerIssues.push('公告条缺 position:relative（应随页面滚走）');
       }
+      const prSlideRule = findRule('.pr-slide');
+      if (prSlideRule && /position\s*:\s*absolute/.test(prSlideRule) && /opacity\s*:\s*0(?:\b|\s*;)/.test(prSlideRule) && !/visibility\s*:\s*hidden/.test(prSlideRule)) {
+        partnerIssues.push('.pr-slide 绝对定位非激活帧仅靠 opacity:0 隐藏，缺 visibility:hidden（窄屏会多帧叠压）');
+      }
       const railIdx = siteHtml.search(/id=["']partner-rail["']/);
       const railHtml = railIdx >= 0 ? siteHtml.slice(railIdx) : '';
       const slideMatch = /<a\b[^>]*>/i.exec(railHtml);

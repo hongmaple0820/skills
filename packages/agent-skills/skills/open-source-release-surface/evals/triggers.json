@@ -6,7 +6,9 @@
     "发版前需要做开源合规审计，检查双轨授权和官网锚点",
     "Run pre-release compliance audit for changelog sync and interactive CLI banners",
     "把官网顶部赞助商轮播改成置顶固定，公告条不要置顶，作者官网放第一位",
-    "Add a sticky sponsor rail with an announcement bar and disclose affiliate links in the docs"
+    "Add a sticky sponsor rail with an announcement bar and disclose affiliate links in the docs",
+    "子站接主站纯数据联邦赞助商和三码二维码，本地 0ms 秒显防冷启动白框，同时修复非激活轮播帧叠压",
+    "Sync master sponsors, works matrix, friends, and 3 QR codes via pure-data federation with 0ms local fallback and hot-swap"
   ],
   "should_not_trigger": [
     "Audit CSS tokens and 390px narrow-viewport responsive layout",

@@ -110,7 +110,7 @@
             builtSlides.map(function (item, k) {
               var ext = item.external ? (' target="_blank" rel="' + (item.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer') + '"') : '';
               var badgeCls = item.kind === 'author' ? 'pr-badge is-author' : 'pr-badge';
-              return '<a class="pr-slide' + (k === idx ? ' is-active' : '') + '" href="' + esc(item.href) + '"' + ext + '>' +
+              return '<a class="pr-slide' + (k === idx ? ' is-active' : '') + '" aria-hidden="' + String(k !== idx) + '"' + (k === idx ? '' : ' tabindex="-1"') + ' href="' + esc(item.href) + '"' + ext + '>' +
                 '<span class="' + badgeCls + '">' + esc(item.badge) + '</span>' +
                 '<span class="pr-name">' + esc(item.name) + '</span>' +
                 '<span class="pr-copy">' + esc(item.copy) + '</span>' +
@@ -402,15 +402,15 @@
     host.innerHTML =
       '<div class="fed-qr-grid">' +
         '<div class="fed-qr-item">' +
-          '<img id="skillsFedWxQr" alt="' + (isEn ? 'WeChat Tech Group QR' : '微信技术交流群二维码') + '" width="92" height="92" decoding="async" />' +
-          '<div><strong>' + (isEn ? 'WeChat Tech Group' : '微信技术交流群') + '</strong><small>' + (isEn ? 'Synced live with master · offline local fallback' : '二维码与主站同步更新 · 断网自动本地回退') + '</small></div>' +
+          '<span class="fed-qr-frame"><img id="skillsFedWxQr" alt="' + (isEn ? 'WeChat Tech Group QR' : '微信技术交流群二维码') + '" decoding="async" /></span>' +
+          '<div><strong>' + (isEn ? 'WeChat Tech Group' : '微信技术交流群') + '</strong><small>' + (isEn ? 'Instant local render + silent master hot-swap' : '本地 0ms 秒显 + 主站热更新 · 断网自动本地回退') + '</small></div>' +
         '</div>' +
         '<div class="fed-qr-item">' +
-          '<img id="skillsFedZsxqQr" alt="' + (isEn ? 'Knowledge Planet QR' : '知识星球「枫琳 Agent 社群」二维码') + '" width="92" height="92" decoding="async" />' +
+          '<span class="fed-qr-frame"><img id="skillsFedZsxqQr" alt="' + (isEn ? 'Knowledge Planet QR' : '知识星球「枫琳 Agent 社群」二维码') + '" decoding="async" /></span>' +
           '<div><strong>' + (isEn ? 'Knowledge Planet · Fenglin' : '知识星球 · 枫琳 Agent 社群') + '</strong><small>' + (isEn ? 'Deep-dive agent architecture & source discussions' : '夏韵鸿峰 · 深度工程实战与源码交流') + '</small></div>' +
         '</div>' +
         '<div class="fed-qr-item">' +
-          '<img id="skillsFedPubQr" alt="' + (isEn ? 'WeChat Official Account QR' : '微信公众号「鸿枫技术栈」二维码') + '" width="92" height="92" decoding="async" />' +
+          '<span class="fed-qr-frame"><img id="skillsFedPubQr" alt="' + (isEn ? 'WeChat Official Account QR' : '微信公众号「鸿枫技术栈」二维码') + '" decoding="async" /></span>' +
           '<div><strong>' + (isEn ? 'WeChat Official · Hongfeng' : '微信公众号 · 鸿枫技术栈') + '</strong><small>' + (isEn ? 'Synced live with master · engineering field notes & releases' : '主站统一同步 · 获取工程治理文章与版本更新') + '</small></div>' +
         '</div>' +
       '</div>';
