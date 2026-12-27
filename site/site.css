@@ -1,8 +1,10 @@
 /* Maple Skills — 工程手册 / 规格书风格静态官网（零构建、零框架、零外链字体）。
    视觉设计：暖纸质底色 + 细方格网 + 衬线标题 + 单一强调色（朱红 #9f2f21），暖赭仅作提示态。 */
 :root {
+  --header-h: 62px;
   --paper: #f4efe3;
   --paper-2: #ece5d5;
+  --bg: var(--paper-2);
   --grid: rgba(159, 47, 33, 0.055);
   --ink: #1c2b25;
   --ink-soft: #4b5a53;
@@ -498,7 +500,7 @@ body.doc-open { overflow: hidden; }
 
 /* Pinned Sponsor Carousel (sticky below .site-header, opaque paper surface, centered copy + <=5 dots) */
 .partner-rail {
-  position: sticky; top: 62px; z-index: 44; background: var(--paper-2);
+  position: sticky; top: var(--header-h); z-index: 44; background-color: var(--bg);
   border-bottom: 1px solid var(--line); color: var(--ink); font-size: 0.84rem;
 }
 .partner-rail[hidden] { display: none; }

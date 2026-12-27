@@ -68,13 +68,17 @@
   }
 
   function mountPartnerRail(mdc) {
-    var rail = document.getElementById('skillsPartnerRail');
+    var rail = document.getElementById('partner-rail') || document.getElementById('skillsPartnerRail');
     if (!rail) return null;
     try { if (sessionStorage.getItem('skills:rail:closed') === '1') { rail.hidden = true; return null; } } catch (_) {}
 
     var header = document.querySelector('.site-header');
     var syncTop = function () {
-      if (header) rail.style.top = Math.round(header.getBoundingClientRect().height) + 'px';
+      if (header) {
+        var h = Math.round(header.getBoundingClientRect().height) + 'px';
+        document.documentElement.style.setProperty('--header-h', h);
+        rail.style.top = h;
+      }
     };
     syncTop();
     window.addEventListener('resize', syncTop, { passive: true });
