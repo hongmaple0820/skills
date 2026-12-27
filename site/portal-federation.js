@@ -272,7 +272,7 @@
           '</div>' +
           '<div class="ln-viewport" role="status" aria-live="polite">' +
             items.map(function (it, k) {
-              return '<a class="ln-slide' + (k === idx ? ' is-active' : '') + '" href="' + esc(it.href) + '">' +
+              return '<a class="ln-slide' + (k === idx ? ' is-active' : '') + '" aria-hidden="' + String(k !== idx) + '"' + (k === idx ? '' : ' tabindex="-1"') + ' href="' + esc(it.href) + '">' +
                 '<span class="ln-tag">[' + esc(it.tag) + ']</span>' +
                 '<span class="ln-text">' + esc(it.text) + '</span>' +
               '</a>';
