@@ -125,14 +125,14 @@ window.MAPLE_SKILLS_RELEASES = {
       zh: {
         tag: '稳定版',
         changed: [
-          '官网概览区 HUD 调整：双源分项下移除「本页浏览」，Vercount 只展示「全站访问 / 独立访客」；「今日」访客取自第一方统计 Worker 快照 todayUv，与在线格同属 Worker 并独立于 Vercount 降级。',
+          '官网概览区统计卡片调整：双源分项下移除「本页浏览」，Vercount 只展示「全站访问 / 独立访客」；「今日」访客与在线格采用独立匿名计数快照，并与 Vercount 各自独立降级。',
           'R10 统计契约与站点契约测试适配：本页浏览改为可选删减、Worker 今日格允许渲染；ops-telemetry-and-hygiene 升至 v1.2.2、open-source-release-surface 升至 v1.5.4（模板 v2.14）。',
         ],
       },
       en: {
         tag: 'Stable',
         changed: [
-          'Overview HUD updated: per-page views are removed; Vercount now renders Site Visits / Visitors only, while Today visitors come from the first-party Worker snapshot todayUv and degrade independently from Vercount.',
+          'Overview telemetry card updated: per-page views are removed; Vercount now renders Site Visits / Visitors only, while Today visitors and Online presence use an independent anonymous live snapshot and degrade separately from Vercount.',
           'R10 telemetry contract and site contract test updated for optional per-page views and the Worker today cell; bumped ops-telemetry-and-hygiene to v1.2.2 and open-source-release-surface to v1.5.4 (prompt template v2.14).',
         ],
       },
@@ -143,7 +143,7 @@ window.MAPLE_SKILLS_RELEASES = {
       zh: {
         tag: '稳定版',
         changed: [
-          'ops-telemetry-and-hygiene 规范落参「双源分项」：已有 Vercount 的项目保留浏览三项，只把在线格交给第一方统计 Worker；两套状态独立降级、分开置灰、各自可随语言切换的不可用提示，Worker 读数不得混写进浏览格。',
+          'ops-telemetry-and-hygiene 规范落参「双源分项」：已有 Vercount 的项目保留浏览指标，将在线格交由独立匿名在线计数服务承接；两套状态独立降级、分开置灰，互不混写读数。',
           'open-source-release-surface 升级提示词模板升至 v2.13（R10 增补双源分项混合形态与方案表），参考文档同步；adopt-stats-worker 提示词支持纯第一方 / 双源分项两种计数形态。',
           'ops-telemetry-and-hygiene 升至 v1.2.1、open-source-release-surface 升至 v1.5.3。',
         ],
@@ -151,7 +151,7 @@ window.MAPLE_SKILLS_RELEASES = {
       en: {
         tag: 'Stable',
         changed: [
-          'ops-telemetry-and-hygiene codifies the dual-source split: sites already on Vercount keep the three view metrics and hand only the online cell to the first-party Worker, with independent states, dimming, bilingual unavailable tooltips and zero cross-writing into view cells.',
+          'ops-telemetry-and-hygiene codifies the dual-source split: sites already on Vercount keep the view metrics and route only the online cell to an independent live presence service, with separate states, dimming, bilingual tooltips and zero cross-writing.',
           'open-source-release-surface upgrade prompt advances to v2.13 (R10 hybrid shape plus comparison table row) with matching reference docs; the adopt-stats-worker prompt now supports pure-first-party and dual-source modes.',
           'Bumped ops-telemetry-and-hygiene to v1.2.1 and open-source-release-surface to v1.5.3.',
         ],
@@ -163,7 +163,7 @@ window.MAPLE_SKILLS_RELEASES = {
       zh: {
         tag: '稳定版',
         changed: [
-          '官网概览区 HUD 改为双源分项：本页浏览 / 全站访问 / 独立访客继续由 Vercount 提供（主备端点自动降级），在线人数由第一方统计 Worker（stats.hongmaple.top?site=skills）提供；两套来源状态独立，各自不可达时只置灰自己的读数并给出提示。',
+          '官网概览区统计卡片改为双源分项：浏览与访客继续由 Vercount 提供（自动降级），在线人数由独立匿名实时计数服务提供；两套来源状态独立，各自不可达时只置灰自己的读数并给出提示。',
           'release-surface-audit 的 R10 统计契约支持混合形态（Vercount 浏览 + Worker 在线），site-contract 断言两套来源同时存在且 Worker 只绘制在线格。',
           'open-source-release-surface 升至 v1.5.2。',
         ],
@@ -171,7 +171,7 @@ window.MAPLE_SKILLS_RELEASES = {
       en: {
         tag: 'Stable',
         changed: [
-          'Overview HUD now splits metrics by source: Page Views / Site Visits / Visitors stay on Vercount (primary + fallback endpoints), while Online presence comes from the first-party stats Worker (stats.hongmaple.top?site=skills). Each source degrades independently, dimming and hinting only its own cells.',
+          'Overview telemetry card now splits metrics by source: site visits and visitors stay on Vercount with automatic fallback, while Online presence comes from an independent anonymous live counter. Each source degrades independently, dimming and hinting only its own cells.',
           'release-surface-audit R10 telemetry contract supports the hybrid shape (Vercount views + Worker online); site-contract asserts both sources coexist and only the online cell is painted by the Worker.',
           'Bumped open-source-release-surface to v1.5.2.',
         ],
@@ -183,21 +183,21 @@ window.MAPLE_SKILLS_RELEASES = {
       zh: {
         tag: '稳定版',
         added: [
-          '官网概览区 HUD 接入第一方统计 Worker（stats.hongmaple.top，?site=skills）：四格读数 PV / UV / 在线 / 今日，在线灯为 0 时置灰停动画、封顶显示 1000+；新会话 POST /api/hit、按 heartbeat 定时 POST /api/ping 续在线并支持切回前台补发，本地预览 / 预渲染 / 无头 / 同会话四道闸防污染，统计域不可达四格降级为 —，彻底移除 Vercount 脚本。',
-          'release-surface-audit 的 R10 统计契约同时支持第一方 Worker 四格 HUD 与传统 Vercount 两套实现，并在 skill 参考文档写明契约与门禁口径。',
+          '官网概览区接入匿名实时统计面板：四格读数 PV / UV / 在线 / 今日，在线灯为 0 时置灰停动画、封顶显示 1000+；内置会话去重、定时心跳保活、四道防污染闸与优雅降级（服务不可达四格保持中性占位 —）。',
+          'release-surface-audit 的 R10 统计契约同时支持自建四格实时统计面板与传统 Vercount 两套实现，并在 skill 参考文档写明契约与门禁口径。',
         ],
         changed: [
-          'open-source-release-surface 升至 v1.5.1（site-and-docs.md 同步第一方计数 Worker 与审计双契约）。',
+          'open-source-release-surface 升至 v1.5.1（site-and-docs.md 同步自建实时计数与审计双契约）。',
         ],
       },
       en: {
         tag: 'Stable',
         added: [
-          'Portal overview HUD now reads the first-party stats Worker (stats.hongmaple.top, ?site=skills) with four cells: PV / UV / Online / Today. The online dot stays gray without animation at 0 and capped counts render as 1000+; new sessions POST /api/hit, heartbeat POST /api/ping keeps presence alive (also re-sent when returning to the foreground), four guardrails (local preview / prerendering / headless / once per session) prevent pollution, and all cells degrade to — when the Worker is unreachable. Legacy Vercount script removed.',
-          'release-surface-audit R10 telemetry contract now accepts both the first-party Worker four-cell HUD and legacy Vercount, with the contract and gate scope documented in the skill reference.',
+          'Portal overview card now supports four live anonymous telemetry cells (PV / UV / Online / Today): the online dot stays gray without animation at 0 and capped counts render as 1000+, with session dedupe, presence heartbeat, four anti-pollution guardrails, and graceful degradation to — when unreachable.',
+          'release-surface-audit R10 telemetry contract accepts both four-cell live telemetry and legacy Vercount, with the contract and gate scope documented in the skill reference.',
         ],
         changed: [
-          'Bumped open-source-release-surface to v1.5.1 (site-and-docs.md synced with first-party Worker and dual-contract audit).',
+          'Bumped open-source-release-surface to v1.5.1 (site-and-docs.md synced with dual-contract telemetry audit).',
         ],
       },
     },
@@ -233,17 +233,17 @@ window.MAPLE_SKILLS_RELEASES = {
       zh: {
         tag: '稳定版',
         added: [
-          'ops-telemetry-and-hygiene 新增「第一方多站点计数 Worker 落地蓝图」（references/self-hosted-stats-worker.md）：Cloudflare Worker + KV 多项目分账（?site= + SITES 白名单、KV 键带 site 段）、读写分离、在线人数短 TTL 键 + 按分钟缓存 list、限流与匿名哈希、多站点 CORS、四格 HUD、验收清单与 12 条踩坑。',
+          'ops-telemetry-and-hygiene 新增多站点匿名计数架构落地蓝图（references/self-hosted-stats-worker.md）：支持多项目隔离分账、读写分离、短 TTL 在线人数缓存、限流与匿名哈希、多站点 CORS、四格 HUD、验收清单与 12 条踩坑。',
           '新增 templates/adopt-stats-worker-prompt.md：可直接交给其他 Agent 的提示词模板（复用共享 Worker / 从零自建 / 只审计三种变体）。',
         ],
         changed: [
-          'ops-telemetry-and-hygiene 升至 v1.2.0（description 补第一方计数 Worker 与 PV/UV/在线触发词，铁律第 1 条与参考表同步，evals 补触发样本）。',
+          'ops-telemetry-and-hygiene 升至 v1.2.0（description 补多站点实时计数与 PV/UV/在线触发词，铁律第 1 条与参考表同步，evals 补触发样本）。',
         ],
       },
       en: {
         tag: 'Stable',
         added: [
-          'ops-telemetry-and-hygiene adds a first-party multi-site stats Worker blueprint (references/self-hosted-stats-worker.md): Cloudflare Worker + KV with ?site= whitelist, read/write split, online presence via short-TTL keys plus per-minute cached list, rate limiting, anonymous hashing, multi-site CORS, four-cell HUD, acceptance checklist and 12 pitfalls.',
+          'ops-telemetry-and-hygiene adds a multi-site anonymous telemetry architecture blueprint (references/self-hosted-stats-worker.md): isolated site ledgers, read/write split, cached short-TTL online presence, rate limiting, anonymous hashing, multi-site CORS, four-cell HUD, acceptance checklist and 12 pitfalls.',
           'Adds templates/adopt-stats-worker-prompt.md: copy-paste prompts for other agents (reuse a shared Worker / build from scratch / audit an existing setup).',
         ],
         changed: [

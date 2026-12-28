@@ -158,11 +158,11 @@
         lang: isEn ? 'en' : 'zh',
         sponsorGuide: {
           href: '#sponsors',
-          name: '赞助商与伙伴席位',
+          name: '品牌与生态合作',
           nameEn: 'Sponsor & Partner Slot',
-          copy: '付费或分成合作 · 面向优质 AI 与开发者工具开放，查看赞助详情',
-          copyEn: 'Paid or revenue-share placement for AI & developer tools',
-          cta: '前往赞助区',
+          copy: '面向优质 AI 与开发者工具开放品牌合作席位，查看合作详情',
+          copyEn: 'Brand & partner placements open for AI & developer tools',
+          cta: '前往合作区',
           ctaEn: 'Sponsors',
         },
         aboutGuide: {
@@ -214,7 +214,7 @@
           '<div>' +
             '<p class="res-tag mono">SPONSORS · SCALE OS SSOT</p>' +
             '<h2 id="skillsSponsorsTitle">' + (isEn ? 'Sponsors & Partners' : '赞助商与生态伙伴') + '</h2>' +
-            '<p class="section-desc">' + (isEn ? 'Synced live from master SCALE OS. Every affiliate/sponsored placement is explicitly disclosed.' : '赞助商清单实时同步自主站 SCALE OS · 全部推广/联盟链接均明确披露，绝不影响开源协议与技术评审。') + '</p>' +
+            '<p class="section-desc">' + (isEn ? 'Selected AI and developer ecosystem partners. Independent from open-source licensing and technical reviews.' : '精选优质 AI 与开发者生态合作伙伴，绝不影响开源协议与技术评审。') + '</p>' +
           '</div>' +
           '<a class="btn btn-sm btn-secondary" href="' + MASTER_ORIGIN + '/sponsors" target="_blank" rel="noopener noreferrer">' + (isEn ? 'Become a Sponsor ↗' : '赞助与合作说明 ↗') + '</a>' +
         '</div>' +
@@ -233,7 +233,7 @@
             '</article>';
           }).join('') +
         '</div>' +
-        '<p class="fed-disclosure">' + (isEn ? 'Disclosure: Sponsored/affiliate links carry rel="sponsored" — you pay the same, and this project may earn a commission.' : '披露说明：推广与联盟链接均标注 rel="sponsored"；你的购买价格不变，本站可能获得少量返佣用于维护。') + '</p>' +
+        '<p class="fed-disclosure">' + (isEn ? 'Partner links carry rel="sponsored". External services are provided by their respective platforms and never affect open-source features.' : '生态合作外链均规范标注 rel="sponsored"，外部服务由对应平台提供，不影响本项目全部开源能力。') + '</p>' +
       '</div>';
   }
 
@@ -257,7 +257,7 @@
       '<div class="fed-qr-grid">' +
         '<div class="fed-qr-item">' +
           '<span class="fed-qr-frame"><img id="skillsFedWxQr" alt="' + (isEn ? 'WeChat Tech Group QR' : '微信技术交流群二维码') + '" decoding="async" /></span>' +
-          '<div><strong>' + (isEn ? 'WeChat Tech Group' : '微信技术交流群') + '</strong><small>' + (isEn ? 'Instant local render + silent master hot-swap' : '本地 0ms 秒显 + 主站热更新 · 断网自动本地回退') + '</small></div>' +
+          '<div><strong>' + (isEn ? 'WeChat Tech Group' : '微信技术交流群') + '</strong><small>' + (isEn ? 'Scan to join for frontend & agent engineering discussions' : '扫码加入交流前端规范与 Agent 工程实践') + '</small></div>' +
         '</div>' +
         '<div class="fed-qr-item">' +
           '<span class="fed-qr-frame"><img id="skillsFedZsxqQr" alt="' + (isEn ? 'Knowledge Planet QR' : '知识星球「枫琳 Agent 社群」二维码') + '" decoding="async" /></span>' +
@@ -265,7 +265,7 @@
         '</div>' +
         '<div class="fed-qr-item">' +
           '<span class="fed-qr-frame"><img id="skillsFedPubQr" alt="' + (isEn ? 'WeChat Official Account QR' : '微信公众号「鸿枫技术栈」二维码') + '" decoding="async" /></span>' +
-          '<div><strong>' + (isEn ? 'WeChat Official · Hongfeng' : '微信公众号 · 鸿枫技术栈') + '</strong><small>' + (isEn ? 'Synced live with master · engineering field notes & releases' : '主站统一同步 · 获取工程治理文章与版本更新') + '</small></div>' +
+          '<div><strong>' + (isEn ? 'WeChat Official · Hongfeng' : '微信公众号 · 鸿枫技术栈') + '</strong><small>' + (isEn ? 'Engineering field notes & release updates' : '关注获取工程治理文章与版本更新') + '</small></div>' +
         '</div>' +
       '</div>';
     mdc.bindResilientImg(document.getElementById('skillsFedWxQr'), qr.wechat);
@@ -293,7 +293,7 @@
             '<div>' +
               '<p class="res-tag mono">WORKS MATRIX · SCALE OS SSOT</p>' +
               '<h2 id="skillsWorksTitle">' + (isEn ? 'Hongmaple Works Matrix' : '鸿枫作品矩阵') + '</h2>' +
-              '<p class="section-desc">' + (isEn ? 'Synced live from SCALE OS master data source — workflows, memory OS, plugins & AI apps.' : '数据源实时同步自主站 SCALE OS · 涵盖工作流、记忆 OS、插件套装与在线 AI 应用。') + '</p>' +
+              '<p class="section-desc">' + (isEn ? 'Works across workflows, memory systems, plugin suites & online AI apps.' : '涵盖工作流、记忆系统、插件套装与在线 AI 应用的产品矩阵。') + '</p>' +
             '</div>' +
             '<a class="btn btn-sm btn-secondary" href="' + MASTER_ORIGIN + '/works" target="_blank" rel="noopener noreferrer">' + (isEn ? 'Master Works ↗' : '主站完整矩阵 ↗') + '</a>' +
           '</div>' +
@@ -349,7 +349,7 @@
             '<div>' +
               '<p class="res-tag mono">FRIEND LINKS · SCALE OS SSOT</p>' +
               '<h2 id="skillsFriendsTitle">' + (isEn ? 'Friend Links' : '友情链接') + '</h2>' +
-              '<p class="section-desc">' + (isEn ? 'Synced live from SCALE OS — sister projects & open-source ecosystem partners.' : '数据源实时同步自主站 SCALE OS · 同系作品与开源生态伙伴。') + '</p>' +
+              '<p class="section-desc">' + (isEn ? 'Sister projects & open-source ecosystem partners.' : '精选同系作品与开源生态伙伴站点。') + '</p>' +
             '</div>' +
             '<a class="btn btn-sm btn-secondary" href="' + MASTER_ORIGIN + '/friends" target="_blank" rel="noopener noreferrer">' + (isEn ? 'Master Friends ↗' : '申请友链 / 主站 ↗') + '</a>' +
           '</div>' +

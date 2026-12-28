@@ -10,4 +10,10 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
+function syncAboutCard() {
+  const dstCard = document.querySelector('#aboutModal .about-card');
+  const srcCard = document.querySelector('#aboutSection .about-card');
+  if (dstCard && srcCard) dstCard.innerHTML = srcCard.innerHTML;
+}
+
 tick();

@@ -137,7 +137,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
       "titleEn": "fe-design-discipline (v2.7.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "192ba34b2213"
+      "hash": "08166a7f8b85"
     },
     {
       "slug": "skill-computer-use-and-e2e",

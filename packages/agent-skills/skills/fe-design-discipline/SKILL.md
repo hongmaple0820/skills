@@ -40,15 +40,16 @@ metadata:
 | 沉浸式 3D 主题舞台、纯净模式自由视角、全屏小游戏与 3D 旅游沙盘 | `references/immersive-3d-experience.md` |
 | **360px 移动端精修与二维码零畸变通用提示词模板（v1.0）** | `templates/mobile-360-audit-prompt.md` |
 
-## 3. 随包零依赖前端反模式与安全审计脚本（14 项检查）
+## 3. 随包零依赖前端反模式与安全审计脚本（16 项检查）
 
 ```bash
 node scripts/fe-design-audit.mjs --root "<项目根目录>"
+node scripts/fe-design-audit.mjs --roots "<站点1>,<站点2>" --json
 node scripts/fe-design-audit.mjs --dir "<docs或前端目录>" --mode manual --json
 node scripts/fe-design-audit.mjs --negative-test
 ```
 
-新增门禁：#13 `motion-physics-discipline`（拦截 `@keyframes` 里的 `scale(0)` 入场与 `opacity` 过冲弹簧）；#14 `ai-slop-copy-hygiene`（拦截可见 HTML/UI 中的伪对比、空洞安抚词、明显 UI 旁白与中文单字按钮动词）。
+重点门禁：#5 `no-copy-tech-leak`（拦截库表/内部 Worker/端点/同步回退/存储引擎文案泄露）；#13 `motion-physics-discipline`；#14 `ai-slop-copy-hygiene`；#15 `no-raw-monetization-copy`（拦截返佣/推广披露/分成/维护赞助措辞并校验联盟外链 `rel="sponsored"`）；#16 `no-duplicate-stats-panel`（拦截重复统计面板及未剥离统计块的 `innerHTML` 克隆）。
 
 ## 4. 上游权威参考路径
 

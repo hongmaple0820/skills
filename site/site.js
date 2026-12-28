@@ -44,8 +44,8 @@
       en: { q: 'How does dual-host deployment to GitHub Pages and Cloudflare Pages work?', a: 'The isolated site/ directory deploys via pages.yml to GitHub Pages and deploy-cloudflare-pages.yml to Cloudflare Pages (bootstrapped via setup-secrets.cmd). Locally, deploy-site.mjs uses cf CLI by default unless a Wrangler config exists.' }
     },
     {
-      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '概览区静态卡采用双源分项：全站访问 / 独立访客由 Vercount 提供（脚本异步注入，主备端点 events.vercount.one → cn.vercount.one 自动降级，两端不可达保持中性占位 —）；在线人数与今日访客由第一方多站点计数 Worker（stats.hongmaple.top，site=skills 独立账本）提供——POST /api/hit 登记在线、快照 heartbeat 驱动 POST /api/ping 每 60s 续在线（只续在线不改 PV/UV），在线为 0 时圆点置灰，封顶显示 1000+，服务不可达仅在线/今日降级为 —。绝不硬编码假数字或用 localStorage 自增伪造；访客标识仅为本地随机 UUID（哈希后去重），无 Cookie、不采集个人信息。' },
-      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'The Overview card uses two sources per metric: site visits / visitors come from Vercount (async script injection with primary events.vercount.one -> fallback cn.vercount.one and a neutral "—" when both are unreachable); online presence and today visitors come from our first-party multi-site counter Worker (stats.hongmaple.top, site=skills isolated ledger) — POST /api/hit registers presence, the snapshot heartbeat drives POST /api/ping every 60s to renew presence only (never PV/UV), the dot stays gray at 0, capped counts show 1000+, and only the online/today cells degrade to "—" when it is unreachable. Values are never hardcoded or inflated via localStorage; visitor ids are random local UUIDs hashed for dedupe, with no cookies and no personal data.' }
+      zh: { q: '网站访问统计如何保证真实且不阻塞页面？', a: '概览区静态卡采用分项统计：全站访问 / 独立访客由 Vercount 提供（脚本异步加载，不可达时保持中性占位 —）；在线人数与今日访客由独立匿名计数服务实时更新，在线为 0 时圆点置灰，封顶显示 1000+，服务不可达仅在线/今日降级为 —。绝不硬编码假数字或用本地存储自增伪造；仅做匿名汇总去重，无 Cookie、不采集个人信息。' },
+      en: { q: 'How are site telemetry numbers measured without blocking or faking?', a: 'The Overview card measures metrics without blocking rendering: site visits / visitors come from Vercount (loaded asynchronously with a neutral "—" fallback); online presence and today visitors come from an anonymous live counter that stays gray at 0, caps at 1000+, and degrades only those cells to "—" if unavailable. Values are never hardcoded or inflated locally, with no cookies and no personal data collected.' }
     },
     {
       zh: { q: '概览区的 GitHub Star 数是真实的吗？', a: '是。它主读 shields.io 服务端缓存的公开计数（不占用访客 IP 的 GitHub 匿名配额），失败回落 GitHub 公开 API 的 stargazers_count，并用 sessionStorage 做 30 分钟短缓存；两端都不可达时保留中性占位 —，不会写死数字或本地自增。如果项目帮你省了时间，点个 Star 能让更多人看到。' },
@@ -214,7 +214,7 @@
       pulseSiteUv: '独立访客',
       pulseOnline: '在线',
       pulseToday: '今日',
-      pulseSource: '浏览由 Vercount 提供 · 在线与今日由第一方 Worker 统计',
+      pulseSource: '浏览由 Vercount 提供 · 在线与今日采用匿名汇总统计',
       pulseUnavailable: 'Vercount 统计暂时不可达，已降级保持中性占位 —',
       pulseOnlineUnavailable: '在线与今日统计服务暂时不可达，已降级显示中性占位 —',
       starAria: '在 GitHub 上为项目点亮 Star',
@@ -389,7 +389,7 @@
       pulseSiteUv: 'Visitors',
       pulseOnline: 'Online',
       pulseToday: 'Today',
-      pulseSource: 'Views by Vercount · Online & today by first-party Worker',
+      pulseSource: 'Views by Vercount · Online & today via anonymous aggregate stats',
       pulseUnavailable: 'Vercount stats unreachable; showing neutral placeholder —',
       pulseOnlineUnavailable: 'Online & today stats unreachable; showing neutral placeholder —',
       starAria: 'Star this project on GitHub',

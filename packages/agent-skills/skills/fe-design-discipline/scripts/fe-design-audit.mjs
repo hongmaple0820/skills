@@ -2,13 +2,13 @@
 /**
  * fe-design-discipline 前端视觉与企业级交互静态审计脚本（零 npm 依赖 ESM，Node >= 18）
  *
- * 检查项（14 项静态门禁）：
+ * 检查项（16 项静态门禁）：
  *   1. narrow-nav-visible：检测 @media (max-width: ...) 中将主导航（.nav/.nav-links/.site-nav/.top-nav/header nav）
  *      直接 display:none 且页面无移动端菜单开关/抽屉兜底的反模式
  *   2. no-ai-slop-gradient：在工程手册/文档站模式（manual）拦截典型 AI 紫蓝霓虹渐变与荧光阴影（支持 design-exception 豁免）
  *   3. theme-tokens-and-parity：校验 CSS 具备 :root 设计 Token、双主题支持（[data-theme=]/prefers-color-scheme/.dark）与 border-box
  *   4. html-a11y-and-qr：校验 <meta name="viewport">（禁 user-scalable=no / maximum-scale=1）、零重复 DOM id、favicon 声明与二维码禁用 loading="lazy"
- *   5. no-copy-tech-leak：拦截 HTML 正文泄露数据库表/SQL（tb_user_ / SELECT * FROM）或 Lorem ipsum 占位文案
+ *   5. no-copy-tech-leak：拦截可见 HTML/UI 文案泄露库表/SQL、Lorem ipsum、内部 Worker/边缘计数/端点、数据源同步/回退或存储引擎黑话
  *   6. gpu-blur-discipline：拦截通配符 * 使用 backdrop-filter 或 blur(>=60px) 导致的 GPU 掉帧风险
  *   7. fe-security-hygiene：拦截 target="_blank" 缺 noopener、javascript: 伪协议、document.write/eval 及生产公开 sourceMappingURL
  *   8. ux-motion-discipline：当 CSS 使用 @keyframes 或 scroll-behavior: smooth 时要求同步声明 prefers-reduced-motion 降级
@@ -20,9 +20,12 @@
  *   12. mobile-360-qr-and-carousel：绝对定位非激活轮播帧必含 visibility:hidden，拦截锁死正方形 width="N" height="N" 的二维码
  *   13. motion-physics-discipline：拦截 @keyframes 中的 scale(0) 入场与 opacity 过冲弹簧曲线（cubic-bezier y>1）
  *   14. ai-slop-copy-hygiene：拦截可见 HTML/UI 中的 AI 伪对比、空洞安抚词、显而易见 UI 旁白与中文单字按钮动词
+ *   15. no-raw-monetization-copy：拦截可见 UI/文案中的直白返佣、推广披露、分成合作与维护赞助措辞，校验联盟外链含 rel="sponsored"
+ *   16. no-duplicate-stats-panel：拦截同页重复渲染统计面板（site-pulse / vercount / hud-telemetry）及未剥离统计面板的 DOM innerHTML 克隆
  *
  * 用法：
  *   node scripts/fe-design-audit.mjs --root <项目根目录> [--mode auto|manual|glass] [--json]
+ *   node scripts/fe-design-audit.mjs --roots <目录1,目录2,...> [--mode auto|manual|glass] [--json]
  *   node scripts/fe-design-audit.mjs --dir <前端或docs目录> [--mode auto|manual|glass] [--json]
  *   node scripts/fe-design-audit.mjs --negative-test [--json]
  */
@@ -31,17 +34,38 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'target', '.vitest', '.tmp', '.tmp-shots', 'vendor', 'pages', 'api']);
+const SKIP_DIRS = new Set([
+  'node_modules', '.git', '.next', 'dist', 'build', 'target', '.vitest', '.tmp', '.tmp-shots',
+  'vendor', 'pages', 'api', 'coverage', '__pycache__', 'tests', '__tests__', 'test', 'evals',
+  'src-tauri', 'android', 'ios', 'mini-services', 'game-worker', 'stats-worker', 'prisma', 'db', 'server',
+  'scripts', 'skills', 'browser-extension', 'native-bridge', 'agent-ctx', 'logs', 'content', 'download', 'examples'
+]);
+const SKIP_FILE_RE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\.min\.(?:js|css)$)/i;
 const PRIMARY_NAV_TARGET_RE = /(?:^|[\s>+~])(?:\.nav-links|\.site-nav|\.top-nav|\.header-nav|\.primary-nav|\.main-nav|\.nav|header\s+nav)$/i;
 const MOBILE_MENU_FALLBACK_RE = /(?:nav-toggle|menu-toggle|mobile-nav|mobile-menu|nav-drawer|hamburger|aria-controls=["'][^"']*nav)/i;
 const NEON_PURPLE_RE = /(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|c026d3|a21caf|764ba2|667eea|d946ef)\b|rgba?\(\s*(?:124,\s*58,\s*237|139,\s*92,\s*246|168,\s*85,\s*247|147,\s*51,\s*234|217,\s*70,\s*239))/i;
 const NEON_BLUE_CYAN_RE = /(?:#(?:3b82f6|06b6d4|22d3ee|6366f1|4f46e5|2563eb|00f5ff)\b|rgba?\(\s*(?:59,\s*130,\s*246|6,\s*182,\s*212|99,\s*102,\s*241))/i;
-const TECH_LEAK_RE = /\btb_[a-z0-9_]+\.[a-z0-9_]+|\bSELECT\s+\*\s+FROM\b|\bLorem\s+ipsum\b/i;
+
+const TECH_LEAK_PATTERNS = [
+  { label: '库表/SQL/占位', re: /\btb_[a-z0-9_]+\.[a-z0-9_]+|\bSELECT\s+\*\s+FROM\b|\bLorem\s+ipsum\b/i },
+  { label: '内部统计架构词', re: /第一方\s*(?:Cloudflare\s*|多站点计数\s*|统计\s*|共享\s*)?(?:Worker|边缘计数|共享边缘统计|边缘地理)|(?:First-Party|self-hosted)\s+(?:multi-site\s+counter\s+|stats\s+|counter\s+)?(?:Worker|Edge\b)/i },
+  { label: '内部统计端点', re: /\b(?:GET|POST)\s+\/api\/(?:stats|hit|ping)\b|Worker\s*·\s*stats\.hongmaple\.top|stats\.hongmaple\.top\?site=/i },
+  { label: '同步/回退机制暴露', re: /数据源(?:实时)?同步自主站|同步自主站\s*SCALE\s*OS|断网自动(?:本地)?回退|断网自动回退(?:本地)?/i },
+  { label: '部署线路技术词', re: /官方主站[（(]CDN[）)]|备用线路[（(]Pages[）)]/i },
+  { label: '存储引擎暴露', re: /IndexedDB\s*气象快照|本地数据存储引擎[（(]IndexedDB[）)]|轻量配置\s*[（(]localStorage[）)]/i }
+];
+
+const RAW_MONETIZATION_PATTERNS = [
+  { label: '推广披露', re: /推广披露/ },
+  { label: '返佣/佣金措辞', re: /(?:可能)?获得(?:返佣|佣金)|赚取佣金|返佣比例|含返佣|返利链接|\baffiliate\s+commission\b|\bearn\s+a\s+commission\b|\baffiliate\s+parameters\b/i },
+  { label: '直白分成/赞助盈利', re: /付费或分成合作|分成合作|抽成合作|带来维护赞助|为[^，。,\n]{1,20}带来(?:返佣|佣金|赞助收益|分成)/ }
+];
+
 const SPLASH_MARKUP_RE = /<(?:div|section|main|aside|dialog)\b[^>]*(?:id|class)\s*=\s*["'][^"']*(?:boot|splash|launch-screen|app-loading|loading-screen|splash-screen|preloader)[^"']*["']/i;
 const MIN_VISIBLE_RE = /(?:MIN_VISIBLE_MS|MIN_DISPLAY_MS|MIN_SPLASH_MS|MIN_SPLASH_DURATION|minVisibleMs|minDisplayMs|minSplashMs)\s*=\s*([0-9][0-9_]*)/;
 
 function parseArgs(argv) {
-  const opts = { root: '', dir: '', mode: 'auto', json: false, negativeTest: false, help: false };
+  const opts = { root: '', roots: [], dir: '', mode: 'auto', json: false, negativeTest: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') opts.help = true;
@@ -49,7 +73,11 @@ function parseArgs(argv) {
     else if (a === '--negative-test') opts.negativeTest = true;
     else if (a === '--root' && argv[i + 1]) opts.root = path.resolve(argv[++i]);
     else if (a.startsWith('--root=')) opts.root = path.resolve(a.slice('--root='.length));
-    else if (a === '--dir' && argv[i + 1]) opts.dir = path.resolve(argv[++i]);
+    else if (a === '--roots' && argv[i + 1]) {
+      opts.roots.push(...argv[++i].split(',').map(s => s.trim()).filter(Boolean).map(s => path.resolve(s)));
+    } else if (a.startsWith('--roots=')) {
+      opts.roots.push(...a.slice('--roots='.length).split(',').map(s => s.trim()).filter(Boolean).map(s => path.resolve(s)));
+    } else if (a === '--dir' && argv[i + 1]) opts.dir = path.resolve(argv[++i]);
     else if (a.startsWith('--dir=')) opts.dir = path.resolve(a.slice('--dir='.length));
     else if (a === '--mode' && argv[i + 1]) opts.mode = argv[++i].toLowerCase();
     else if (a.startsWith('--mode=')) opts.mode = a.slice('--mode='.length).toLowerCase();
@@ -58,12 +86,12 @@ function parseArgs(argv) {
 }
 
 function collectFiles(dir, exts, out = [], depth = 0) {
-  if (depth > 3 || !fs.existsSync(dir)) return out;
+  if (depth > 5 || !fs.existsSync(dir)) return out;
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) {
       if (SKIP_DIRS.has(e.name) || e.name.startsWith('.')) continue;
       collectFiles(path.join(dir, e.name), exts, out, depth + 1);
-    } else if (e.isFile() && exts.has(path.extname(e.name).toLowerCase())) {
+    } else if (e.isFile() && !SKIP_FILE_RE.test(e.name) && exts.has(path.extname(e.name).toLowerCase())) {
       out.push(path.join(dir, e.name));
     }
   }
@@ -72,6 +100,69 @@ function collectFiles(dir, exts, out = [], depth = 0) {
 
 function stripCssCommentsPreserveExceptions(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, (m) => (/design-exception/i.test(m) ? m : ''));
+}
+
+function stripHtmlNonVisible(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/<script\b[\s\S]*?<\/script>/gi, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/<style\b[\s\S]*?<\/style>/gi, (m) => m.replace(/[^\n]/g, ''));
+}
+
+function isCommentOnlyCodeLine(line) {
+  const t = line.trim();
+  return !t || t.startsWith('//') || t.startsWith('/*') || t.startsWith('*');
+}
+
+function stripCodeBlockCommentsPreserveLines(code) {
+  let out = '';
+  let i = 0;
+  let quote = '';
+  while (i < code.length) {
+    const ch = code[i];
+    const next = code[i + 1];
+    if (quote) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += next;
+        i += 2;
+        continue;
+      }
+      if (ch === quote || (quote !== '`' && ch === '\n')) {
+        quote = '';
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === '\'' || ch === '"' || ch === '`') {
+      quote = ch;
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      const nl = code.indexOf('\n', i);
+      const end = nl === -1 ? code.length : nl;
+      out += code.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      const close = code.indexOf('*/', i + 2);
+      const end = close === -1 ? code.length : close + 2;
+      const chunk = code.slice(i, end);
+      if (/audit-ignore|copy-leak-ignore|monetization-ignore|design-exception/i.test(chunk)) {
+        out += chunk;
+      } else {
+        out += chunk.replace(/[^\n]/g, ' ');
+      }
+      i = end;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
 }
 
 /** Extract top-level @media (...) { ... } blocks with balanced brace scanning */
@@ -97,16 +188,20 @@ function extractMediaBlocks(css) {
   return blocks;
 }
 
-function resolveTargetDir(opts) {
-  if (opts.dir) return opts.dir;
-  const base = opts.root || process.cwd();
+export function resolveTargetDirForRoot(base) {
   const siteIndex = path.join(base, 'site', 'index.html');
   if (fs.existsSync(siteIndex)) return path.join(base, 'site');
   const docsIndex = path.join(base, 'docs', 'index.html');
   if (fs.existsSync(docsIndex)) return path.join(base, 'docs');
+  if (fs.existsSync(path.join(base, 'src', 'app'))) return path.join(base, 'src');
   const srcStyles = path.join(base, 'src', 'styles');
   if (fs.existsSync(srcStyles) && fs.existsSync(path.join(base, 'index.html'))) return base;
   return base;
+}
+
+function resolveTargetDir(opts) {
+  if (opts.dir) return opts.dir;
+  return resolveTargetDirForRoot(opts.root || process.cwd());
 }
 
 export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
@@ -115,12 +210,14 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
 
   const htmlFiles = collectFiles(targetDir, new Set(['.html', '.htm']));
   const cssFiles = collectFiles(targetDir, new Set(['.css']));
-  const allHtml = htmlFiles.map(f => ({ file: path.relative(targetDir, f), content: fs.readFileSync(f, 'utf8') }));
-  const allCss = cssFiles.map(f => ({ file: path.relative(targetDir, f), content: fs.readFileSync(f, 'utf8') }));
+  const codeFiles = collectFiles(targetDir, new Set(['.js', '.mjs', '.ts', '.jsx', '.tsx', '.vue']));
+  const allHtml = htmlFiles.map(f => ({ file: path.relative(targetDir, f).replace(/\\/g, '/'), content: fs.readFileSync(f, 'utf8') }));
+  const allCss = cssFiles.map(f => ({ file: path.relative(targetDir, f).replace(/\\/g, '/'), content: fs.readFileSync(f, 'utf8') }));
+  const allCode = codeFiles.map(f => ({ file: path.relative(targetDir, f).replace(/\\/g, '/'), content: fs.readFileSync(f, 'utf8') }));
 
-  if (allHtml.length === 0 && allCss.length === 0) {
-    add('files-present', '前端 HTML / CSS 资产发现', false, 'error', `未在 ${targetDir} 检出任何 .html 或 .css 文件`);
-    return { targetDir, mode: requestedMode, ok: false, errors: 1, warnings: 0, checks };
+  if (allHtml.length === 0 && allCss.length === 0 && allCode.length === 0) {
+    add('files-present', '前端 HTML / CSS / 代码资产发现', false, 'error', `未在 ${targetDir} 检出任何前端源码文件`);
+    return { targetDir, mode: requestedMode, htmlCount: 0, cssCount: 0, codeCount: 0, ok: false, errors: 1, warnings: 0, checks };
   }
 
   const combinedCss = allCss.map(c => c.content).join('\n');
@@ -205,7 +302,7 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
   add(
     'theme-tokens-and-parity',
     '设计 Token、多主题支持与盒模型基线',
-    hasRootTokens && hasThemeSwitch,
+    allCss.length === 0 || (hasRootTokens && hasThemeSwitch),
     'error',
     tokenIssues.length ? tokenIssues.join('；') : `已核验 ${allCss.length} 份 CSS：:root Token、多主题与 border-box 齐全`
   );
@@ -213,8 +310,6 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
   // 4. HTML A11y, viewport, favicon & QR non-lazy
   const htmlIssues = [];
   for (const { file, content } of allHtml) {
-    // Fragments (splash snippets, partials injected at build time) have no <head>,
-    // so viewport / favicon requirements only apply to real documents.
     const isDocument = /<!doctype\b|<html\b/i.test(content);
     if (isDocument) {
       const vpMatch = /<meta\b[^>]*name=["']viewport["'][^>]*>/i.exec(content);
@@ -246,21 +341,43 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     htmlIssues.length ? htmlIssues.join('；') : `已核验 ${allHtml.length} 份 HTML：视口/唯一 ID/Favicon/二维码均合规`
   );
 
-  // 5. No DB/SQL/placeholder copy leak in HTML
+  // 5. No DB/SQL/placeholder/internal-tech copy leak in HTML & UI code
   const leakHits = [];
   for (const { file, content } of allHtml) {
-    const visibleText = content
-      .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-      .replace(/<style\b[\s\S]*?<\/style>/gi, '');
-    const m = TECH_LEAK_RE.exec(visibleText);
-    if (m) leakHits.push(`${file} (${m[0]})`);
+    const visibleLines = stripHtmlNonVisible(content).split(/\r?\n/);
+    visibleLines.forEach((ln, idx) => {
+      if (/audit-ignore|copy-leak-ignore|design-exception/i.test(ln)) return;
+      for (const pat of TECH_LEAK_PATTERNS) {
+        const m = pat.re.exec(ln);
+        if (m) {
+          leakHits.push(`${file}:${idx + 1} (${pat.label}: ${m[0].slice(0, 32)})`);
+          break;
+        }
+      }
+    });
+  }
+  for (const { file, content } of allCode) {
+    const lines = stripCodeBlockCommentsPreserveLines(content).split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      if (isCommentOnlyCodeLine(ln) || /audit-ignore|copy-leak-ignore|design-exception/i.test(ln)) return;
+      if (/\b(?:console\.(?:log|warn|error)|throw\s+new\s+Error|assert\.)/.test(ln)) return;
+      for (const pat of TECH_LEAK_PATTERNS) {
+        const m = pat.re.exec(ln);
+        if (m) {
+          leakHits.push(`${file}:${idx + 1} (${pat.label}: ${m[0].slice(0, 32)})`);
+          break;
+        }
+      }
+    });
   }
   add(
     'no-copy-tech-leak',
-    '页面文案零技术黑话与占位符泄漏',
+    '页面与 UI 文案零内部技术黑话与占位符泄漏',
     leakHits.length === 0,
     'error',
-    leakHits.length ? `检出疑似数据库字段/占位文案泄漏：${leakHits.join('；')}` : '0 处数据库字段或 Lorem ipsum 占位泄漏'
+    leakHits.length
+      ? `检出 ${leakHits.length} 处内部技术/端点/占位文案泄漏：${leakHits.slice(0, 8).join('；')}`
+      : '0 处数据库字段、内部 Worker/端点、同步回退或存储引擎文案泄漏'
   );
 
   // 6. GPU backdrop-filter discipline
@@ -285,8 +402,6 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
   );
 
   // 7. Frontend security hygiene (HTML + JS/TS/Vue)
-  const codeFiles = collectFiles(targetDir, new Set(['.js', '.ts', '.jsx', '.tsx', '.vue']));
-  const allCode = codeFiles.map(f => ({ file: path.relative(targetDir, f), content: fs.readFileSync(f, 'utf8') }));
   const secHits = [];
   for (const { file, content } of allHtml) {
     const lines = content.split(/\r?\n/);
@@ -304,7 +419,7 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     const lines = content.split(/\r?\n/);
     lines.forEach((ln, idx) => {
       if (/audit-ignore|design-exception/i.test(ln)) return;
-      if (/\bdocument\.write\s*\(|\beval\(/.test(ln)) {
+      if (/\bdocument\.write\s*\(|\beval\((?!\?)/.test(ln)) {
         secHits.push(`${file}:${idx + 1} (高危 DOM/动态执行 document.write 或 eval)`);
       }
       if (/sourceMappingURL\s*=/i.test(ln)) {
@@ -412,8 +527,6 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
 
   // 11. Immersive 3D runtime contract (WebGL / Three.js)
   const allRuntimeCode = [...allCode, ...allHtml].map(c => c.content).join('\n');
-  // 仅在真实 WebGL 代码上触发（大小写敏感的 `THREE.` 命名空间 / WebGLRenderer / getContext('webgl')），
-  // 避免命中普通文案（如 "Three.js r160 · …" 介绍字符串）造成误报。
   const webglDetected = /(?:^|[^A-Za-z0-9_$])THREE\.|\bWebGLRenderer\b|getContext\s*\(\s*['"](?:webgl2?|experimental-webgl)['"]/.test(allRuntimeCode);
   const immersiveIssues = [];
   if (webglDetected) {
@@ -421,8 +534,6 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     if (!/prefers-reduced-motion\s*:\s*reduce/i.test(motionText)) {
       immersiveIssues.push('缺少 prefers-reduced-motion 降级（应关闭自动环绕或降低粒子/动画强度）');
     }
-    // DPR 上限：接受 Math.min(devicePixelRatio, <=2 的数字字面量) 或任意常量标识符
-    // （如 DPR_CAP / MAX_PIXEL_RATIO / qualityCap；若同文件能解析到其数值定义则要求 <= 2）
     const dprCaps = [...allRuntimeCode.matchAll(/Math\.min\s*\([^)\n]*devicePixelRatio[^)\n]*,\s*([^)\n]+?)\s*\)/gi)].map(m => m[1].trim());
     const hasDprCap = dprCaps.some(cap => {
       if (/^[A-Za-z_$][\w$]*$/.test(cap)) {
@@ -474,7 +585,7 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
       const wMatch = /\bwidth\s*=\s*["'](\d+)["']/i.exec(tag);
       const hMatch = /\bheight\s*=\s*["'](\d+)["']/i.exec(tag);
       if (wMatch && hMatch && wMatch[1] === hMatch[1]) {
-        carouselOrQrIssues.push(`${h.rel} 二维码 <img> 锁死正方形属性 width="${wMatch[1]}" height="${hMatch[1]}"（会导致横版公众号/竖版海报畸变，应移除固定宽高并外包 .qr-frame）`);
+        carouselOrQrIssues.push(`${h.file} 二维码 <img> 锁死正方形属性 width="${wMatch[1]}" height="${hMatch[1]}"（会导致横版公众号/竖版海报畸变，应移除固定宽高并外包 .qr-frame）`);
       }
     }
   }
@@ -521,9 +632,7 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     { label: '中文单字动词按钮', re: /<(?:button|a)\b[^>]*>\s*(?:问|看|改|选|填|停|换)\s*<\/(?:button|a)>/ }
   ];
   for (const { file, content } of allHtml) {
-    const visible = content
-      .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-      .replace(/<style\b[\s\S]*?<\/style>/gi, '');
+    const visible = stripHtmlNonVisible(content);
     const lines = visible.split(/\r?\n/);
     lines.forEach((ln, idx) => {
       if (/copy-slop-ignore|audit-ignore/i.test(ln)) return;
@@ -544,9 +653,105 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
     copySlopHits.length ? copySlopHits.slice(0, 5).join('；') : '可见 HTML 文案零 AI 腔与单字按钮动词'
   );
 
+  // 15. No raw monetization / affiliate commission wording & rel="sponsored" check
+  const monetizationHits = [];
+  for (const { file, content } of allHtml) {
+    const visibleLines = stripHtmlNonVisible(content).split(/\r?\n/);
+    visibleLines.forEach((ln, idx) => {
+      if (/audit-ignore|monetization-ignore|design-exception/i.test(ln)) return;
+      for (const pat of RAW_MONETIZATION_PATTERNS) {
+        const m = pat.re.exec(ln);
+        if (m) {
+          monetizationHits.push(`${file}:${idx + 1} (${pat.label}: ${m[0].slice(0, 28)})`);
+          break;
+        }
+      }
+      if (/<a\b[^>]*href=["'][^"']*(?:utm_source=affiliate|utm_content=aff_)[^"']*["'][^>]*target=["']_blank["'](?![^>]*rel=["'][^"']*sponsored)/i.test(ln)) {
+        monetizationHits.push(`${file}:${idx + 1} (联盟外链缺少 rel="sponsored")`);
+      }
+    });
+  }
+  for (const { file, content } of allCode) {
+    const lines = stripCodeBlockCommentsPreserveLines(content).split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      if (isCommentOnlyCodeLine(ln) || /audit-ignore|monetization-ignore|design-exception/i.test(ln)) return;
+      for (const pat of RAW_MONETIZATION_PATTERNS) {
+        const m = pat.re.exec(ln);
+        if (m) {
+          monetizationHits.push(`${file}:${idx + 1} (${pat.label}: ${m[0].slice(0, 28)})`);
+          break;
+        }
+      }
+      if (/<a\b[^>]*href=["'][^"']*(?:utm_source=affiliate|utm_content=aff_)[^"']*["'][^>]*target=["']_blank["'](?![^>]*rel=["'][^"']*sponsored)/i.test(ln)) {
+        monetizationHits.push(`${file}:${idx + 1} (联盟外链缺少 rel="sponsored")`);
+      }
+    });
+  }
+  add(
+    'no-raw-monetization-copy',
+    '商业合作文案克制与联盟外链 sponsored 规范',
+    monetizationHits.length === 0,
+    'error',
+    monetizationHits.length
+      ? `检出 ${monetizationHits.length} 处直白盈利/返佣文案或缺失 sponsored：${monetizationHits.slice(0, 8).join('；')}`
+      : '0 处直白返佣/推广披露/分成文案，联盟外链均规范标注'
+  );
+
+  // 16. No duplicate statistics panels or unsafe innerHTML cloning of stats containers
+  const dupStatsHits = [];
+  for (const { file, content } of allHtml) {
+    const visible = stripHtmlNonVisible(content);
+    const pulseCount = (visible.match(/\bclass=["'](?:[^"']*\s)?site-pulse(?:\s[^"']*)?["']/gi) || []).length;
+    if (pulseCount >= 2) {
+      dupStatsHits.push(`${file}: 同页重复渲染 .site-pulse 统计卡片 (${pulseCount} 处)`);
+    }
+    for (const uniqueStatId of ['vercount_value_site_pv', 'vercount_value_site_uv', 'hud-telemetry-online', 'hud-telemetry-today']) {
+      const cnt = (visible.match(new RegExp(`\\bid=["']${uniqueStatId}["']`, 'g')) || []).length;
+      if (cnt >= 2) {
+        dupStatsHits.push(`${file}: 同页重复声明统计节点 #${uniqueStatId} (${cnt} 处)`);
+      }
+    }
+  }
+  for (const { file, content } of allCode) {
+    const lines = stripCodeBlockCommentsPreserveLines(content).split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      if (isCommentOnlyCodeLine(ln) || /audit-ignore/i.test(ln)) continue;
+      if (/\.innerHTML\s*=\s*[A-Za-z0-9_$.]+\.innerHTML\b/.test(ln)) {
+        const beforeCtx = lines.slice(Math.max(0, i - 8), i + 1).join('\n');
+        if (/about|stats|card/i.test(beforeCtx)) {
+          const afterCtx = lines.slice(i, Math.min(lines.length, i + 10)).join('\n');
+          const stripsStats = /(?:ms-about-stats|data-site-stats-panel|site-pulse)[\s\S]*?\.remove\s*\(/.test(afterCtx);
+          if (!stripsStats) {
+            dupStatsHits.push(`${file}:${i + 1} (innerHTML 克隆关于/卡片时未剥离统计面板，易致同屏重复渲染)`);
+          }
+        }
+      }
+    }
+  }
+  add(
+    'no-duplicate-stats-panel',
+    '统计面板单实例防重复渲染（同页去重 + 克隆剥离）',
+    dupStatsHits.length === 0,
+    'error',
+    dupStatsHits.length
+      ? `检出 ${dupStatsHits.length} 处统计面板重复风险：${dupStatsHits.slice(0, 6).join('；')}`
+      : '0 处同页重复统计面板或未剥离统计块的 DOM 克隆'
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
-  return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
+  return {
+    targetDir,
+    mode: effectiveMode,
+    htmlCount: allHtml.length,
+    cssCount: allCss.length,
+    codeCount: allCode.length,
+    ok: errors === 0,
+    errors,
+    warnings,
+    checks
+  };
 }
 
 function runNegativeSelfTest() {
@@ -562,6 +767,11 @@ function runNegativeSelfTest() {
         '<header><nav class="nav-links"><a href="https://example.com" target="_blank">A</a></nav></header>',
         '<div id="app-splash" class="app-loading"><span class="logo">Loading</span></div>',
         '<div id="dup">Lorem ipsum dolor</div><div id="dup">tb_user_daily_score.emotion_score</div>',
+        '<p>由第一方 Worker · stats.hongmaple.top 与 self-hosted Worker 驱动，数据源实时同步自主站 SCALE OS。</p>',
+        '<p>推广披露：通过此链接访问可能获得返佣，带来维护赞助。</p>',
+        '<a href="/go/partner?utm_source=affiliate&ref=1" target="_blank" rel="noopener noreferrer">Partner</a>',
+        '<div class="site-pulse"><span id="vercount_value_site_pv">—</span></div>',
+        '<div class="site-pulse"><span id="hud-telemetry-online">—</span></div>',
         '<p>这并非普通页面，而是无缝地为您服务，请放心点击下方按钮即可。</p><button>改</button>',
         '<img src="assets/wechat-mp.png" width="128" height="128" loading="lazy">',
         '<button id="navToggle" class="nav-toggle" data-i18n="nav.menu">Menu</button>',
@@ -571,7 +781,14 @@ function runNegativeSelfTest() {
     );
     fs.writeFileSync(
       path.join(sandbox, 'app.js'),
-      'eval("1+1");\nconst MIN_VISIBLE_MS = 9000;\nconst renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("scene") });\nrenderer.setAnimationLoop(() => {});\n// no skip button, no Escape handler, no teardown, no DPR cap, no visibility pause, no contextlost\n//# sourceMappingURL=app.js.map\n',
+      [
+        'eval("1+1");',
+        'const MIN_VISIBLE_MS = 9000;',
+        'const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("scene") });',
+        'renderer.setAnimationLoop(() => {});',
+        'function syncAboutCard() { const dstCard = document.querySelector("#aboutModal .about-card"); const srcCard = document.querySelector("#aboutSection .about-card"); dstCard.innerHTML = srcCard.innerHTML; }',
+        '//# sourceMappingURL=app.js.map'
+      ].join('\n'),
       'utf8'
     );
     fs.writeFileSync(
@@ -602,7 +819,9 @@ function runNegativeSelfTest() {
       'immersive-3d-runtime-contract',
       'mobile-360-qr-and-carousel',
       'motion-physics-discipline',
-      'ai-slop-copy-hygiene'
+      'ai-slop-copy-hygiene',
+      'no-raw-monetization-copy',
+      'no-duplicate-stats-panel'
     ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);
@@ -622,7 +841,7 @@ function runNegativeSelfTest() {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log('用法: node scripts/fe-design-audit.mjs [--root <项目目录> | --dir <前端目录>] [--mode auto|manual|glass] [--negative-test] [--json]');
+    console.log('用法: node scripts/fe-design-audit.mjs [--root <项目目录> | --roots <目录1,目录2> | --dir <前端目录>] [--mode auto|manual|glass] [--negative-test] [--json]');
     return;
   }
 
@@ -639,6 +858,35 @@ function main() {
     process.exit(neg.ok ? 0 : 1);
   }
 
+  if (opts.roots.length > 0) {
+    const reports = [];
+    for (const r of opts.roots) {
+      const name = path.basename(r);
+      if (!fs.existsSync(r) || !fs.statSync(r).isDirectory()) {
+        reports.push({ site: name, root: r, ok: false, errors: 1, error: `目录不存在: ${r}`, checks: [] });
+        continue;
+      }
+      const td = resolveTargetDirForRoot(r);
+      const rep = auditFrontendDesign(td, opts.mode);
+      reports.push({ site: name, root: r, ...rep });
+    }
+    const allOk = reports.every(r => r.ok);
+    if (opts.json) {
+      console.log(JSON.stringify({ ok: allOk, totalSites: reports.length, passedSites: reports.filter(r => r.ok).length, reports }, null, 2));
+    } else {
+      console.log(`\n=== fe-design-discipline 跨站矩阵静态审计 (${reports.length} 站) ===\n`);
+      for (const r of reports) {
+        const failed = (r.checks || []).filter(c => !c.ok && c.level === 'error');
+        console.log(`${r.ok ? '[PASS]' : '[FAIL]'} ${r.site} (${r.targetDir || r.root}) — 错误 ${r.errors}`);
+        for (const f of failed) {
+          console.log(`   - [${f.id}] ${f.detail}`);
+        }
+      }
+      console.log(`\n汇总: ${reports.filter(r => r.ok).length}/${reports.length} 站 PASS\n`);
+    }
+    process.exit(allOk ? 0 : 1);
+  }
+
   const targetDir = resolveTargetDir(opts);
   if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
     const msg = `目录不存在: ${targetDir}`;
@@ -652,7 +900,7 @@ function main() {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(`\n=== fe-design-discipline 前端视觉与窄屏静态审计 ===`);
-    console.log(`目标目录: ${report.targetDir}（模式: ${report.mode} · HTML ${report.htmlCount} · CSS ${report.cssCount}）\n`);
+    console.log(`目标目录: ${report.targetDir}（模式: ${report.mode} · HTML ${report.htmlCount} · CSS ${report.cssCount} · Code ${report.codeCount}）\n`);
     for (const c of report.checks) {
       const mark = c.ok ? '[OK]' : (c.level === 'error' ? '[FAIL]' : '[WARN]');
       console.log(`${mark} ${c.name}: ${c.detail}`);
