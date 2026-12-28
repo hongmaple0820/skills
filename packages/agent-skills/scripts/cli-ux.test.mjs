@@ -16,6 +16,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PKG_ROOT = path.resolve(__dirname, '..');
 const BIN = path.join(PKG_ROOT, 'bin', 'maple-skills.mjs');
 const pkg = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
+const catalog = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'skills-catalog.json'), 'utf8'));
+const expectedSkillsCount = catalog.skills.length;
 
 test('brand banner and footer expose author, websites, license, and respect NO_COLOR', () => {
   const prev = process.env.NO_COLOR;
@@ -47,11 +49,11 @@ test('CLI --version, list --json, doctor --json, and unknown command behave clea
 
   const listJson = JSON.parse(execFileSync(process.execPath, [BIN, 'list', '--json'], { encoding: 'utf8' }));
   assert.equal(listJson.ok, true);
-  assert.equal(listJson.count, 10);
+  assert.equal(listJson.count, expectedSkillsCount);
 
   const docJson = JSON.parse(execFileSync(process.execPath, [BIN, 'doctor', '--json'], { encoding: 'utf8' }));
   assert.equal(docJson.ok, true);
-  assert.equal(docJson.skillsCount, 10);
+  assert.equal(docJson.skillsCount, expectedSkillsCount);
 
   const unknown = spawnSync(process.execPath, [BIN, 'no-such-cmd', '--json'], { encoding: 'utf8' });
   assert.equal(unknown.status, 1);
