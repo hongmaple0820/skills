@@ -86,6 +86,7 @@
       if (!builtSlides.length) return;
       if (!ctrl) {
         ctrl = mdc.mountUnifiedCarousel(rail, {
+          palette: 'skills',
           role: 'sponsor',
           sticky: 'sticky',
           headerSelector: '.site-header',
@@ -181,6 +182,7 @@
       var slides = buildItems();
       if (!ctrl) {
         ctrl = mdc.mountUnifiedCarousel(host, {
+          palette: 'skills',
           role: 'notice',
           sticky: false,
           theme: 'auto',
