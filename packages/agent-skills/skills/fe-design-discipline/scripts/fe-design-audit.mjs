@@ -42,7 +42,7 @@ const SKIP_DIRS = new Set([
 ]);
 const SKIP_FILE_RE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\.min\.(?:js|css)$)/i;
 const PRIMARY_NAV_TARGET_RE = /(?:^|[\s>+~])(?:\.nav-links|\.site-nav|\.top-nav|\.header-nav|\.primary-nav|\.main-nav|\.nav|header\s+nav)$/i;
-const MOBILE_MENU_FALLBACK_RE = /(?:nav-toggle|menu-toggle|mobile-nav|mobile-menu|nav-drawer|hamburger|aria-controls=["'][^"']*nav)/i;
+const MOBILE_MENU_FALLBACK_RE = /(?:nav-toggle|menu-toggle|mobile-nav|mobile-menu|nav-drawer|nav-menu-btn|nav-sheet|mobile-dock|ctl-menu|hamburger|aria-controls=["'][^"']*nav|\.nav\.is-open)/i;
 const NEON_PURPLE_RE = /(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|c026d3|a21caf|764ba2|667eea|d946ef)\b|rgba?\(\s*(?:124,\s*58,\s*237|139,\s*92,\s*246|168,\s*85,\s*247|147,\s*51,\s*234|217,\s*70,\s*239))/i;
 const NEON_BLUE_CYAN_RE = /(?:#(?:3b82f6|06b6d4|22d3ee|6366f1|4f46e5|2563eb|00f5ff)\b|rgba?\(\s*(?:59,\s*130,\s*246|6,\s*182,\s*212|99,\s*102,\s*241))/i;
 
@@ -165,6 +165,67 @@ function stripCodeBlockCommentsPreserveLines(code) {
   return out;
 }
 
+function extractHtmlInlineScripts(html) {
+  const scripts = [];
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const attrs = m[1] || '';
+    if (/type\s*=\s*["'](?:application\/(?:ld\+json|json)|importmap)["']/i.test(attrs)) continue;
+    if (m[2] && m[2].trim()) scripts.push(m[2]);
+  }
+  return scripts;
+}
+
+function stripJsStringLiterals(code) {
+  let out = '';
+  let i = 0;
+  while (i < code.length) {
+    const ch = code[i];
+    const next = code[i + 1];
+    if (ch === '/' && next === '/') {
+      const nl = code.indexOf('\n', i);
+      const end = nl === -1 ? code.length : nl;
+      out += code.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (ch === '\'' || ch === '"') {
+      const q = ch;
+      out += q;
+      i += 1;
+      while (i < code.length && code[i] !== q && code[i] !== '\n') {
+        if (code[i] === '\\' && i + 1 < code.length) i += 2;
+        else i += 1;
+      }
+      if (i < code.length && code[i] === q) {
+        out += q;
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === '`') {
+      out += '`';
+      i += 1;
+      while (i < code.length && code[i] !== '`') {
+        if (code[i] === '\\' && i + 1 < code.length) i += 2;
+        else {
+          if (code[i] === '\n') out += '\n';
+          i += 1;
+        }
+      }
+      if (i < code.length && code[i] === '`') {
+        out += '`';
+        i += 1;
+      }
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
 /** Extract top-level @media (...) { ... } blocks with balanced brace scanning */
 function extractMediaBlocks(css) {
   const blocks = [];
@@ -230,7 +291,8 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
   }
 
   // 1. Narrow viewport nav anti-hide check
-  const hasMobileMenuFallback = MOBILE_MENU_FALLBACK_RE.test(combinedHtml) && MOBILE_MENU_FALLBACK_RE.test(combinedCss);
+  const combinedCode = allCode.map(c => c.content).join('\n');
+  const hasMobileMenuFallback = MOBILE_MENU_FALLBACK_RE.test(`${combinedHtml}\n${combinedCode}`) && MOBILE_MENU_FALLBACK_RE.test(combinedCss);
   const navHideHits = [];
   for (const { file, content } of allCss) {
     const cleaned = stripCssCommentsPreserveExceptions(content);
@@ -526,8 +588,15 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
   );
 
   // 11. Immersive 3D runtime contract (WebGL / Three.js)
-  const allRuntimeCode = [...allCode, ...allHtml].map(c => c.content).join('\n');
-  const webglDetected = /(?:^|[^A-Za-z0-9_$])THREE\.|\bWebGLRenderer\b|getContext\s*\(\s*['"](?:webgl2?|experimental-webgl)['"]/.test(allRuntimeCode);
+  const runtimeScriptParts = [
+    ...allCode.map(c => stripCodeBlockCommentsPreserveLines(c.content)),
+    ...allHtml.flatMap(h => extractHtmlInlineScripts(h.content).map(s => stripCodeBlockCommentsPreserveLines(s)))
+  ];
+  const allRuntimeCode = runtimeScriptParts.join('\n');
+  const runtimeCodeNoStrings = stripJsStringLiterals(allRuntimeCode);
+  const webglDetected =
+    /(?:^|[^A-Za-z0-9_$])THREE\.(?!JS\b)|\bWebGLRenderer\b/.test(runtimeCodeNoStrings) ||
+    /\bgetContext\s*\(\s*['"](?:webgl2?|experimental-webgl)['"]/.test(allRuntimeCode);
   const immersiveIssues = [];
   if (webglDetected) {
     const motionText = `${allRuntimeCode}\n${combinedCss}`;
