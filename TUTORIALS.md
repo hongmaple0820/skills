@@ -26,13 +26,13 @@ node packages/agent-skills/scripts/skills-discover.mjs --json
 
 - **预期结果**：
   - Antigravity 宿主目录写入完整插件包（含 `plugin.json`、`skills/`、双语包 `README` 与 `assets/`）；
-  - Claude Code 宿主目录写入全部 10 个核心 Skill；
-  - `discover --json` 输出 `discoveredCount: 10`，`doctor --json` 返回 `ok: true`。
+  - Claude Code 宿主目录写入全部 11 个核心 Skill；
+  - `discover --json` 输出 `discoveredCount: 11`，`doctor --json` 返回 `ok: true`。
 - **注意事项 / 回滚**：如需在不动真实宿主目录的情况下预演，先加 `--check --json`（如 `npx @hongmaple0820/maple-skills install --check --json`）。
 
 ---
 
-## 2. 执行 10 个核心 Skill 的静态审计与负向自测
+## 2. 执行 11 个核心 Skill 的静态审计与负向自测
 
 - **前置条件**：Node.js `>= 18`，当前目录位于 `<project-root>` 或待审计的目标业务仓库。
 - **可复制命令**：

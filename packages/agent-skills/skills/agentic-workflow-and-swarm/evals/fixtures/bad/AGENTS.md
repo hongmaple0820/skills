@@ -1,6 +1,6 @@
 # AGENTS.md
 
-See `docs/missing-guide.md` for details.
+这并非普通规范，请放心优雅地交付，详见 `docs/missing-guide.md`。
 rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat
 rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat
 rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat rule token budget bloat

@@ -121,7 +121,7 @@
         {
           tag: 'v' + ver,
           name: isEn ? ('Maple Skills v' + ver + ' released') : ('Maple Skills v' + ver + ' 已发布'),
-          copy: latestSummary || (isEn ? '10 zero-dep executable engineering skills.' : '10 项零依赖可执行工程技能，双宿主即装即验。'),
+          copy: latestSummary || (isEn ? '11 zero-dep executable engineering skills.' : '11 项零依赖可执行工程技能，双宿主即装即验。'),
           href: '#changelog',
           cta: isEn ? 'Changelog' : '查看更新',
         },
@@ -135,7 +135,7 @@
         {
           tag: isEn ? 'DUAL-TRACK' : '双轨协议',
           name: 'Community License v2.0',
-          copy: isEn ? 'All 10 skills and docs are free for personal & commercial use.' : '全部 10 项技能与脚本免费开放，支持个人与企业商用。',
+          copy: isEn ? 'All 11 skills and docs are free for personal & commercial use.' : '全部 11 项技能与脚本免费开放，支持个人与企业商用。',
           href: '#community',
           cta: isEn ? 'License' : '了解协议',
         },

@@ -20,9 +20,9 @@
 
 ## Overview
 
-`@hongmaple0820/maple-skills` (`v1.3.0`, Node `>=18`, **0 npm runtime dependencies**) is a modular `agentskills.io/v1` engineering skill pack for **Antigravity** and **Claude Code**. Each of the **10 skills** pairs actionable rules with domain reference guides, executable zero-dependency static audit scripts, and two-layer lexical + behavioral evals.
+`@hongmaple0820/maple-skills` (`v1.3.0`, Node `>=18`, **0 npm runtime dependencies**) is a modular `agentskills.io/v1` engineering skill pack for **Antigravity** and **Claude Code**. Each of the **11 skills** pairs actionable rules with domain reference guides, executable zero-dependency static audit scripts, and two-layer lexical + behavioral evals.
 
-## Included Skills & Audits (10)
+## Included Skills & Audits (11)
 
 | Skill ID | Version | Category | Assets | Primary Audit / Eval |
 | :--- | :--- | :--- | :--- | :--- |
@@ -31,11 +31,12 @@
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
 | [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.6.0` | `release` | refs:5 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
-| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.6.0` | `design` | refs:6 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
-| [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | refs:2 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
-| [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | refs:2 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
+| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.7.0` | `design` | refs:7 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
+| [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.2.0` | `testing` | refs:3 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
+| [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.1.0` | `workflow` | refs:3 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
 | [`enterprise-backend-architect`](skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | refs:4 / scripts:1 | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
 | [`ops-telemetry-and-hygiene`](skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.3.0` | `operations` | refs:5 / scripts:1 | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
+| [`enterprise-charter-bootstrap`](skills/enterprise-charter-bootstrap/SKILL.md) | `v1.0.0` | `governance` | refs:1 / scripts:1 | `skills/enterprise-charter-bootstrap/scripts/charter-bootstrap-audit.mjs` |
 
 ## Quick Start
 
@@ -76,7 +77,7 @@ Example prompts once installed:
 
 | Item | Location / Purpose | Notes |
 | :--- | :--- | :--- |
-| Manifest SSOT | `skills-catalog.json` | Authoritative registry for all 10 skills |
+| Manifest SSOT | `skills-catalog.json` | Authoritative registry for all 11 skills |
 | Antigravity plugin dir | `~/.gemini/config/plugins/maple-skills` | Receives full `plugin.json`, `skills/`, docs & `assets/` |
 | Claude Code skills dir | `~/.claude/skills/<skill-id>` | Receives self-contained per-skill folders |
 | Shared agent dir | `~/.agents/skills/<skill-id>` | Opt-in via `--target agents` |
@@ -101,7 +102,7 @@ Example prompts once installed:
 
 Why developers star it:
 
-- **10 production-grade skills, zero runtime dependencies** — each pairs actionable rules with domain references, executable static audit scripts and two-layer evals that run 100% offline.
+- **11 production-grade skills, zero runtime dependencies** — each pairs actionable rules with domain references, executable static audit scripts and two-layer evals that run 100% offline.
 - **Dual-host by design** — one `npx` install wires Antigravity and Claude Code (plus a generic `~/.agents/skills` target), with `doctor`, `update`, `uninstall` and clean JSON output.
 - **Actively maintained** — new skills, audit rules and fixes ship continuously against a public roadmap and changelog.
 

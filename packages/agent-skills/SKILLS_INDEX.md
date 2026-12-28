@@ -8,7 +8,7 @@
 
 ---
 
-## 1. 已上线 Skills（10 个）
+## 1. 已上线 Skills（11 个）
 
 | Skill ID | 版本 | 分类 | 标题 | 参考文档 / 脚本 | 全局联接 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -17,11 +17,12 @@
 | [`code-motion-video`](./skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | 代码动效视频与高清中文矢量信息图规范 | refs: 0 / scripts: 0 | ✓ 已启用 |
 | [`open-source-release-surface`](./skills/open-source-release-surface/SKILL.md) | `v1.6.0` | `release` | 开源发布面 R1–R13 升级与门禁审计 | refs: 5 / scripts: 1 / templates: 1 | ✓ 已启用 |
 | [`multi-provider-architect`](./skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | 多供应商容错与能力分级设计器 | refs: 3 / scripts: 1 | ✓ 已启用 |
-| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.6.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 6 / scripts: 1 / templates: 1 | ✓ 已启用 |
-| [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 2 / scripts: 1 | ✓ 已启用 |
-| [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 2 / scripts: 1 | ✓ 已启用 |
+| [`fe-design-discipline`](./skills/fe-design-discipline/SKILL.md) | `v2.7.0` | `design` | 去 AI 模板味、启动态动效与前端安全规范 | refs: 7 / scripts: 1 / templates: 1 | ✓ 已启用 |
+| [`computer-use-and-e2e`](./skills/computer-use-and-e2e/SKILL.md) | `v1.2.0` | `testing` | 跨系统电脑控制与端到端自动化验收 | refs: 3 / scripts: 1 | ✓ 已启用 |
+| [`agentic-workflow-and-swarm`](./skills/agentic-workflow-and-swarm/SKILL.md) | `v1.1.0` | `workflow` | 百倍效能智能体工作流与多 Agent 治理 | refs: 3 / scripts: 1 | ✓ 已启用 |
 | [`enterprise-backend-architect`](./skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | 企业级后端多语言架构、安全与分布式规范 | refs: 4 / scripts: 1 | ✓ 已启用 |
 | [`ops-telemetry-and-hygiene`](./skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.3.0` | `operations` | 全端数据统计、可观测性与生产运维清理 | refs: 5 / scripts: 1 / templates: 2 | ✓ 已启用 |
+| [`enterprise-charter-bootstrap`](./skills/enterprise-charter-bootstrap/SKILL.md) | `v1.0.0` | `governance` | 企业级仓库宪章、画像与棘轮基线一键初始化 | refs: 1 / scripts: 1 / templates: 1 | ✓ 已启用 |
 
 ### 技能明细与文档清单
 
@@ -60,25 +61,25 @@
 - **配套脚本**：[`scripts/provider-config-audit.mjs`](./skills/multi-provider-architect/scripts/provider-config-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
-#### `fe-design-discipline`（v2.6.0）
-- **定位**：Anti-template frontend design system, 360px/390px responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area/back-key adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP/target_blank/reduced-motion/anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, DPR cap, visibility pause, and context-loss recovery. Use when designing or auditing websites, mobile layouts, QR cards, carousels, bilingual sites, 3D pages, or frontend security. 适用于前端去AI模板味、360px/390px防溢出重叠、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与全屏小游戏、回顶吸底防连点及前端安全防爬验收。
-- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading` · `i18n` · `immersive-3d` · `webgl` · `pure-view` · `fullscreen-game` · `mobile-360` · `qr-aspect` · `floating-rail` · `carousel-isolation`
-- **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/enterprise-ux-and-multiplatform.md`](./skills/fe-design-discipline/references/enterprise-ux-and-multiplatform.md)、[`references/frontend-security-and-antiscrape.md`](./skills/fe-design-discipline/references/frontend-security-and-antiscrape.md)、[`references/immersive-3d-experience.md`](./skills/fe-design-discipline/references/immersive-3d-experience.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
+#### `fe-design-discipline`（v2.7.0）
+- **定位**：Anti-template frontend design system, 360px/390px responsive UX, motion physics, copy hygiene, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, data-motion tiers and perceived-latency feedback, AI slop copy checklist, SecuritySurface isolation, XSS/CSP/reduced-motion/anti-scraping, and 3D theme stages with DPR cap and context-loss recovery. Use when designing or auditing websites, mobile layouts, motion physics, copy hygiene, QR cards, carousels, bilingual sites, 3D pages, or frontend security. 适用于前端去AI模板味、360px/390px防溢出重叠、三档动效物理红线与感知时长反馈、去AI腔文案自查、安全信任面隔离、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与前端安全验收。
+- **标签**：`frontend` · `design-system` · `engineering-manual` · `liquid-glass` · `responsive` · `ux` · `security` · `anti-scrape` · `multi-platform` · `a11y` · `qa` · `boot-splash` · `loading` · `i18n` · `immersive-3d` · `webgl` · `pure-view` · `fullscreen-game` · `mobile-360` · `qr-aspect` · `floating-rail` · `carousel-isolation` · `motion-physics` · `data-motion` · `ai-slop-copy` · `security-surface`
+- **参考文档**：[`references/anti-patterns-and-qa.md`](./skills/fe-design-discipline/references/anti-patterns-and-qa.md)、[`references/design-systems.md`](./skills/fe-design-discipline/references/design-systems.md)、[`references/enterprise-ux-and-multiplatform.md`](./skills/fe-design-discipline/references/enterprise-ux-and-multiplatform.md)、[`references/frontend-security-and-antiscrape.md`](./skills/fe-design-discipline/references/frontend-security-and-antiscrape.md)、[`references/immersive-3d-experience.md`](./skills/fe-design-discipline/references/immersive-3d-experience.md)、[`references/motion-copy-and-trust-surfaces.md`](./skills/fe-design-discipline/references/motion-copy-and-trust-surfaces.md)、[`references/narrow-viewport-and-a11y.md`](./skills/fe-design-discipline/references/narrow-viewport-and-a11y.md)
 - **配套脚本**：[`scripts/fe-design-audit.mjs`](./skills/fe-design-discipline/scripts/fe-design-audit.mjs)
 - **随包模板**：[`templates/mobile-360-audit-prompt.md`](./skills/fe-design-discipline/templates/mobile-360-audit-prompt.md)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/magpie-plugin-pack`
 
-#### `computer-use-and-e2e`（v1.1.0）
-- **定位**：Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, and execution-based post-state verification. Use when automating Windows/macOS/Web GUIs, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts. 适用于跨系统电脑控制、浏览器与桌面端到端自动化测试、UI 视觉定位与稳定性门禁审计。
-- **标签**：`computer-use` · `e2e` · `playwright` · `grounding` · `osworld` · `qa`
-- **参考文档**：[`references/e2e-verification-patterns.md`](./skills/computer-use-and-e2e/references/e2e-verification-patterns.md)、[`references/perception-and-grounding.md`](./skills/computer-use-and-e2e/references/perception-and-grounding.md)
+#### `computer-use-and-e2e`（v1.2.0）
+- **定位**：Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, execution-based post-state verification, Windows native CUA hardening (CUIAutomation8 SetAutoSetFocus, 3-state physical input attribution, HOOK_LOST fail-safe, WM_NULL background chords, Calm 300ms guard, ValueFingerprint readback), and high-signal anti-flake test gates. Use when automating Windows/macOS/Web GUIs, hardening native desktop CUA sidecars, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts. 适用于跨系统电脑控制、Windows 原生 UIA 与安全钩子加固、浏览器与桌面端到端自动化测试、UI 视觉定位、离线视觉回归与稳定性门禁审计。
+- **标签**：`computer-use` · `e2e` · `playwright` · `grounding` · `osworld` · `qa` · `windows-cua` · `uia` · `safety-hook` · `visual-regression`
+- **参考文档**：[`references/e2e-verification-patterns.md`](./skills/computer-use-and-e2e/references/e2e-verification-patterns.md)、[`references/perception-and-grounding.md`](./skills/computer-use-and-e2e/references/perception-and-grounding.md)、[`references/windows-native-cua-and-visual-regression.md`](./skills/computer-use-and-e2e/references/windows-native-cua-and-visual-regression.md)
 - **配套脚本**：[`scripts/e2e-aci-audit.mjs`](./skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
-#### `agentic-workflow-and-swarm`（v1.0.0）
-- **定位**：High-velocity agentic engineering workflow integrating ACI hierarchical code search, 3-tier cognitive-procedural memory, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, optimizing prompts or context budgets, designing memory pipelines, or auditing repo AGENTS.md rules. 适用于多智能体协作编排、ACI 代码检索定位、三层记忆演进、提示词工程优化与仓库工程治理审计。
-- **标签**：`aci` · `memory` · `prompt-engineering` · `swarm` · `cortex` · `governance`
-- **参考文档**：[`references/aci-search-and-memory.md`](./skills/agentic-workflow-and-swarm/references/aci-search-and-memory.md)、[`references/prompt-and-swarm-governance.md`](./skills/agentic-workflow-and-swarm/references/prompt-and-swarm-governance.md)
+#### `agentic-workflow-and-swarm`（v1.1.0）
+- **定位**：High-velocity agentic engineering workflow integrating ACI hierarchical code search, full-duplex agent contracts (C1-C6, followup/steer/inject/preempt, Host Attention Ledger, idempotent inbox/outbox), Memloom 3-tier memory adoption closed-loop (M1-M8), dynamic workflow.profile.json orchestration with Ratchet gates, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, designing full-duplex or always-on agents, fixing agent memory recall/adoption loops, optimizing prompts or context budgets, or auditing repo workflow governance. 适用于多智能体协作编排、全双工与常驻在线 Agent 架构、注意力台账、Memloom 三层记忆召回与采纳闭环、动态 Profile 与棘轮门禁治理、ACI 代码检索及提示词工程优化。
+- **标签**：`aci` · `memory` · `prompt-engineering` · `swarm` · `cortex` · `governance` · `full-duplex` · `attention-ledger` · `ratchet` · `workflow-profile`
+- **参考文档**：[`references/aci-search-and-memory.md`](./skills/agentic-workflow-and-swarm/references/aci-search-and-memory.md)、[`references/full-duplex-memory-and-ratchet.md`](./skills/agentic-workflow-and-swarm/references/full-duplex-memory-and-ratchet.md)、[`references/prompt-and-swarm-governance.md`](./skills/agentic-workflow-and-swarm/references/prompt-and-swarm-governance.md)
 - **配套脚本**：[`scripts/workflow-contract-audit.mjs`](./skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/memloom`、`https://github.com/hongmaple0820/skills`
 
@@ -95,6 +96,14 @@
 - **参考文档**：[`references/analytics-web-and-app.md`](./skills/ops-telemetry-and-hygiene/references/analytics-web-and-app.md)、[`references/logging-tracing-and-alerting.md`](./skills/ops-telemetry-and-hygiene/references/logging-tracing-and-alerting.md)、[`references/production-cleanup-and-maintenance.md`](./skills/ops-telemetry-and-hygiene/references/production-cleanup-and-maintenance.md)、[`references/self-hosted-stats-worker.md`](./skills/ops-telemetry-and-hygiene/references/self-hosted-stats-worker.md)、[`references/static-page-third-party-counters.md`](./skills/ops-telemetry-and-hygiene/references/static-page-third-party-counters.md)
 - **配套脚本**：[`scripts/ops-telemetry-audit.mjs`](./skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs)
 - **随包模板**：[`templates/adopt-singlefile-stats-prompt.md`](./skills/ops-telemetry-and-hygiene/templates/adopt-singlefile-stats-prompt.md)、[`templates/adopt-stats-worker-prompt.md`](./skills/ops-telemetry-and-hygiene/templates/adopt-stats-worker-prompt.md)
+- **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
+
+#### `enterprise-charter-bootstrap`（v1.0.0）
+- **定位**：Bootstraps an enterprise repository charter (AGENTS.md <= 1,500 tokens), dynamic .scale/workflow.profile.json preset, Ratchet baseline (.scale/engineering-standards.json + baseline), 4-state ADR lifecycle scaffolding, and lefthook pre-commit checks without overwriting existing user-owned AGENTS.md. Use when bootstrapping a new repo charter, initializing enterprise coding standards, scaffolding AGENTS.md and workflow.profile.json, or auditing charter readiness and Ratchet baseline health. 适用于新建或改造仓库时一键初始化企业级工程宪章（AGENTS.md）、项目画像配置、棘轮基线、四态 ADR 目录与预提交门禁，并执行宪章合规体检。
+- **标签**：`charter` · `bootstrap` · `agents-md` · `workflow-profile` · `ratchet` · `adr` · `lefthook` · `governance`
+- **参考文档**：[`references/charter-and-ratchet-blueprint.md`](./skills/enterprise-charter-bootstrap/references/charter-and-ratchet-blueprint.md)
+- **配套脚本**：[`scripts/charter-bootstrap-audit.mjs`](./skills/enterprise-charter-bootstrap/scripts/charter-bootstrap-audit.mjs)
+- **随包模板**：[`templates/AGENTS.enterprise-template.md`](./skills/enterprise-charter-bootstrap/templates/AGENTS.enterprise-template.md)
 - **上游权威源**：`https://github.com/hongmaple0820/scale-engine`、`https://github.com/hongmaple0820/skills`
 
 ---

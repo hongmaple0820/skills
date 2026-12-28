@@ -1,10 +1,12 @@
 {
   "should_trigger": [
     "Orchestrate multi-agent swarms with lane boundaries and compiled prompt primitives",
-    "Optimize AGENTS.md context budgets and design a 3-tier cognitive-procedural memory pipeline",
+    "Optimize agent memory recall and Memloom 3-tier adoption closed-loop pipelines",
     "需要提升多智能体协作效率，做 ACI 代码检索定位与三层记忆演进",
-    "Audit repo AGENTS.md rules and prompt engineering primitives for swarm governance",
-    "Use ACI hierarchical code search and promote verified instincts into executable skills"
+    "Audit swarm governance, prompt engineering primitives, and ACI hierarchical search rules",
+    "Use ACI hierarchical code search and promote verified instincts into executable skills",
+    "Design a full-duplex always-on agent with followup/steer/preempt queues, Host Attention Ledger, and idempotent inbox/outbox",
+    "帮我设计全双工与常驻在线 Agent 架构，打通注意力台账、Memloom 轮内召回与采纳闭环"
   ],
   "should_not_trigger": [
     "Automate Windows desktop clicks and Playwright E2E post-state assertions",

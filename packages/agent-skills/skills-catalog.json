@@ -129,11 +129,11 @@
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "status": "active",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
-      "summary": "Anti-template frontend design system, 360px/390px responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area/back-key adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP/target_blank/reduced-motion/anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, DPR cap, visibility pause, and context-loss recovery. Use when designing or auditing websites, mobile layouts, QR cards, carousels, bilingual sites, 3D pages, or frontend security. 适用于前端去AI模板味、360px/390px防溢出重叠、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与全屏小游戏、回顶吸底防连点及前端安全防爬验收。",
+      "summary": "Anti-template frontend design system, 360px/390px responsive UX, motion physics, copy hygiene, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, data-motion tiers and perceived-latency feedback, AI slop copy checklist, SecuritySurface isolation, XSS/CSP/reduced-motion/anti-scraping, and 3D theme stages with DPR cap and context-loss recovery. Use when designing or auditing websites, mobile layouts, motion physics, copy hygiene, QR cards, carousels, bilingual sites, 3D pages, or frontend security. 适用于前端去AI模板味、360px/390px防溢出重叠、三档动效物理红线与感知时长反馈、去AI腔文案自查、安全信任面隔离、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与前端安全验收。",
       "tags": [
         "frontend",
         "design-system",
@@ -156,7 +156,11 @@
         "mobile-360",
         "qr-aspect",
         "floating-rail",
-        "carousel-isolation"
+        "carousel-isolation",
+        "motion-physics",
+        "data-motion",
+        "ai-slop-copy",
+        "security-surface"
       ],
       "linkGlobal": true,
       "sources": [
@@ -166,18 +170,22 @@
     },
     {
       "id": "computer-use-and-e2e",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "active",
       "category": "testing",
       "title": "跨系统电脑控制与端到端自动化验收",
-      "summary": "Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, and execution-based post-state verification. Use when automating Windows/macOS/Web GUIs, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts. 适用于跨系统电脑控制、浏览器与桌面端到端自动化测试、UI 视觉定位与稳定性门禁审计。",
+      "summary": "Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, execution-based post-state verification, Windows native CUA hardening (CUIAutomation8 SetAutoSetFocus, 3-state physical input attribution, HOOK_LOST fail-safe, WM_NULL background chords, Calm 300ms guard, ValueFingerprint readback), and high-signal anti-flake test gates. Use when automating Windows/macOS/Web GUIs, hardening native desktop CUA sidecars, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts. 适用于跨系统电脑控制、Windows 原生 UIA 与安全钩子加固、浏览器与桌面端到端自动化测试、UI 视觉定位、离线视觉回归与稳定性门禁审计。",
       "tags": [
         "computer-use",
         "e2e",
         "playwright",
         "grounding",
         "osworld",
-        "qa"
+        "qa",
+        "windows-cua",
+        "uia",
+        "safety-hook",
+        "visual-regression"
       ],
       "linkGlobal": true,
       "sources": [
@@ -187,18 +195,22 @@
     },
     {
       "id": "agentic-workflow-and-swarm",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "category": "workflow",
       "title": "百倍效能智能体工作流与多 Agent 治理",
-      "summary": "High-velocity agentic engineering workflow integrating ACI hierarchical code search, 3-tier cognitive-procedural memory, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, optimizing prompts or context budgets, designing memory pipelines, or auditing repo AGENTS.md rules. 适用于多智能体协作编排、ACI 代码检索定位、三层记忆演进、提示词工程优化与仓库工程治理审计。",
+      "summary": "High-velocity agentic engineering workflow integrating ACI hierarchical code search, full-duplex agent contracts (C1-C6, followup/steer/inject/preempt, Host Attention Ledger, idempotent inbox/outbox), Memloom 3-tier memory adoption closed-loop (M1-M8), dynamic workflow.profile.json orchestration with Ratchet gates, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, designing full-duplex or always-on agents, fixing agent memory recall/adoption loops, optimizing prompts or context budgets, or auditing repo workflow governance. 适用于多智能体协作编排、全双工与常驻在线 Agent 架构、注意力台账、Memloom 三层记忆召回与采纳闭环、动态 Profile 与棘轮门禁治理、ACI 代码检索及提示词工程优化。",
       "tags": [
         "aci",
         "memory",
         "prompt-engineering",
         "swarm",
         "cortex",
-        "governance"
+        "governance",
+        "full-duplex",
+        "attention-ledger",
+        "ratchet",
+        "workflow-profile"
       ],
       "linkGlobal": true,
       "sources": [
@@ -258,6 +270,29 @@
         "static-page",
         "zero-backend",
         "honest-degradation"
+      ],
+      "linkGlobal": true,
+      "sources": [
+        "https://github.com/hongmaple0820/scale-engine",
+        "https://github.com/hongmaple0820/skills"
+      ]
+    },
+    {
+      "id": "enterprise-charter-bootstrap",
+      "version": "1.0.0",
+      "status": "active",
+      "category": "governance",
+      "title": "企业级仓库宪章、画像与棘轮基线一键初始化",
+      "summary": "Bootstraps an enterprise repository charter (AGENTS.md <= 1,500 tokens), dynamic .scale/workflow.profile.json preset, Ratchet baseline (.scale/engineering-standards.json + baseline), 4-state ADR lifecycle scaffolding, and lefthook pre-commit checks without overwriting existing user-owned AGENTS.md. Use when bootstrapping a new repo charter, initializing enterprise coding standards, scaffolding AGENTS.md and workflow.profile.json, or auditing charter readiness and Ratchet baseline health. 适用于新建或改造仓库时一键初始化企业级工程宪章（AGENTS.md）、项目画像配置、棘轮基线、四态 ADR 目录与预提交门禁，并执行宪章合规体检。",
+      "tags": [
+        "charter",
+        "bootstrap",
+        "agents-md",
+        "workflow-profile",
+        "ratchet",
+        "adr",
+        "lefthook",
+        "governance"
       ],
       "linkGlobal": true,
       "sources": [

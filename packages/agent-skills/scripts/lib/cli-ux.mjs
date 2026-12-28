@@ -59,7 +59,7 @@ export function renderBrandBanner(pkg, { subtitle = '', styler = createStyler() 
   const ver = pkg?.version || '1.2.1';
   const homepage = pkg?.homepage || MAPLE_BRAND.siteUrl;
   const rule = styler.dim(`  ${'─'.repeat(62)}`);
-  const tagline = subtitle || '10 项可执行工程技能库与双宿主插件';
+  const tagline = subtitle || '11 项可执行工程技能库与双宿主插件';
   return [
     '',
     rule,

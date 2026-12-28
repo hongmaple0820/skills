@@ -4,7 +4,7 @@
  *
  * 安全契约（R7）：
  *   - 默认预览清单与保留的个人自定义目录；
- *   - 仅移除 maple-skills 自己管理的插件目录与 10 个注册 Skill 子目录；
+ *   - 仅移除 maple-skills 自己管理的插件目录与 11 个注册 Skill 子目录；
  *   - 非 TTY 下使用 --purge-data 必须显式附带 --yes，否则退出码 1 拒绝执行；
  *   - --dry-run 只预览不删盘，--json 输出纯 JSON。
  */

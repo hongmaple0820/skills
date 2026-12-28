@@ -1,0 +1,12 @@
+{
+  "script": "scripts/charter-bootstrap-audit.mjs",
+  "args": ["--root", "{fixture}", "--json"],
+  "mustReport": [
+    "charter-present-and-budget",
+    "charter-core-sections",
+    "workflow-profile-valid",
+    "ratchet-standards-ready",
+    "baseline-file-valid",
+    "no-charter-slop"
+  ]
+}

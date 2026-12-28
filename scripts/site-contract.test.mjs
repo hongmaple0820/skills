@@ -133,7 +133,7 @@ test('site/site.js I18N zh/en keys match identically and cover every data-i18n* 
   }
 });
 
-test('docs-manifest.js indexes all 10 catalog skills and pre-rendered pages are up to date', () => {
+test('docs-manifest.js indexes all catalog skills and pre-rendered pages are up to date', () => {
   const win = loadSiteGlobals();
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages', 'agent-skills', 'skills-catalog.json'), 'utf8'));
   assert.equal(win.MAPLE_SKILLS_CATALOG.length, catalog.skills.length);

@@ -2,12 +2,14 @@
 /**
  * agentic-workflow-and-swarm 仓库工程治理契约静态审计脚本（零 npm 依赖 ESM，Node >= 18）
  *
- * 检查项（5 项）：
+ * 检查项（7 项）：
  *   1. always-on-budget：AGENTS.md / GEMINI.md / CLAUDE.md 每个常驻规则 <= 1500 tokens
  *   2. verification-gate-command：常驻规则中必须声明可执行验证命令（如 npm test / pytest / verify / skills-health）
  *   3. redline-boundaries：常驻规则必须明确安全与破坏性操作边界（git push / .env / secrets / lockfile）
  *   4. no-dead-doc-refs：常驻规则引用的相对路径（.md/.json/.mjs/.ts/.py）在磁盘真实存在
  *   5. author-reviewer-separation：检查是否声明独立验证或实证纪律（未声明报 warn）
+ *   6. no-ai-copy-slop-in-rules：拦截常驻规则中的 AI 腔空洞修饰（并非...而是/请放心/优雅地/无缝地/seamlessly）
+ *   7. ratchet-and-profile-readiness：若存在 .scale/workflow.profile.json 或 .scale/engineering-standards.json 则强校验 JSON 与核心字段合法性
  *
  * 用法：
  *   node scripts/workflow-contract-audit.mjs --root <项目根目录> [--json]
@@ -23,6 +25,8 @@ const ALWAYS_ON_FILES = ['AGENTS.md', 'GEMINI.md', 'CLAUDE.md'];
 const GATE_CMD_RE = /\b(?:npm\s+run|npm\s+test|pytest|vitest|cargo\s+test|make\s+\w+|node\s+[\w./-]+\.m?js|scale\s+\w+|verify)\b/i;
 const REDLINE_RE = /(?:git\s+push|\.env|secrets|lockfile|package-lock|严禁|禁止|never|forbid)/i;
 const SEPARATION_RE = /(?:@verifier|独立|separate\s+reviewer|实证|evidence|never\s+self-approve|未经验证|未运行验证)/i;
+const VALID_PROJECT_PROFILES = new Set(['web-app', 'desktop-native', 'agent-runtime', 'backend-service', 'static-site', 'monorepo']);
+const RULE_SLOP_RE = /并非[^，。,\n]{1,20}[，,]?\s*而是|请放心|优雅地|无缝地|\brest\s+assured\b|\bseamlessly\b/i;
 
 function parseArgs(argv) {
   const opts = { root: process.cwd(), json: false, negativeTest: false, help: false };
@@ -113,7 +117,6 @@ export function auditWorkflowContract(rootDir) {
       const rel = m[1];
       if (/^(?:README|CHANGELOG|ROADMAP|LICENSE|SKILL)\.md$/i.test(rel) && !rel.includes('/')) continue;
       if (rel.includes('*') || rel.startsWith('http') || rel.includes('<')) continue;
-      // Ignore bare filenames mentioned as generic targets unless path contains '/'
       if (!rel.includes('/') && !fs.existsSync(path.join(rootDir, rel))) {
         if (/\.local\./i.test(rel)) continue;
       }
@@ -147,6 +150,64 @@ export function auditWorkflowContract(rootDir) {
     hasSeparation ? '已包含实证输出或独立评审纪律' : '建议在常驻规则补充实证输出与独立评审要求'
   );
 
+  // 6. Anti-AI-slop hygiene in always-on rules
+  const slopHits = [];
+  for (const f of found) {
+    const lines = f.content.split(/\r?\n/);
+    let inFence = false;
+    lines.forEach((ln, idx) => {
+      if (/^\s*```/.test(ln)) { inFence = !inFence; return; }
+      if (inFence || /copy-slop-ignore|禁|严禁|forbid|删除|剔除/i.test(ln)) return;
+      const m = RULE_SLOP_RE.exec(ln);
+      if (m) slopHits.push(`${f.name}:${idx + 1} (${m[0]})`);
+    });
+  }
+  add(
+    'no-ai-copy-slop-in-rules',
+    '常驻规则去 AI 腔卫生（禁空洞修饰与伪对比）',
+    slopHits.length === 0,
+    'error',
+    slopHits.length ? `常驻规则检出 AI 腔修饰：${slopHits.slice(0, 5).join('；')}` : '常驻规则简洁直白，0 处 AI 腔修饰'
+  );
+
+  // 7. Dynamic workflow.profile.json & Ratchet standards schema check (when present)
+  const profilePath = path.join(rootDir, '.scale', 'workflow.profile.json');
+  const standardsPath = path.join(rootDir, '.scale', 'engineering-standards.json');
+  const schemaErrors = [];
+  let checkedScaleConfigs = 0;
+
+  if (fs.existsSync(profilePath)) {
+    checkedScaleConfigs += 1;
+    try {
+      const prof = JSON.parse(readText(profilePath) || '');
+      if (!prof || typeof prof !== 'object' || !VALID_PROJECT_PROFILES.has(prof.projectProfile)) {
+        schemaErrors.push(`.scale/workflow.profile.json 的 projectProfile 非法 (${String(prof?.projectProfile)})`);
+      }
+    } catch (err) {
+      schemaErrors.push(`.scale/workflow.profile.json JSON 解析失败 (${err.message})`);
+    }
+  }
+  if (fs.existsSync(standardsPath)) {
+    checkedScaleConfigs += 1;
+    try {
+      const std = JSON.parse(readText(standardsPath) || '');
+      if (!std || typeof std !== 'object') {
+        schemaErrors.push('.scale/engineering-standards.json 须为 JSON 对象');
+      }
+    } catch (err) {
+      schemaErrors.push(`.scale/engineering-standards.json JSON 解析失败 (${err.message})`);
+    }
+  }
+  add(
+    'ratchet-and-profile-readiness',
+    '动态 workflow.profile.json 与棘轮配置结构合法性',
+    schemaErrors.length === 0,
+    'error',
+    checkedScaleConfigs === 0
+      ? '未配置 .scale/workflow.profile.json 或 engineering-standards.json（跳过）'
+      : (schemaErrors.length ? schemaErrors.join('；') : `已核验 ${checkedScaleConfigs} 份 .scale 编排与棘轮配置结构合法`)
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { root: rootDir, files: found.map(f => f.name), ok: errors === 0, errors, warnings, checks };
@@ -155,10 +216,20 @@ export function auditWorkflowContract(rootDir) {
 function runNegativeSelfTest() {
   const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-contract-neg-'));
   try {
-    const bloated = '# AGENTS.md\n\nPlease read `docs/missing-guide.md`.\n' + 'verbose rule word '.repeat(1200);
+    const bloated = '# AGENTS.md\n\n这并非普通规范，请放心优雅地交付，详见 `docs/missing-guide.md`。\n' + 'verbose rule word '.repeat(1200);
     fs.writeFileSync(path.join(sandbox, 'AGENTS.md'), bloated, 'utf8');
+    fs.mkdirSync(path.join(sandbox, '.scale'), { recursive: true });
+    fs.writeFileSync(path.join(sandbox, '.scale', 'workflow.profile.json'), JSON.stringify({ projectProfile: 'invalid-profile' }), 'utf8');
     const rep = auditWorkflowContract(sandbox);
-    const mustFail = ['always-on-budget', 'verification-gate-command', 'redline-boundaries', 'no-dead-doc-refs', 'author-reviewer-separation'];
+    const mustFail = [
+      'always-on-budget',
+      'verification-gate-command',
+      'redline-boundaries',
+      'no-dead-doc-refs',
+      'author-reviewer-separation',
+      'no-ai-copy-slop-in-rules',
+      'ratchet-and-profile-readiness'
+    ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);
       return !c || c.ok !== false;
@@ -189,7 +260,7 @@ function main() {
       console.log('\n=== workflow-contract-audit 负向自测 ===');
       console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
       console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
-      console.log(`结论: ${neg.ok ? 'PASS（5 类治理契约违规全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+      console.log(`结论: ${neg.ok ? `PASS（${neg.expectedFailures.length} 类治理契约违规全部精准阻断）` : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
     }
     process.exit(neg.ok ? 0 : 1);
   }

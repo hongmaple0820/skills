@@ -9,7 +9,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "实用教程（5 分钟上手与流水线）",
       "titleEn": "Tutorials & Quickstart",
       "file": "TUTORIALS.md",
-      "hash": "cf3b0b637b7c"
+      "hash": "e0ea141e7cdb"
     },
     {
       "slug": "faq",
@@ -17,15 +17,15 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "常见问题解答（FAQ）",
       "titleEn": "Frequently Asked Questions",
       "file": "FAQ.md",
-      "hash": "5bc481243278"
+      "hash": "6874e7aa2921"
     },
     {
       "slug": "skills-index",
       "group": "guides",
-      "title": "10 项核心技能总索引",
+      "title": "11 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "a778308f20b2"
+      "hash": "3c7a9271c2a3"
     },
     {
       "slug": "pkg-readme-zh",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "2d1f9c3411f5"
+      "hash": "737d9eca12c3"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "40e565a9f85b"
+      "hash": "d1aa0c391e03"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "2e83c5c23eab"
+      "hash": "741e9c669587"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "f4b7f5f3cf4c"
+      "hash": "bedebda87851"
     },
     {
       "slug": "roadmap",
@@ -135,25 +135,25 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
       "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.6.0)",
+      "titleEn": "fe-design-discipline (v2.7.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "15525e6f80eb"
+      "hash": "192ba34b2213"
     },
     {
       "slug": "skill-computer-use-and-e2e",
       "group": "skills",
       "title": "computer-use-and-e2e · 跨系统电脑控制与端到端自动化验收",
-      "titleEn": "computer-use-and-e2e (v1.1.0)",
+      "titleEn": "computer-use-and-e2e (v1.2.0)",
       "file": "packages/agent-skills/skills/computer-use-and-e2e/SKILL.md",
-      "hash": "dda12bd8f1ec"
+      "hash": "cb81a141d664"
     },
     {
       "slug": "skill-agentic-workflow-and-swarm",
       "group": "skills",
       "title": "agentic-workflow-and-swarm · 百倍效能智能体工作流与多 Agent 治理",
-      "titleEn": "agentic-workflow-and-swarm (v1.0.0)",
+      "titleEn": "agentic-workflow-and-swarm (v1.1.0)",
       "file": "packages/agent-skills/skills/agentic-workflow-and-swarm/SKILL.md",
-      "hash": "222659fef7bf"
+      "hash": "1bc86e6e9c8c"
     },
     {
       "slug": "skill-enterprise-backend-architect",
@@ -170,6 +170,14 @@ window.MAPLE_SKILLS_DOCS = {
       "titleEn": "ops-telemetry-and-hygiene (v1.3.0)",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md",
       "hash": "4cc9cbc6ce3f"
+    },
+    {
+      "slug": "skill-enterprise-charter-bootstrap",
+      "group": "skills",
+      "title": "enterprise-charter-bootstrap · 企业级仓库宪章、画像与棘轮基线一键初始化",
+      "titleEn": "enterprise-charter-bootstrap (v1.0.0)",
+      "file": "packages/agent-skills/skills/enterprise-charter-bootstrap/SKILL.md",
+      "hash": "e6e60eadf41b"
     }
   ],
   "catalog": [
@@ -304,12 +312,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
       "enTitle": "Fe Design Discipline",
-      "zhDesc": "适用于前端去AI模板味、360px/390px防溢出重叠、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与全屏小游戏、回顶吸底防连点及前端安全防爬验收。",
-      "enDesc": "Anti-template frontend design system, 360px/390px responsive UX, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area/back-key adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, back-to-top/streaming UX, double-submit locks, XSS/CSP/target_blank/reduced-motion/anti-scraping, and immersive 3D theme stages with pure-view free camera, fullscreen mini-games, DPR cap, visibility pause, and context-loss recovery. Use when designing or auditing websites, mobile layouts, QR cards, carousels, bilingual sites, 3D pages, or frontend security.",
+      "zhDesc": "适用于前端去AI模板味、360px/390px防溢出重叠、三档动效物理红线与感知时长反馈、去AI腔文案自查、安全信任面隔离、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与前端安全验收。",
+      "enDesc": "Anti-template frontend design system, 360px/390px responsive UX, motion physics, copy hygiene, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, data-motion tiers and perceived-latency feedback, AI slop copy checklist, SecuritySurface isolation, XSS/CSP/reduced-motion/anti-scraping, and 3D theme stages with DPR cap and context-loss recovery. Use when designing or auditing websites, mobile layouts, motion physics, copy hygiene, QR cards, carousels, bilingual sites, 3D pages, or frontend security.",
       "tags": [
         "frontend",
         "design-system",
@@ -332,9 +340,13 @@ window.MAPLE_SKILLS_DOCS = {
         "mobile-360",
         "qr-aspect",
         "floating-rail",
-        "carousel-isolation"
+        "carousel-isolation",
+        "motion-physics",
+        "data-motion",
+        "ai-slop-copy",
+        "security-surface"
       ],
-      "refsCount": 6,
+      "refsCount": 7,
       "scriptsCount": 1,
       "templatesCount": 1,
       "auditScript": "skills/fe-design-discipline/scripts/fe-design-audit.mjs",
@@ -343,21 +355,25 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "computer-use-and-e2e",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "testing",
       "title": "跨系统电脑控制与端到端自动化验收",
       "enTitle": "Computer Use And E2e",
-      "zhDesc": "适用于跨系统电脑控制、浏览器与桌面端到端自动化测试、UI 视觉定位与稳定性门禁审计。",
-      "enDesc": "Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, and execution-based post-state verification. Use when automating Windows/macOS/Web GUIs, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts.",
+      "zhDesc": "适用于跨系统电脑控制、Windows 原生 UIA 与安全钩子加固、浏览器与桌面端到端自动化测试、UI 视觉定位、离线视觉回归与稳定性门禁审计。",
+      "enDesc": "Cross-OS computer-use and end-to-end browser/desktop testing discipline using accessibility/DOM trees, Set-of-Mark ID grounding, execution-based post-state verification, Windows native CUA hardening (CUIAutomation8 SetAutoSetFocus, 3-state physical input attribution, HOOK_LOST fail-safe, WM_NULL background chords, Calm 300ms guard, ValueFingerprint readback), and high-signal anti-flake test gates. Use when automating Windows/macOS/Web GUIs, hardening native desktop CUA sidecars, writing Playwright E2E suites, debugging flaky UI tests, or auditing visual scripts.",
       "tags": [
         "computer-use",
         "e2e",
         "playwright",
         "grounding",
         "osworld",
-        "qa"
+        "qa",
+        "windows-cua",
+        "uia",
+        "safety-hook",
+        "visual-regression"
       ],
-      "refsCount": 2,
+      "refsCount": 3,
       "scriptsCount": 1,
       "templatesCount": 0,
       "auditScript": "skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs",
@@ -366,21 +382,25 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "agentic-workflow-and-swarm",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "workflow",
       "title": "百倍效能智能体工作流与多 Agent 治理",
       "enTitle": "Agentic Workflow And Swarm",
-      "zhDesc": "适用于多智能体协作编排、ACI 代码检索定位、三层记忆演进、提示词工程优化与仓库工程治理审计。",
-      "enDesc": "High-velocity agentic engineering workflow integrating ACI hierarchical code search, 3-tier cognitive-procedural memory, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, optimizing prompts or context budgets, designing memory pipelines, or auditing repo AGENTS.md rules.",
+      "zhDesc": "适用于多智能体协作编排、全双工与常驻在线 Agent 架构、注意力台账、Memloom 三层记忆召回与采纳闭环、动态 Profile 与棘轮门禁治理、ACI 代码检索及提示词工程优化。",
+      "enDesc": "High-velocity agentic engineering workflow integrating ACI hierarchical code search, full-duplex agent contracts (C1-C6, followup/steer/inject/preempt, Host Attention Ledger, idempotent inbox/outbox), Memloom 3-tier memory adoption closed-loop (M1-M8), dynamic workflow.profile.json orchestration with Ratchet gates, compiled prompt primitives, and MAST-proof multi-agent swarm governance. Use when orchestrating multi-agent swarms, designing full-duplex or always-on agents, fixing agent memory recall/adoption loops, optimizing prompts or context budgets, or auditing repo workflow governance.",
       "tags": [
         "aci",
         "memory",
         "prompt-engineering",
         "swarm",
         "cortex",
-        "governance"
+        "governance",
+        "full-duplex",
+        "attention-ledger",
+        "ratchet",
+        "workflow-profile"
       ],
-      "refsCount": 2,
+      "refsCount": 3,
       "scriptsCount": 1,
       "templatesCount": 0,
       "auditScript": "skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs",
@@ -448,6 +468,31 @@ window.MAPLE_SKILLS_DOCS = {
       "auditScript": "skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs",
       "docSlug": "skill-ops-telemetry-and-hygiene",
       "file": "packages/agent-skills/skills/ops-telemetry-and-hygiene/SKILL.md"
+    },
+    {
+      "id": "enterprise-charter-bootstrap",
+      "version": "1.0.0",
+      "category": "governance",
+      "title": "企业级仓库宪章、画像与棘轮基线一键初始化",
+      "enTitle": "Enterprise Charter Bootstrap",
+      "zhDesc": "适用于新建或改造仓库时一键初始化企业级工程宪章（AGENTS.md）、项目画像配置、棘轮基线、四态 ADR 目录与预提交门禁，并执行宪章合规体检。",
+      "enDesc": "Bootstraps an enterprise repository charter (AGENTS.md <= 1,500 tokens), dynamic .scale/workflow.profile.json preset, Ratchet baseline (.scale/engineering-standards.json + baseline), 4-state ADR lifecycle scaffolding, and lefthook pre-commit checks without overwriting existing user-owned AGENTS.md. Use when bootstrapping a new repo charter, initializing enterprise coding standards, scaffolding AGENTS.md and workflow.profile.json, or auditing charter readiness and Ratchet baseline health.",
+      "tags": [
+        "charter",
+        "bootstrap",
+        "agents-md",
+        "workflow-profile",
+        "ratchet",
+        "adr",
+        "lefthook",
+        "governance"
+      ],
+      "refsCount": 1,
+      "scriptsCount": 1,
+      "templatesCount": 1,
+      "auditScript": "skills/enterprise-charter-bootstrap/scripts/charter-bootstrap-audit.mjs",
+      "docSlug": "skill-enterprise-charter-bootstrap",
+      "file": "packages/agent-skills/skills/enterprise-charter-bootstrap/SKILL.md"
     }
   ]
 };

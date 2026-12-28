@@ -20,9 +20,9 @@
 
 ## 插件阐述
 
-`@hongmaple0820/maple-skills`（当前 `v1.3.0`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **10 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
+`@hongmaple0820/maple-skills`（当前 `v1.3.0`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **11 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
 
-## 收录技能与静态审计（10 项）
+## 收录技能与静态审计（11 项）
 
 | Skill ID | 版本 | 分类 | 随包资产 | 配套审计 / Eval 脚本 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -31,11 +31,12 @@
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
 | [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.6.0` | `release` | refs:5 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
-| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.6.0` | `design` | refs:6 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
-| [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.1.0` | `testing` | refs:2 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
-| [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.0.0` | `workflow` | refs:2 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
+| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.7.0` | `design` | refs:7 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
+| [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.2.0` | `testing` | refs:3 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
+| [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.1.0` | `workflow` | refs:3 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
 | [`enterprise-backend-architect`](skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | refs:4 / scripts:1 | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
 | [`ops-telemetry-and-hygiene`](skills/ops-telemetry-and-hygiene/SKILL.md) | `v1.3.0` | `operations` | refs:5 / scripts:1 | `skills/ops-telemetry-and-hygiene/scripts/ops-telemetry-audit.mjs` |
+| [`enterprise-charter-bootstrap`](skills/enterprise-charter-bootstrap/SKILL.md) | `v1.0.0` | `governance` | refs:1 / scripts:1 | `skills/enterprise-charter-bootstrap/scripts/charter-bootstrap-audit.mjs` |
 
 ## 快速上手
 
@@ -76,7 +77,7 @@ npx @hongmaple0820/maple-skills health
 
 | 项目 | 位置 / 用途 | 说明 |
 | :--- | :--- | :--- |
-| 清单单一源 | `skills-catalog.json` | 维护全部 10 项 Skill 元数据与启用状态 |
+| 清单单一源 | `skills-catalog.json` | 维护全部 11 项 Skill 元数据与启用状态 |
 | Antigravity 插件目录 | `~/.gemini/config/plugins/maple-skills` | 同步 `plugin.json`、`skills/`、双语 README 与 `assets/` |
 | Claude Code 技能目录 | `~/.claude/skills/<skill-id>` | 为每个启用技能同步独立目录 |
 | 共享目录 | `~/.agents/skills/<skill-id>` | 传入 `--target agents` 时同步 |
@@ -100,7 +101,7 @@ npx @hongmaple0820/maple-skills health
 
 为什么值得点一个 Star：
 
-- **10 个工程级 Skill，零运行时依赖** —— 每个都配规则入口、领域手册、可执行的零依赖静态审计脚本与双层 Eval，100% 本地离线运行。
+- **11 个工程级 Skill，零运行时依赖** —— 每个都配规则入口、领域手册、可执行的零依赖静态审计脚本与双层 Eval，100% 本地离线运行。
 - **双宿主原生支持** —— 一条 `npx` 命令接入 Antigravity 与 Claude Code（以及通用 `~/.agents/skills`），自带 `doctor`、`update`、`uninstall` 与纯净 JSON 输出。
 - **持续维护** —— 新技能、审计规则与修复持续合入，路线图与更新日志公开可查。
 

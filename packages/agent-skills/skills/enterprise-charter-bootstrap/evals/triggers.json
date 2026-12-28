@@ -1,0 +1,15 @@
+{
+  "should_trigger": [
+    "Bootstrap an enterprise repository charter AGENTS.md and .scale/workflow.profile.json without overwriting existing files",
+    "Initialize Ratchet baseline engineering-standards.json and 4-state ADR scaffolding for a new repo",
+    "新建仓库时一键初始化企业级工程宪章 AGENTS.md、项目画像配置、棘轮基线和四态 ADR 目录",
+    "Audit our repository charter readiness, AGENTS.md budget, workflow.profile.json, and Ratchet baseline health",
+    "帮我给这个仓库初始化企业级工程宪章与预提交门禁，并做一次宪章合规体检",
+    "Scaffold AGENTS.md, lefthook pre-commit checks, and Ratchet baseline for our backend repository"
+  ],
+  "should_not_trigger": [
+    "Automate Windows desktop UIA controls and Playwright E2E tests",
+    "Audit CSS tokens, 360px mobile overflow, and QR code zero-distortion",
+    "Record a 2K QHD product promo video with dual-track TTS narration"
+  ]
+}

@@ -138,9 +138,9 @@ async function runInteractiveHub(pkg) {
         title: '请选择要执行的操作：',
         defaultValue: 'exit',
         choices: [
-          { value: 'install', label: '安装 / 同步到双宿主', hint: 'Antigravity & Claude Code（10 项技能）' },
+          { value: 'install', label: '安装 / 同步到双宿主', hint: 'Antigravity & Claude Code（11 项技能）' },
           { value: 'update', label: '检查更新并同步', hint: '对比本地/宿主/npm 版本' },
-          { value: 'doctor', label: '环境体检与目录发现', hint: 'Node/ABI + 10 项技能健康状态' },
+          { value: 'doctor', label: '环境体检与目录发现', hint: 'Node/ABI + 11 项技能健康状态' },
           { value: 'curate', label: '整理全局重复技能', hint: '预览并瘦身 ~/.agents/skills' },
           { value: 'uninstall', label: '安全卸载插件', hint: '默认保留自定义技能目录' },
           { value: 'exit', label: '退出', hint: '不改动任何文件' },

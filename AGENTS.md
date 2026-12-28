@@ -1,7 +1,7 @@
 # AGENTS.md — 鸿枫 Monorepo 协作与治理指南
 
 本仓库采用 **Monorepo 三区物理隔离**：
-1. **`packages/agent-skills/`**：可复用 AI Agent Skills 注册库与 `maple-skills` 插件（10 个核心技能，零 npm 依赖 ESM，遵循 `agentskills.io/v1`）。
+1. **`packages/agent-skills/`**：可复用 AI Agent Skills 注册库与 `maple-skills` 插件（11 个核心技能，零 npm 依赖 ESM，遵循 `agentskills.io/v1`）。
 2. **`apps/workflow-platform/`**：Python Skills & Workflow 平台 v2.0（`src/`、`templates/`、`data/`、`config/`、`tests/`、`docs/`）——维护 Agent Skills 时**严禁误改其既有 Python 业务代码与未提交修改**。
 3. **`site/`**：纯净零构建官网（`index.html`、`site.css`、`site.js`、`releases.js`、`assets/`），与 `apps/workflow-platform/docs/` 物理隔离。
 

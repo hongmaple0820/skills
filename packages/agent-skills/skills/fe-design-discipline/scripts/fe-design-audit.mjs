@@ -2,7 +2,7 @@
 /**
  * fe-design-discipline 前端视觉与企业级交互静态审计脚本（零 npm 依赖 ESM，Node >= 18）
  *
- * 检查项（11 项静态门禁）：
+ * 检查项（14 项静态门禁）：
  *   1. narrow-nav-visible：检测 @media (max-width: ...) 中将主导航（.nav/.nav-links/.site-nav/.top-nav/header nav）
  *      直接 display:none 且页面无移动端菜单开关/抽屉兜底的反模式
  *   2. no-ai-slop-gradient：在工程手册/文档站模式（manual）拦截典型 AI 紫蓝霓虹渐变与荧光阴影（支持 design-exception 豁免）
@@ -17,6 +17,9 @@
  *       存在折叠导航开关时还要求内容驱动折叠（scrollWidth > clientWidth 实测，不靠固定 px 断点）
  *   11. immersive-3d-runtime-contract：检出 WebGL / Three.js 时校验 prefers-reduced-motion 降级、
  *       Math.min(devicePixelRatio, <=2) 的 DPR 上限、visibilitychange/document.hidden 暂停与 webglcontextlost 恢复处理
+ *   12. mobile-360-qr-and-carousel：绝对定位非激活轮播帧必含 visibility:hidden，拦截锁死正方形 width="N" height="N" 的二维码
+ *   13. motion-physics-discipline：拦截 @keyframes 中的 scale(0) 入场与 opacity 过冲弹簧曲线（cubic-bezier y>1）
+ *   14. ai-slop-copy-hygiene：拦截可见 HTML/UI 中的 AI 伪对比、空洞安抚词、显而易见 UI 旁白与中文单字按钮动词
  *
  * 用法：
  *   node scripts/fe-design-audit.mjs --root <项目根目录> [--mode auto|manual|glass] [--json]
@@ -485,6 +488,62 @@ export function auditFrontendDesign(targetDir, requestedMode = 'auto') {
       : '未检出绝对定位轮播或二维码图片（不适用，跳过）'
   );
 
+  // 13. Motion physics discipline (no scale(0) entrance, no overshoot spring on opacity)
+  const motionPhysicsHits = [];
+  for (const { file, content } of allCss) {
+    const cleaned = stripCssCommentsPreserveExceptions(content);
+    const lines = cleaned.split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      if (/design-exception|audit-ignore/i.test(ln)) return;
+      if (/\b(?:from|0%)\s*\{[^}]*transform\s*:[^;}]*scale(?:3d)?\(\s*0(?:\.0+)?\s*(?:,|\))/i.test(ln)) {
+        motionPhysicsHits.push(`${file}:${idx + 1} (禁止 scale(0) 入场，缩放起点应 >= 0.90)`);
+      }
+      const opacitySpring = /transition\s*:[^;]*opacity[^;]*cubic-bezier\(\s*[^,]+,\s*([^,]+),\s*[^,]+,\s*([^)]+)\)/i.exec(ln);
+      if (opacitySpring && (Number(opacitySpring[1]) > 1 || Number(opacitySpring[2]) > 1 || Number(opacitySpring[1]) < 0 || Number(opacitySpring[2]) < 0)) {
+        motionPhysicsHits.push(`${file}:${idx + 1} (过冲弹簧严禁喂给 opacity)`);
+      }
+    });
+  }
+  add(
+    'motion-physics-discipline',
+    '动效物理红线（禁 scale(0) 入场、禁 opacity 过冲弹簧）',
+    motionPhysicsHits.length === 0,
+    'error',
+    motionPhysicsHits.length ? motionPhysicsHits.slice(0, 5).join('；') : '未检出 scale(0) 入场或 opacity 过冲弹簧违规'
+  );
+
+  // 14. AI slop copy hygiene in visible HTML / UI labels
+  const copySlopHits = [];
+  const COPY_SLOP_PATTERNS = [
+    { label: '伪对比', re: /并非[^，。,\n]{1,20}[，,]?\s*而是|\bnot\s+just\s+[^,.\n]{1,28},\s*but\b/i },
+    { label: '空洞修饰', re: /请放心|优雅地|无缝地|丝滑地|\brest\s+assured\b|\bseamlessly\b/i },
+    { label: 'UI旁白', re: /点击下方按钮即可|\bclick\s+the\s+button\s+below\s+to\b/i },
+    { label: '中文单字动词按钮', re: /<(?:button|a)\b[^>]*>\s*(?:问|看|改|选|填|停|换)\s*<\/(?:button|a)>/ }
+  ];
+  for (const { file, content } of allHtml) {
+    const visible = content
+      .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+      .replace(/<style\b[\s\S]*?<\/style>/gi, '');
+    const lines = visible.split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      if (/copy-slop-ignore|audit-ignore/i.test(ln)) return;
+      for (const pat of COPY_SLOP_PATTERNS) {
+        const m = pat.re.exec(ln);
+        if (m) {
+          copySlopHits.push(`${file}:${idx + 1} (${pat.label}: ${m[0].slice(0, 24)})`);
+          break;
+        }
+      }
+    });
+  }
+  add(
+    'ai-slop-copy-hygiene',
+    '去 AI 腔文案自查（禁伪对比/空洞安抚/UI旁白/单字动词）',
+    copySlopHits.length === 0,
+    'error',
+    copySlopHits.length ? copySlopHits.slice(0, 5).join('；') : '可见 HTML 文案零 AI 腔与单字按钮动词'
+  );
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { targetDir, mode: effectiveMode, htmlCount: allHtml.length, cssCount: allCss.length, ok: errors === 0, errors, warnings, checks };
@@ -503,6 +562,7 @@ function runNegativeSelfTest() {
         '<header><nav class="nav-links"><a href="https://example.com" target="_blank">A</a></nav></header>',
         '<div id="app-splash" class="app-loading"><span class="logo">Loading</span></div>',
         '<div id="dup">Lorem ipsum dolor</div><div id="dup">tb_user_daily_score.emotion_score</div>',
+        '<p>这并非普通页面，而是无缝地为您服务，请放心点击下方按钮即可。</p><button>改</button>',
         '<img src="assets/wechat-mp.png" width="128" height="128" loading="lazy">',
         '<button id="navToggle" class="nav-toggle" data-i18n="nav.menu">Menu</button>',
         '</body></html>'
@@ -520,7 +580,8 @@ function runNegativeSelfTest() {
         '* { backdrop-filter: blur(80px); }',
         '.hero { background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 0 24px #a855f7; }',
         '.pr-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; }',
-        '@keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }',
+        '.fade { transition: opacity 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }',
+        '@keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }',
         '@media (max-width: 900px) { .nav-links { display: none; } }'
       ].join('\n'),
       'utf8'
@@ -539,7 +600,9 @@ function runNegativeSelfTest() {
       'boot-splash-contract',
       'i18n-overflow-defense',
       'immersive-3d-runtime-contract',
-      'mobile-360-qr-and-carousel'
+      'mobile-360-qr-and-carousel',
+      'motion-physics-discipline',
+      'ai-slop-copy-hygiene'
     ];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);

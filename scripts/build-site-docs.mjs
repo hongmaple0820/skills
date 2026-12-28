@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 将仓库核心 Markdown、LICENSE 与全部 10 个 SKILL.md 预渲染为官网静态 JS
+ * 将仓库核心 Markdown、LICENSE 与全部 11 个 SKILL.md 预渲染为官网静态 JS
  * （site/docs-manifest.js 与 site/pages/<slug>.js），供零构建官网在 https:// 与 file:// 下直接使用。
  *
  * 用法：
@@ -29,7 +29,7 @@ const BRAND_DST = path.join(SITE_DIR, 'assets', 'maple-skills-icon.svg');
 const STATIC_DOCS = [
   { slug: 'tutorials', group: 'guides', title: '实用教程（5 分钟上手与流水线）', titleEn: 'Tutorials & Quickstart', file: 'TUTORIALS.md' },
   { slug: 'faq', group: 'guides', title: '常见问题解答（FAQ）', titleEn: 'Frequently Asked Questions', file: 'FAQ.md' },
-  { slug: 'skills-index', group: 'guides', title: '10 项核心技能总索引', titleEn: 'Skills Index (SSOT)', file: 'packages/agent-skills/SKILLS_INDEX.md' },
+  { slug: 'skills-index', group: 'guides', title: '11 项核心技能总索引', titleEn: 'Skills Index (SSOT)', file: 'packages/agent-skills/SKILLS_INDEX.md' },
   { slug: 'pkg-readme-zh', group: 'guides', title: '插件包完整文档（中文）', titleEn: 'Package Docs (ZH)', file: 'packages/agent-skills/README.zh-CN.md' },
   { slug: 'pkg-readme-en', group: 'guides', title: '插件包完整文档（English）', titleEn: 'Package Docs (EN)', file: 'packages/agent-skills/README.md' },
   { slug: 'workflow-platform', group: 'guides', title: 'Python Workflow 平台说明', titleEn: 'Python Workflow Platform', file: 'apps/workflow-platform/README.md' },

@@ -6,19 +6,20 @@
 ---
 
 ### 1. Maple Skills 包含几个 Skill？各管什么？ / What is inside Maple Skills?
-共包含 **10 个零依赖工程 Skill**（均带 `SKILL.md`、参考手册与静态门禁/Eval）：
+共包含 **11 个零依赖工程 Skill**（均带 `SKILL.md`、参考手册与静态门禁/Eval）：
 1. `maple-dev-playbook`（跨项目研发全流程、发版防线与双托管部署）
-2. `computer-use-and-e2e`（跨系统电脑控制 UIA/SoM 与 OSWorld 后置状态 E2E）
-3. `agentic-workflow-and-swarm`（ACI 分层检索、三层记忆、编译提示词与反 MAST Swarm）
-4. `fe-design-discipline`（去 AI 味美学、390px/多端交互、双语导航内容驱动折叠与 i18n 溢出防线、开机动画与骨架屏交接、回顶吸底、防连点锁与前端安全防爬）
+2. `computer-use-and-e2e`（跨系统电脑控制 UIA/SoM、Windows 原生 CUA 安全与 OSWorld 后置状态 E2E）
+3. `agentic-workflow-and-swarm`（ACI 分层检索、全双工与注意力台账、三层记忆采纳闭环、动态 Profile/棘轮与反 MAST Swarm）
+4. `fe-design-discipline`（去 AI 味美学、三档动效物理红线与去 AI 腔文案、360px/390px 多端交互、双语内容驱动折叠、开机骨架屏与安全信任面隔离）
 5. `multi-provider-architect`（L1/L2/L3 能力分级、降级链交集校验与跨进程烟测）
 6. `enterprise-backend-architect`（多语言 API、四层幂等、防注入/RBAC、分布式锁/事务与 HMAC 开放接口）
 7. `ops-telemetry-and-hygiene`（Web/App 统计埋点、TraceID 日志脱敏、RED/USE 告警与生产清理/备份演练）
 8. `open-source-release-surface`（开源发布面 R1–R13 合规规范与自动化门禁）
 9. `promo-video-2k`（2K QHD CDP 录屏、GPU NVENC 与双轨 TTS 成片质检）
 10. `code-motion-video`（沙箱 SVG/Canvas 动效与高清中文信息图）
+11. `enterprise-charter-bootstrap`（企业级仓库宪章 AGENTS.md、动态画像、棘轮基线与四态 ADR 一键初始化与体检）
 
-Inside `packages/agent-skills/skills/`, Maple Skills ships **10 zero-dependency skills** covering end-to-end delivery, cross-OS computer use & E2E, Anti-MAST agentic swarms, frontend UX & security, multi-provider resilience, enterprise backend architecture, full-stack telemetry/ops hygiene, open-source R1–R13 release surfaces, 2K promo video QA, and code-motion graphics.
+Inside `packages/agent-skills/skills/`, Maple Skills ships **11 zero-dependency skills** covering end-to-end delivery, cross-OS computer use & E2E, full-duplex & Anti-MAST agentic swarms, frontend UX/motion/copy & security, multi-provider resilience, enterprise backend architecture, full-stack telemetry/ops hygiene, open-source R1–R13 release surfaces, enterprise charter bootstrapping, 2K promo video QA, and code-motion graphics.
 
 ---
 

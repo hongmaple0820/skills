@@ -16,7 +16,7 @@
 
 ```text
 .
-├── packages/agent-skills/     # Part A · AI Agent Skills 插件包（10 个核心技能，零依赖 Node >= 18）
+├── packages/agent-skills/     # Part A · AI Agent Skills 插件包（11 个核心技能，零依赖 Node >= 18）
 ├── apps/workflow-platform/    # Part B · Python Skills & Workflow 平台 v2.0（CLI/YAML 引擎/渲染/控制台）
 ├── site/                      # 纯净零构建工程手册官网（GitHub Pages & Cloudflare Pages 直出 + 站内文档阅读器）
 ├── scripts/                   # 跨仓发版防线（release.mjs）、预渲染（build-site-docs.mjs）、Secrets 与双托管部署
@@ -25,7 +25,7 @@
 
 ---
 
-## Part A · Agent Skills & `maple-skills` 插件（10 个核心技能）
+## Part A · Agent Skills & `maple-skills` 插件（11 个核心技能）
 
 遵循 `agentskills.io/v1` 规范的零依赖工程技能库（`packages/agent-skills/`），打包为 `@hongmaple0820/maple-skills` 插件（`v1.3.0`），支持 **Antigravity** 与 **Claude Code** 一键部署、双层 Eval 与可发现性校验。完整明细见 [packages/agent-skills/SKILLS_INDEX.md](packages/agent-skills/SKILLS_INDEX.md) 与包文档 [packages/agent-skills/README.zh-CN.md](packages/agent-skills/README.zh-CN.md)。
 
@@ -41,6 +41,7 @@
 | [`open-source-release-surface`](packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | 开源发布面 R1–R13 标准化升级、CI-First 发版防线与双部署规范 | `scripts/release-surface-audit.mjs` |
 | [`promo-video-2k`](packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K CDP Q96 录屏、GPU NVENC 编码、双轨 TTS 成片质检，以及无 GPU 的真实截图 + 确定性 HTML 时间轴竖横双版流水线 | `scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](packages/agent-skills/skills/code-motion-video/SKILL.md) | `media` | 沙箱 SVG/Canvas 代码动效、KPI 仪表盘与高清中文矢量信息图 | `evals/triggers.json` |
+| [`enterprise-charter-bootstrap`](packages/agent-skills/skills/enterprise-charter-bootstrap/SKILL.md) | `governance` | 企业级仓库宪章（AGENTS.md）、动态画像、棘轮基线与四态 ADR 一键初始化 | `scripts/charter-bootstrap-audit.mjs` |
 
 ### 安装、门禁、发版与双托管部署（Node >= 18）
 

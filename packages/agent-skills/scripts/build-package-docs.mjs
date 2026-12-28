@@ -64,9 +64,10 @@ function collectSkillRows(catalog) {
 
 function buildPreviewSvg(lang, version, skills) {
   const isZh = lang === 'zh';
+  const count = skills.length;
   const title = isZh
-    ? `Maple Skills v${version} — 10 项工程技能与双宿主架构（结构示意图）`
-    : `Maple Skills v${version} — 10 Engineering Skills & Dual-Host Suite (Schematic Diagram)`;
+    ? `Maple Skills v${version} — ${count} 项工程技能与双宿主架构（结构示意图）`
+    : `Maple Skills v${version} — ${count} Engineering Skills & Dual-Host Suite (Schematic Diagram)`;
   const subtitle = isZh
     ? '结构示意图 · 零 npm 依赖（Node >= 18）· Antigravity & Claude Code 自动发现与静态审计'
     : 'Schematic Diagram · Zero npm Deps (Node >= 18) · Antigravity & Claude Code Discovery + Static Audits';
@@ -74,7 +75,13 @@ function buildPreviewSvg(lang, version, skills) {
     ? '示意图 — 实际命令输出与站点卡片随本地环境及主题/语言自适应'
     : 'Schematic Diagram — Live CLI output & portal cards adapt to your workspace, locale, and theme';
 
-  const cards = skills.slice(0, 10).map((s, idx) => {
+  const rowCount = Math.max(5, Math.ceil(skills.length / 2));
+  const dividerY = 112 + rowCount * 72 + 6;
+  const footerY = dividerY + 24;
+  const svgHeight = dividerY + 62;
+  const frameHeight = svgHeight - 32;
+
+  const cards = skills.map((s, idx) => {
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     const x = 36 + col * 452;
@@ -88,16 +95,16 @@ function buildPreviewSvg(lang, version, skills) {
     ].join('\n  ');
   }).join('\n  ');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="${title}">
-  <rect width="960" height="540" fill="#f4efe3"/>
-  <rect x="16" y="16" width="928" height="508" rx="14" fill="#ece5d5" stroke="#cfc6b2" stroke-width="1.5"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 ${svgHeight}" width="960" height="${svgHeight}" role="img" aria-label="${title}">
+  <rect width="960" height="${svgHeight}" fill="#f4efe3"/>
+  <rect x="16" y="16" width="928" height="${frameHeight}" rx="14" fill="#ece5d5" stroke="#cfc6b2" stroke-width="1.5"/>
   <text x="36" y="54" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#1c2b25">${title}</text>
   <text x="36" y="80" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#9f2f21">${subtitle}</text>
   <line x1="36" y1="96" x2="924" y2="96" stroke="#cfc6b2" stroke-width="1"/>
   ${cards}
-  <line x1="36" y1="478" x2="924" y2="478" stroke="#cfc6b2" stroke-width="1"/>
-  <text x="36" y="502" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#4b5a53">${caption}</text>
-  <text x="924" y="502" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9f2f21">https://hongmaple0820.github.io/skills/</text>
+  <line x1="36" y1="${dividerY}" x2="924" y2="${dividerY}" stroke="#cfc6b2" stroke-width="1"/>
+  <text x="36" y="${footerY}" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#4b5a53">${caption}</text>
+  <text x="924" y="${footerY}" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9f2f21">https://hongmaple0820.github.io/skills/</text>
 </svg>
 `;
 }
@@ -203,7 +210,7 @@ Example prompts once installed:
 
 Why developers star it:
 
-- **10 production-grade skills, zero runtime dependencies** — each pairs actionable rules with domain references, executable static audit scripts and two-layer evals that run 100% offline.
+- **${skills.length} production-grade skills, zero runtime dependencies** — each pairs actionable rules with domain references, executable static audit scripts and two-layer evals that run 100% offline.
 - **Dual-host by design** — one \`npx\` install wires Antigravity and Claude Code (plus a generic \`~/.agents/skills\` target), with \`doctor\`, \`update\`, \`uninstall\` and clean JSON output.
 - **Actively maintained** — new skills, audit rules and fixes ship continuously against a public roadmap and changelog.
 
@@ -331,7 +338,7 @@ npx @hongmaple0820/maple-skills health
 
 为什么值得点一个 Star：
 
-- **10 个工程级 Skill，零运行时依赖** —— 每个都配规则入口、领域手册、可执行的零依赖静态审计脚本与双层 Eval，100% 本地离线运行。
+- **${skills.length} 个工程级 Skill，零运行时依赖** —— 每个都配规则入口、领域手册、可执行的零依赖静态审计脚本与双层 Eval，100% 本地离线运行。
 - **双宿主原生支持** —— 一条 \`npx\` 命令接入 Antigravity 与 Claude Code（以及通用 \`~/.agents/skills\`），自带 \`doctor\`、\`update\`、\`uninstall\` 与纯净 JSON 输出。
 - **持续维护** —— 新技能、审计规则与修复持续合入，路线图与更新日志公开可查。
 

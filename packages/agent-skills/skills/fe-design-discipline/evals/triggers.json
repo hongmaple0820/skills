@@ -13,7 +13,9 @@
     "顶部已有音乐开关，底部八音盒重复又挤占主题导航，收进下拉面板并做一个全屏纯净模式自由视角",
     "小游戏不支持全屏、3D 场景没有 visibilitychange 暂停和 webglcontextlost 兜底，按 3D 沉浸舞台规范整改",
     "360px mobile viewport overflows horizontally, floating buttons overlap, and QR posters are squished into squares — audit and fix with Chrome CDP",
-    "移动端 360px 页面内容溢出、右下角悬浮按钮重叠、公众号二维码被压扁畸变、轮播隐藏帧叠压，请做自适应精修"
+    "移动端 360px 页面内容溢出、右下角悬浮按钮重叠、公众号二维码被压扁畸变、轮播隐藏帧叠压，请做自适应精修",
+    "Audit our UI motion physics, data-motion tiers, AI slop copy checklist, and SecuritySurface isolation",
+    "帮我按三档动效物理红线和去 AI 腔文案自查前端页面，隔离安全信任面弹窗"
   ],
   "should_not_trigger": [
     "Design database sharding, Redis distributed locks, and Outbox distributed transactions",

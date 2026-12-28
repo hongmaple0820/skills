@@ -14,14 +14,14 @@ Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root READM
 
 ## Monorepo Layout
 
-- `packages/agent-skills/` — Part A · Zero-dependency AI Agent Skills plugin (`@hongmaple0820/maple-skills`, 10 core skills)
+- `packages/agent-skills/` — Part A · Zero-dependency AI Agent Skills plugin (`@hongmaple0820/maple-skills`, 11 core skills)
 - `apps/workflow-platform/` — Part B · Python Skills & Workflow Platform v2.0 (CLI, YAML engine, renderers)
 - `site/` — Zero-build public portal (GitHub Pages & Cloudflare Pages + in-site Markdown doc reader)
 - `scripts/` & `.github/workflows/` — CI-first release pipeline, static doc pre-renderer, secrets bootstrapping, and dual-host deploy
 
 ---
 
-## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (10 Core Skills)
+## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (11 Core Skills)
 
 Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.3.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
 
@@ -37,6 +37,7 @@ Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant wit
 | [`open-source-release-surface`](../packages/agent-skills/skills/open-source-release-surface/SKILL.md) | `release` | Open-source R1–R13 compliance, CI-first release & dual-host website audit | `scripts/release-surface-audit.mjs` |
 | [`promo-video-2k`](../packages/agent-skills/skills/promo-video-2k/SKILL.md) | `media` | 2K QHD CDP capture, GPU NVENC encoding, dual-track TTS QA & GPU-free deterministic HTML timeline stage for vertical/landscape cuts | `scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](../packages/agent-skills/skills/code-motion-video/SKILL.md) | `media` | Sandboxed SVG/Canvas motion graphics & high-DPI Chinese infographics | `evals/triggers.json` |
+| [`enterprise-charter-bootstrap`](../packages/agent-skills/skills/enterprise-charter-bootstrap/SKILL.md) | `governance` | One-step enterprise AGENTS.md charter, dynamic workflow.profile.json, Ratchet baseline & 4-state ADR bootstrap | `scripts/charter-bootstrap-audit.mjs` |
 
 ### Install, Audits, Release & Dual-Host Website Deploy (Node >= 18)
 

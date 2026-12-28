@@ -4,7 +4,9 @@
     "Write Playwright E2E suites with execution-based post-state verification instead of waitForTimeout",
     "需要做跨系统电脑控制与浏览器端到端自动化测试，防止盲点坐标",
     "Debug flaky UI tests and audit E2E scripts for runtime pageerror traps",
-    "Check cross-OS computer-use grounding and post-state assertions in browser tests"
+    "Check cross-OS computer-use grounding and post-state assertions in browser tests",
+    "Harden our Windows native CUA sidecar with CUIAutomation8 SetAutoSetFocus, HOOK_LOST fail-safe, WM_NULL background chords, and ValueFingerprint readback",
+    "加固 Windows 原生 UIA 与安全钩子，做离线视觉回归和反测试作弊门禁审计"
   ],
   "should_not_trigger": [
     "Review CSS design tokens for liquid-glass aesthetics and 390px navigation",
