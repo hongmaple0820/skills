@@ -69,155 +69,45 @@
 
   function mountPartnerRail(mdc) {
     var rail = document.getElementById('partner-rail') || document.getElementById('skillsPartnerRail');
-    if (!rail) return null;
-    try { if (sessionStorage.getItem('skills:rail:closed') === '1') { rail.hidden = true; return null; } } catch (_) {}
+    if (!rail || !mdc || typeof mdc.mountUnifiedCarousel !== 'function') return null;
 
-    var header = document.querySelector('.site-header');
-    var syncTop = function () {
-      if (header) {
-        var h = Math.round(header.getBoundingClientRect().height) + 'px';
-        document.documentElement.style.setProperty('--header-h', h);
-        rail.style.top = h;
-      }
-    };
-    syncTop();
-    window.addEventListener('resize', syncTop, { passive: true });
-
-    var motionQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    var applyMotion = function () { rail.classList.toggle('is-instant', !!(motionQ && motionQ.matches)); };
-    applyMotion();
-    if (motionQ && motionQ.addEventListener) motionQ.addEventListener('change', applyMotion);
-
-    var builtSlides = [];
-    var idx = 0;
-    var timer = null;
+    var ctrl = null;
     var lastData = null;
-
-    var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
-    var paint = function () {
-      if (!builtSlides.length || rail.hidden) return;
-      if (idx < 0 || idx >= builtSlides.length) idx = 0;
-      var isEn = getLang() === 'en';
-      var labels = builtSlides.map(function (s) { return s.name; });
-
-      rail.innerHTML =
-        '<div class="container pr-inner">' +
-          '<div class="pr-side">' +
-            '<span class="pr-tag">' + (isEn ? 'PARTNER' : '主站与伙伴') + '</span>' +
-            (builtSlides.length > 1 ? '<button type="button" class="pr-nav" data-pr-prev aria-label="' + (isEn ? 'Previous' : '上一条') + '">&#8249;</button>' : '') +
-          '</div>' +
-          '<div class="pr-viewport">' +
-            builtSlides.map(function (item, k) {
-              var ext = item.external ? (' target="_blank" rel="' + (item.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer') + '"') : '';
-              var badgeCls = item.kind === 'author' ? 'pr-badge is-author' : 'pr-badge';
-              return '<a class="pr-slide' + (k === idx ? ' is-active' : '') + '" aria-hidden="' + String(k !== idx) + '"' + (k === idx ? '' : ' tabindex="-1"') + ' href="' + esc(item.href) + '"' + ext + '>' +
-                '<span class="' + badgeCls + '">' + esc(item.badge) + '</span>' +
-                '<span class="pr-name">' + esc(item.name) + '</span>' +
-                '<span class="pr-copy">' + esc(item.copy) + '</span>' +
-                '<span class="pr-cta">' + esc(item.cta) + ' ↗</span>' +
-              '</a>';
-            }).join('') +
-          '</div>' +
-          '<div class="pr-side">' +
-            renderDotsHtml(mdc, idx, builtSlides.length, labels, 'data-pr-dot', 'pr-dots', 'pr-dot') +
-            (builtSlides.length > 1 ? '<button type="button" class="pr-nav" data-pr-next aria-label="' + (isEn ? 'Next' : '下一条') + '">&#8250;</button>' : '') +
-            '<button type="button" class="pr-close" data-pr-close aria-label="' + (isEn ? 'Close' : '关闭') + '">×</button>' +
-          '</div>' +
-        '</div>';
-
-      var pBtn = rail.querySelector('[data-pr-prev]');
-      var nBtn = rail.querySelector('[data-pr-next]');
-      var cBtn = rail.querySelector('[data-pr-close]');
-      if (pBtn) pBtn.addEventListener('click', function () { step(-1); });
-      if (nBtn) nBtn.addEventListener('click', function () { step(1); });
-      if (cBtn) cBtn.addEventListener('click', function () {
-        stop();
-        rail.hidden = true;
-        try { sessionStorage.setItem('skills:rail:closed', '1'); } catch (_) {}
-      });
-      rail.querySelectorAll('[data-pr-dot]').forEach(function (dot) {
-        dot.addEventListener('click', function () {
-          var next = Number(dot.getAttribute('data-pr-dot'));
-          if (Number.isFinite(next)) { idx = next; paint(); start(); }
-        });
-      });
-    };
-
-    var start = function () {
-      stop();
-      if (builtSlides.length < 2 || rail.hidden || document.hidden) return;
-      timer = setInterval(function () { idx = (idx + 1) % builtSlides.length; paint(); }, RAIL_INTERVAL_MS);
-    };
-    var step = function (d) {
-      if (builtSlides.length < 2) return;
-      idx = (idx + d + builtSlides.length) % builtSlides.length;
-      paint();
-      start();
-    };
 
     var render = function (payload) {
       if (!payload) return;
       lastData = payload;
       var lang = getLang();
-      builtSlides = mdc.buildSubsiteRailSlides(payload, {
+      var builtSlides = mdc.buildSubsiteRailSlides(payload, {
         siteId: 'maple-skills',
         siteName: 'Maple Skills',
         lang: lang,
-        aboutGuide: {
-          href: '#community',
-          name: 'Maple Skills · 社区与授权',
-          nameEn: 'Maple Skills · Community & License',
-          copy: '加入微信交流群与知识星球「枫琳 Agent 社群」，查看开源双轨协议',
-          copyEn: 'Join WeChat group, Knowledge Planet & read dual-track license',
-          cta: '关于与社区',
-          ctaEn: 'Community',
-        },
-        sponsorGuide: {
-          href: '#sponsors',
-          name: '赞助商与伙伴席位',
-          nameEn: 'Sponsor & Partner Slot',
-          copy: '付费或分成合作 · 面向优质 AI 与开发者工具开放，查看赞助详情',
-          copyEn: 'Paid or revenue-share placement for AI & developer tools',
-          cta: '查看赞助区',
-          ctaEn: 'Sponsors',
-        },
       }) || [];
       if (!builtSlides.length) return;
-      idx = 0;
-      paint();
-      start();
+      if (!ctrl) {
+        ctrl = mdc.mountUnifiedCarousel(rail, {
+          role: 'sponsor',
+          sticky: 'sticky',
+          headerSelector: '.site-header',
+          theme: 'auto',
+          dismissible: false,
+          lang: lang,
+          ariaLabel: lang === 'en' ? 'Official site and sponsors' : '主站与首席赞助商轮播',
+          slides: builtSlides,
+        });
+      } else {
+        ctrl.update(builtSlides, { lang: lang });
+      }
     };
-
-    rail.addEventListener('pointerenter', stop);
-    rail.addEventListener('pointerleave', start);
-    rail.addEventListener('focusin', stop);
-    rail.addEventListener('focusout', start);
-    rail.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    });
-    var touchX = null;
-    rail.addEventListener('touchstart', function (e) { touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
-    rail.addEventListener('touchend', function (e) {
-      if (touchX == null) return;
-      var dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : touchX) - touchX;
-      touchX = null;
-      if (Math.abs(dx) >= 36) step(dx < 0 ? 1 : -1);
-    }, { passive: true });
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
 
     return { render: render, rerender: function () { if (lastData) render(lastData); } };
   }
 
   function mountLocalNotice(mdc) {
     var host = document.getElementById('skillsNoticeBar');
-    if (!host) return null;
-    try { if (sessionStorage.getItem('skills:notice:closed') === '1') { host.hidden = true; return null; } } catch (_) {}
+    if (!host || !mdc || typeof mdc.mountUnifiedCarousel !== 'function') return null;
 
-    var timer = null;
-    var idx = 0;
-    var items = [];
-    var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+    var ctrl = null;
 
     var buildItems = function () {
       var isEn = getLang() === 'en';
@@ -229,18 +119,24 @@
       var list = [
         {
           tag: 'v' + ver,
-          text: latestSummary || (isEn ? 'Maple Skills v' + ver + ' released: 10 zero-dep executable engineering skills.' : 'Maple Skills v' + ver + ' 已发布：10 项零依赖可执行工程技能，双宿主即装即验。'),
+          name: isEn ? ('Maple Skills v' + ver + ' released') : ('Maple Skills v' + ver + ' 已发布'),
+          copy: latestSummary || (isEn ? '10 zero-dep executable engineering skills.' : '10 项零依赖可执行工程技能，双宿主即装即验。'),
           href: '#changelog',
+          cta: isEn ? 'Changelog' : '查看更新',
         },
         {
           tag: isEn ? 'AUDITS' : '门禁',
-          text: isEn ? '8 offline static audit gates (R1-R13 release surface, frontend UX, backend & ops hygiene).' : '内置 8 项离线静态门禁（R1–R13 发布面、去 AI 味前端、企业后端与全端运维统计）。',
+          name: isEn ? '8 offline static audit gates' : '内置 8 项离线静态门禁',
+          copy: isEn ? 'R1-R13 release surface, frontend UX, backend & ops hygiene.' : 'R1–R13 发布面、去 AI 味前端、企业后端与全端运维统计。',
           href: '#catalog',
+          cta: isEn ? 'Explore' : '查看技能',
         },
         {
           tag: isEn ? 'DUAL-TRACK' : '双轨协议',
-          text: isEn ? 'All 10 skills and docs are free for personal & commercial use under Community License v2.0.' : '全部 10 项技能与脚本遵循 Community v2.0 免费开放，支持个人与企业商用。',
+          name: 'Community License v2.0',
+          copy: isEn ? 'All 10 skills and docs are free for personal & commercial use.' : '全部 10 项技能与脚本免费开放，支持个人与企业商用。',
           href: '#community',
+          cta: isEn ? 'License' : '了解协议',
         },
       ];
       var rmNow = rel.roadmap && Array.isArray(rel.roadmap.now) ? rel.roadmap.now : [];
@@ -250,97 +146,53 @@
         if (loc && loc.title) {
           list.push({
             tag: isEn ? 'ROADMAP' : '路线图',
-            text: loc.title + (loc.desc ? (' — ' + loc.desc) : ''),
+            name: loc.title,
+            copy: loc.desc || '',
             href: '#roadmap',
+            cta: isEn ? 'Roadmap' : '路线图',
           });
         }
       }
-      return list;
-    };
-
-    var paint = function () {
-      if (!items.length || host.hidden) return;
-      if (idx < 0 || idx >= items.length) idx = 0;
-      var isEn = getLang() === 'en';
-      var labels = items.map(function (it) { return it.tag; });
-
-      host.innerHTML =
-        '<div class="container ln-inner">' +
-          '<div class="ln-side">' +
-            '<span class="ln-pill">' + (isEn ? 'NOTICE' : '站内公告') + '</span>' +
-            (items.length > 1 ? '<button type="button" class="ln-ctrl" data-ln-prev aria-label="' + (isEn ? 'Previous notice' : '上一条公告') + '">&#8249;</button>' : '') +
-          '</div>' +
-          '<div class="ln-viewport" role="status" aria-live="polite">' +
-            items.map(function (it, k) {
-              return '<a class="ln-slide' + (k === idx ? ' is-active' : '') + '" aria-hidden="' + String(k !== idx) + '"' + (k === idx ? '' : ' tabindex="-1"') + ' href="' + esc(it.href) + '">' +
-                '<span class="ln-tag">[' + esc(it.tag) + ']</span>' +
-                '<span class="ln-text">' + esc(it.text) + '</span>' +
-              '</a>';
-            }).join('') +
-          '</div>' +
-          '<div class="ln-side">' +
-            renderDotsHtml(mdc, idx, items.length, labels, 'data-ln-dot', 'ln-dots', 'ln-dot') +
-            (items.length > 1 ? '<button type="button" class="ln-ctrl" data-ln-next aria-label="' + (isEn ? 'Next notice' : '下一条公告') + '">&#8250;</button>' : '') +
-            '<button type="button" class="ln-ctrl" data-ln-close aria-label="' + (isEn ? 'Dismiss notice' : '收起公告') + '">×</button>' +
-          '</div>' +
-        '</div>';
-
-      var pBtn = host.querySelector('[data-ln-prev]');
-      var nBtn = host.querySelector('[data-ln-next]');
-      var cBtn = host.querySelector('[data-ln-close]');
-      if (pBtn) pBtn.addEventListener('click', function () { step(-1); });
-      if (nBtn) nBtn.addEventListener('click', function () { step(1); });
-      if (cBtn) cBtn.addEventListener('click', function () {
-        stop();
-        host.hidden = true;
-        try { sessionStorage.setItem('skills:notice:closed', '1'); } catch (_) {}
+      return mdc.buildSubsiteNoticeSlides(list, {
+        lang: isEn ? 'en' : 'zh',
+        sponsorGuide: {
+          href: '#sponsors',
+          name: '赞助商与伙伴席位',
+          nameEn: 'Sponsor & Partner Slot',
+          copy: '付费或分成合作 · 面向优质 AI 与开发者工具开放，查看赞助详情',
+          copyEn: 'Paid or revenue-share placement for AI & developer tools',
+          cta: '前往赞助区',
+          ctaEn: 'Sponsors',
+        },
+        aboutGuide: {
+          href: '#community',
+          name: 'Maple Skills · 社区与授权',
+          nameEn: 'Maple Skills · Community & License',
+          copy: '加入微信交流群与知识星球「枫琳 Agent 社群」，查看开源双轨协议',
+          copyEn: 'Join WeChat group, Knowledge Planet & read dual-track license',
+          cta: '加入社区',
+          ctaEn: 'Community',
+        },
       });
-      host.querySelectorAll('[data-ln-dot]').forEach(function (dot) {
-        dot.addEventListener('click', function () {
-          var next = Number(dot.getAttribute('data-ln-dot'));
-          if (Number.isFinite(next)) { idx = next; paint(); start(); }
-        });
-      });
-    };
-
-    var start = function () {
-      stop();
-      if (items.length > 1 && !host.hidden && !document.hidden) {
-        timer = setInterval(function () { idx = (idx + 1) % items.length; paint(); }, NOTICE_INTERVAL_MS);
-      }
-    };
-    var step = function (d) {
-      if (items.length < 2) return;
-      idx = (idx + d + items.length) % items.length;
-      paint();
-      start();
     };
 
     var render = function () {
-      stop();
-      items = buildItems();
-      idx = 0;
-      paint();
-      start();
+      var lang = getLang();
+      var slides = buildItems();
+      if (!ctrl) {
+        ctrl = mdc.mountUnifiedCarousel(host, {
+          role: 'notice',
+          sticky: false,
+          theme: 'auto',
+          dismissible: false,
+          lang: lang,
+          ariaLabel: lang === 'en' ? 'Sponsors, community & Maple Skills notices' : '赞助入口、社区与站内公告轮播',
+          slides: slides,
+        });
+      } else {
+        ctrl.update(slides, { lang: lang });
+      }
     };
-
-    host.addEventListener('pointerenter', stop);
-    host.addEventListener('pointerleave', start);
-    host.addEventListener('focusin', stop);
-    host.addEventListener('focusout', start);
-    host.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    });
-    var touchX = null;
-    host.addEventListener('touchstart', function (e) { touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
-    host.addEventListener('touchend', function (e) {
-      if (touchX == null) return;
-      var dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : touchX) - touchX;
-      touchX = null;
-      if (Math.abs(dx) >= 36) step(dx < 0 ? 1 : -1);
-    }, { passive: true });
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
 
     render();
     return { rerender: render };
