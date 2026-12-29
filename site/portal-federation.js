@@ -6,7 +6,11 @@
 (function () {
   'use strict';
 
-  var MASTER_ORIGIN = 'https://scale-os.hongmaple.top';
+  function getMasterOrigin() {
+    return (window.MapleDataClient && typeof window.MapleDataClient.getActiveMasterOrigin === 'function')
+      ? window.MapleDataClient.getActiveMasterOrigin()
+      : 'https://hongmaple.top';
+  }
   var RAIL_INTERVAL_MS = 4500;
   var NOTICE_INTERVAL_MS = 5500;
   var MAX_DOTS = 5;
@@ -212,11 +216,11 @@
       '<div class="container">' +
         '<div class="fed-head">' +
           '<div>' +
-            '<p class="res-tag mono">SPONSORS · SCALE OS SSOT</p>' +
+            '<p class="res-tag mono">' + (isEn ? 'SPONSORS & PARTNERS' : '生态伙伴') + '</p>' +
             '<h2 id="skillsSponsorsTitle">' + (isEn ? 'Sponsors & Partners' : '赞助商与生态伙伴') + '</h2>' +
             '<p class="section-desc">' + (isEn ? 'Selected AI and developer ecosystem partners. Independent from open-source licensing and technical reviews.' : '精选优质 AI 与开发者生态合作伙伴，绝不影响开源协议与技术评审。') + '</p>' +
           '</div>' +
-          '<a class="btn btn-sm btn-secondary" href="' + MASTER_ORIGIN + '/sponsors" target="_blank" rel="noopener noreferrer">' + (isEn ? 'Become a Sponsor ↗' : '赞助与合作说明 ↗') + '</a>' +
+          '<a class="btn btn-sm btn-secondary" href="' + getMasterOrigin() + '/sponsors" target="_blank" rel="noopener noreferrer">' + (isEn ? 'Become a Sponsor ↗' : '赞助与合作说明 ↗') + '</a>' +
         '</div>' +
         '<div class="fed-sponsor-grid">' +
           list.map(function (s) {
@@ -233,7 +237,7 @@
             '</article>';
           }).join('') +
         '</div>' +
-        '<p class="fed-disclosure">' + (isEn ? 'Partner links carry rel="sponsored". External services are provided by their respective platforms and never affect open-source features.' : '生态合作外链均规范标注 rel="sponsored"，外部服务由对应平台提供，不影响本项目全部开源能力。') + '</p>' +
+        '<p class="fed-disclosure">' + (isEn ? 'Partner links are clearly distinguished. External services are provided by their respective platforms and never affect open-source features.' : '生态合作外链均已清晰区分，外部服务由对应平台提供，不影响本项目全部开源能力。') + '</p>' +
       '</div>';
   }
 
@@ -291,11 +295,11 @@
         '<div class="container">' +
           '<div class="fed-head">' +
             '<div>' +
-              '<p class="res-tag mono">WORKS MATRIX · SCALE OS SSOT</p>' +
+              '<p class="res-tag mono">' + (isEn ? 'WORKS MATRIX' : '作品矩阵') + '</p>' +
               '<h2 id="skillsWorksTitle">' + (isEn ? 'Hongmaple Works Matrix' : '鸿枫作品矩阵') + '</h2>' +
               '<p class="section-desc">' + (isEn ? 'Works across workflows, memory systems, plugin suites & online AI apps.' : '涵盖工作流、记忆系统、插件套装与在线 AI 应用的产品矩阵。') + '</p>' +
             '</div>' +
-            '<a class="btn btn-sm btn-secondary" href="' + MASTER_ORIGIN + '/works" target="_blank" rel="noopener noreferrer">' + (isEn ? 'Master Works ↗' : '主站完整矩阵 ↗') + '</a>' +
+            '<a class="btn btn-sm btn-secondary" href="' + getMasterOrigin() + '/works" target="_blank" rel="noopener noreferrer">' + (isEn ? 'All Works ↗' : '查看完整矩阵 ↗') + '</a>' +
           '</div>' +
           '<div class="fed-tabs">' +
             groups.map(function (g) {
@@ -306,7 +310,7 @@
           '<div class="fed-works-grid">' +
             filtered.map(function (w) {
               var isSelf = mdc.isCurrentWork(w, 'maple-skills');
-              var shot = w.screenshotUrl || (w.screenshot && w.screenshot.charAt(0) === '/' ? MASTER_ORIGIN + w.screenshot : '');
+              var shot = w.screenshotUrl ? mdc.rewriteMasterOrigin(w.screenshotUrl) : (w.screenshot && w.screenshot.charAt(0) === '/' ? getMasterOrigin() + w.screenshot : '');
               return '<article class="fed-card' + (isSelf ? ' is-current' : '') + '">' +
                 (shot ? '<div class="fed-card-shot"><img src="' + esc(shot) + '" alt="' + esc(w.screenshotAlt || w.name) + '" loading="lazy" decoding="async" onerror="this.parentElement.style.display=\'none\'"></div>' : '') +
                 '<div class="fed-card-top">' +
@@ -347,11 +351,11 @@
         '<div class="container">' +
           '<div class="fed-head">' +
             '<div>' +
-              '<p class="res-tag mono">FRIEND LINKS · SCALE OS SSOT</p>' +
+              '<p class="res-tag mono">' + (isEn ? 'FRIEND LINKS' : '友情链接') + '</p>' +
               '<h2 id="skillsFriendsTitle">' + (isEn ? 'Friend Links' : '友情链接') + '</h2>' +
               '<p class="section-desc">' + (isEn ? 'Sister projects & open-source ecosystem partners.' : '精选同系作品与开源生态伙伴站点。') + '</p>' +
             '</div>' +
-            '<a class="btn btn-sm btn-secondary" href="' + MASTER_ORIGIN + '/friends" target="_blank" rel="noopener noreferrer">' + (isEn ? 'Master Friends ↗' : '申请友链 / 主站 ↗') + '</a>' +
+            '<a class="btn btn-sm btn-secondary" href="' + getMasterOrigin() + '/friends" target="_blank" rel="noopener noreferrer">' + (isEn ? 'All Friends ↗' : '申请友链 / 主站 ↗') + '</a>' +
           '</div>' +
           '<div class="fed-friends-grid">' +
             list.map(function (f) {
