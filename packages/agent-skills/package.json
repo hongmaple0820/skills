@@ -15,7 +15,7 @@
     "node": ">=18"
   },
   "bin": {
-    "maple-skills": "./bin/maple-skills.mjs"
+    "maple-skills": "bin/maple-skills.mjs"
   },
   "files": [
     "bin/",
