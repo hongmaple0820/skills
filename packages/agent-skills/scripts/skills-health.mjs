@@ -465,10 +465,12 @@ export function runHealthChecks(root) {
       leakCandidates.push({ rel: rootFile, full });
     }
   }
-  const claudePluginDir = path.join(root, '.claude-plugin');
-  if (fs.existsSync(claudePluginDir)) {
-    for (const f of walkFilesRecursive(claudePluginDir, '.claude-plugin')) {
-      leakCandidates.push(f);
+  for (const pluginMetaDir of ['.claude-plugin', '.codex-plugin']) {
+    const metaDir = path.join(root, pluginMetaDir);
+    if (fs.existsSync(metaDir)) {
+      for (const f of walkFilesRecursive(metaDir, pluginMetaDir)) {
+        leakCandidates.push(f);
+      }
     }
   }
 
@@ -499,7 +501,14 @@ export function runHealthChecks(root) {
   // 4.55 Plugin manifest validity & UTF-8 no BOM
   const pluginIssues = [];
   const pluginLicenses = [];
-  for (const rel of ['plugin.json', '.claude-plugin/plugin.json', 'package.json']) {
+  let pkgVersion = '';
+  try {
+    const rootPkgPath = path.join(root, 'package.json');
+    if (fs.existsSync(rootPkgPath)) {
+      pkgVersion = String(JSON.parse(fs.readFileSync(rootPkgPath, 'utf8')).version || '').trim();
+    }
+  } catch { /* reported below */ }
+  for (const rel of ['plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'package.json']) {
     const pFull = path.join(root, rel);
     if (!fs.existsSync(pFull)) continue;
     const rawBuf = fs.readFileSync(pFull);
@@ -509,9 +518,44 @@ export function runHealthChecks(root) {
     try {
       const pj = JSON.parse(rawBuf.toString('utf8'));
       if (!pj.name || !pj.version) pluginIssues.push(`${rel}: 缺少 name 或 version`);
+      if (pkgVersion && pj.version && pj.version !== pkgVersion) {
+        pluginIssues.push(`${rel}: version (${pj.version}) 与 package.json (${pkgVersion}) 不一致`);
+      }
       if (pj.license !== 'SEE LICENSE IN LICENSE') pluginLicenses.push(`${rel}#license=${pj.license || '空'}`);
+      if (rel === '.codex-plugin/plugin.json') {
+        const shortDesc = String(pj.interface?.shortDescription || '');
+        if (!shortDesc || shortDesc.length > 30) {
+          pluginIssues.push(`${rel}: interface.shortDescription 必须非空且 <= 30 字符（当前 ${shortDesc.length}）`);
+        }
+        if (!pj.skills || !fs.existsSync(path.resolve(root, pj.skills))) {
+          pluginIssues.push(`${rel}: skills 路径不可达 (${pj.skills || '空'})`);
+        }
+      }
     } catch (err) {
       pluginIssues.push(`${rel}: JSON 解析失败 (${err.message})`);
+    }
+  }
+  const monorepoRoot = path.basename(path.dirname(root)) === 'packages' ? path.resolve(root, '..', '..') : root;
+  const codexMarketplacePath = path.join(monorepoRoot, '.agents', 'plugins', 'marketplace.json');
+  if (fs.existsSync(codexMarketplacePath)) {
+    const rawBuf = fs.readFileSync(codexMarketplacePath);
+    if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
+      pluginIssues.push('.agents/plugins/marketplace.json: 含 UTF-8 BOM');
+    }
+    try {
+      const mp = JSON.parse(rawBuf.toString('utf8'));
+      if (!mp.name || !Array.isArray(mp.plugins) || mp.plugins.length === 0) {
+        pluginIssues.push('.agents/plugins/marketplace.json: 缺少 name 或 plugins 列表');
+      } else {
+        for (const entry of mp.plugins) {
+          const srcPath = entry?.source?.path;
+          if (!srcPath || !fs.existsSync(path.resolve(monorepoRoot, srcPath, '.codex-plugin', 'plugin.json'))) {
+            pluginIssues.push(`.agents/plugins/marketplace.json: 插件 ${entry?.name || '?'} 的 source.path 缺少 .codex-plugin/plugin.json`);
+          }
+        }
+      }
+    } catch (err) {
+      pluginIssues.push(`.agents/plugins/marketplace.json: JSON 解析失败 (${err.message})`);
     }
   }
   add(
@@ -519,7 +563,7 @@ export function runHealthChecks(root) {
     '插件清单 JSON 合法性与 UTF-8 无 BOM 校验',
     pluginIssues.length === 0,
     'error',
-    pluginIssues.length ? pluginIssues.join('；') : 'plugin.json 与 .claude-plugin/plugin.json 合法且无 BOM'
+    pluginIssues.length ? pluginIssues.join('；') : 'plugin.json、.claude-plugin/plugin.json、.codex-plugin/plugin.json 与 Codex Marketplace 清单合法且无 BOM'
   );
 
   // 4.57 插件包 README 求 Star 引导：顶部真实 Star 徽章 + 号召 + 独立 Star 小节 +

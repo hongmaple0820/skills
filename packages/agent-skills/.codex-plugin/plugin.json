@@ -1,0 +1,40 @@
+{
+  "name": "maple-skills",
+  "version": "1.3.0",
+  "description": "Curated 11-skill engineering suite by hongmaple: end-to-end dev playbook, computer-use & E2E testing, agentic workflow & swarm governance, frontend UX & security discipline, multi-provider architecture, enterprise backend architecture, full-stack telemetry & ops hygiene, open-source release surface, enterprise charter bootstrap, 2K promo video, and code-motion graphics.",
+  "author": {
+    "name": "鸿枫 (hongmaple)",
+    "email": "2496155694@qq.com",
+    "url": "https://scale-os.hongmaple.top/"
+  },
+  "homepage": "https://github.com/hongmaple0820/skills",
+  "repository": "https://github.com/hongmaple0820/skills",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "agent-skills",
+    "codex",
+    "claude-code",
+    "antigravity",
+    "agentskills",
+    "engineering-playbook",
+    "code-audit"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Maple Skills",
+    "shortDescription": "11 audited engineering skills",
+    "longDescription": "Curated 11-skill engineering suite with zero-dependency static audit scripts, two-layer trigger and behavior evaluations, and cross-host CLI governance.",
+    "developerName": "hongmaple",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://skills.hongmaple.top/",
+    "defaultPrompt": [
+      "Run frontend design and security audit on this repository",
+      "Audit open-source release surface and dual-host deployment gates",
+      "Bootstrap enterprise engineering charter and architecture guidelines"
+    ]
+  }
+}

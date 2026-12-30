@@ -1,0 +1,20 @@
+{
+  "name": "maple-skills",
+  "interface": {
+    "displayName": "Maple Skills"
+  },
+  "plugins": [
+    {
+      "name": "maple-skills",
+      "source": {
+        "source": "local",
+        "path": "./packages/agent-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

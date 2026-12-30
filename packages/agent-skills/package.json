@@ -21,6 +21,7 @@
     "bin/",
     "plugin.json",
     ".claude-plugin/",
+    ".codex-plugin/",
     "skills-catalog.json",
     "SKILLS_INDEX.md",
     "README.md",
@@ -38,6 +39,7 @@
   },
   "keywords": [
     "agent-skills",
+    "codex",
     "claude-code",
     "antigravity",
     "agentskills",
