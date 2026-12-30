@@ -38,15 +38,16 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           OUT_DIR="release-out"
           STAGE="${OUT_DIR}/maple-skills"
-          mkdir -p "${STAGE}/.claude-plugin" "${STAGE}/site/assets" "${STAGE}/scripts/lib"
+          mkdir -p "${STAGE}/.claude-plugin" "${STAGE}/.codex-plugin" "${STAGE}/site/assets" "${STAGE}/scripts/lib"
           cp packages/agent-skills/package.json packages/agent-skills/plugin.json packages/agent-skills/LICENSE packages/agent-skills/README.md packages/agent-skills/README.zh-CN.md packages/agent-skills/SKILLS_INDEX.md packages/agent-skills/skills-catalog.json "${STAGE}/"
           cp -r packages/agent-skills/bin "${STAGE}/"
           cp AGENTS.md README.md "${STAGE}/"
           cp packages/agent-skills/.claude-plugin/plugin.json "${STAGE}/.claude-plugin/plugin.json"
+          cp packages/agent-skills/.codex-plugin/plugin.json "${STAGE}/.codex-plugin/plugin.json"
           cp site/assets/wechat-mp.png "${STAGE}/site/assets/wechat-mp.png"
           cp -r packages/agent-skills/skills "${STAGE}/"
           find "${STAGE}/skills" -name "*.local.*" -delete
-          cp packages/agent-skills/scripts/install-plugin.mjs packages/agent-skills/scripts/skills-discover.mjs packages/agent-skills/scripts/skills-health.mjs packages/agent-skills/scripts/curate-global-skills.mjs "${STAGE}/scripts/"
+          cp packages/agent-skills/scripts/install-plugin.mjs packages/agent-skills/scripts/relink-skills.mjs packages/agent-skills/scripts/link-skills.mjs packages/agent-skills/scripts/uninstall-plugin.mjs packages/agent-skills/scripts/update-plugin.mjs packages/agent-skills/scripts/skills-discover.mjs packages/agent-skills/scripts/skills-health.mjs packages/agent-skills/scripts/curate-global-skills.mjs "${STAGE}/scripts/"
           cp -r packages/agent-skills/scripts/lib/* "${STAGE}/scripts/lib/"
           ZIP_NAME="maple-skills-${TAG}.zip"
           (cd "${STAGE}" && zip -r "../../${ZIP_NAME}" .)

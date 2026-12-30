@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * 卸载 maple-skills 插件与宿主技能目录（零 npm 依赖 ESM，Node >= 18）
+ * 卸载 maple-skills 插件与宿主技能投影（支持 24 宿主 + .maple-skills.lock.json 归属追踪，零 npm 依赖 ESM）
  *
  * 安全契约（R7）：
  *   - 默认预览清单与保留的个人自定义目录；
- *   - 仅移除 maple-skills 自己管理的插件目录与 11 个注册 Skill 子目录；
+ *   - 仅移除 maple-skills 自己管理的插件目录与锁文件/目录登记的注册 Skill 子目录，绝不碰用户自定义技能；
+ *   - 对 Junction / Symlink 绝不递归删除，避免误伤 Canonical Store；
  *   - 非 TTY 下使用 --purge-data 必须显式附带 --yes，否则退出码 1 拒绝执行；
  *   - --dry-run 只预览不删盘，--json 输出纯 JSON。
  */
@@ -12,6 +13,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  getSkillsLockPath,
+  listSupportedAgentIds,
+  readSkillsLock,
+  removeEntrySafely,
+  resolveCanonicalSkillsDir,
+  resolveTargetPath,
+  resolveTargetSkillsRoot,
+  resolveTargetSpecs,
+  writeSkillsLock,
+} from './lib/agent-matrix.mjs';
 import {
   askConfirm,
   cancellationMessage,
@@ -31,6 +43,8 @@ const ROOT = path.resolve(__dirname, '..');
 function parseArgs(argv) {
   const opts = {
     targets: [],
+    homeDir: '',
+    canonicalDir: '',
     dryRun: false,
     yes: false,
     purgeData: false,
@@ -44,66 +58,123 @@ function parseArgs(argv) {
     else if (a === '--yes' || a === '-y') opts.yes = true;
     else if (a === '--purge-data') opts.purgeData = true;
     else if (a === '--json') opts.json = true;
-    else if (a === '--target' && argv[i + 1]) opts.targets.push(argv[++i].toLowerCase());
-    else if (a.startsWith('--target=')) opts.targets.push(a.slice('--target='.length).toLowerCase());
+    else if (a === '--home' && argv[i + 1]) opts.homeDir = path.resolve(argv[++i]);
+    else if (a.startsWith('--home=')) opts.homeDir = path.resolve(a.slice('--home='.length));
+    else if (a === '--canonical-dir' && argv[i + 1]) opts.canonicalDir = argv[++i];
+    else if (a.startsWith('--canonical-dir=')) opts.canonicalDir = a.slice('--canonical-dir='.length);
+    else if (a === '--target' && argv[i + 1]) opts.targets.push(argv[++i]);
+    else if (a.startsWith('--target=')) opts.targets.push(a.slice('--target='.length));
   }
-  if (opts.targets.length === 0) opts.targets = ['antigravity', 'claude'];
   return opts;
 }
 
-function removeEntrySafely(targetPath) {
-  let st = null;
-  try { st = fs.lstatSync(targetPath); } catch { return false; }
-  if (st.isSymbolicLink()) {
-    try { fs.rmdirSync(targetPath); } catch { fs.unlinkSync(targetPath); }
+function pathExistsOrLink(p) {
+  try {
+    fs.lstatSync(p);
     return true;
+  } catch {
+    return false;
   }
-  fs.rmSync(targetPath, { recursive: true, force: true });
-  return true;
 }
 
-export function buildUninstallPlan({ targets, homeDir = os.homedir(), catalog }) {
-  const skillIds = (catalog.skills || []).map((s) => s.id);
+export function buildUninstallPlan({ targets = [], homeDir = os.homedir(), canonicalDir: customCanonicalDir = '', catalog }) {
+  const canonicalDir = resolveCanonicalSkillsDir(homeDir, customCanonicalDir || catalog.globalLinkTargetDir);
+  const lock = readSkillsLock(canonicalDir);
+
+  let effectiveRawTargets = targets;
+  if (effectiveRawTargets.length === 0 && lock?.targets && Object.keys(lock.targets).length > 0) {
+    effectiveRawTargets = Object.keys(lock.targets);
+  }
+  const resolved = resolveTargetSpecs(effectiveRawTargets, homeDir);
+  if (!resolved.ok) {
+    return { ok: false, unknown: resolved.unknown, targets: [], removePaths: [], preservedPaths: [], canonicalDir, distDir: path.join(ROOT, 'dist', 'maple-skills') };
+  }
+
+  const ownedSkillIds = [
+    ...new Set([
+      ...(catalog.skills || []).map((s) => s.id),
+      ...Object.keys(lock?.skills || {}),
+    ]),
+  ];
+
   const removePaths = [];
   const preservedPaths = [];
+  const seenRemove = new Set();
 
-  for (const target of targets) {
-    if (target === 'antigravity') {
-      const dst = path.join(homeDir, '.gemini', 'config', 'plugins', 'maple-skills');
-      removePaths.push({ target, path: dst, exists: fs.existsSync(dst) });
-      preservedPaths.push(path.join(homeDir, '.gemini', 'config', 'plugins'));
-    } else if (target === 'claude' || target === 'agents') {
-      const baseDir = target === 'claude' ? path.join(homeDir, '.claude', 'skills') : path.join(homeDir, '.agents', 'skills');
-      for (const id of skillIds) {
-        const dst = path.join(baseDir, id);
-        removePaths.push({ target, id, path: dst, exists: fs.existsSync(dst) });
+  // 先移除宿主投影（Tier 1 / Tier 2 / plugin-bundle），最后才处理 Canonical Store（防止先删源导致判断混淆）
+  const orderedSpecs = [
+    ...resolved.specs.filter((s) => s.id !== 'agents'),
+    ...resolved.specs.filter((s) => s.id === 'agents'),
+  ];
+
+  for (const spec of orderedSpecs) {
+    if (spec.id === 'agents') {
+      for (const id of ownedSkillIds) {
+        const dst = path.join(canonicalDir, id);
+        if (!seenRemove.has(dst)) {
+          seenRemove.add(dst);
+          removePaths.push({ target: 'agents', id, path: dst, exists: pathExistsOrLink(dst) });
+        }
       }
-      preservedPaths.push(baseDir);
+      preservedPaths.push(canonicalDir);
+      continue;
     }
+
+    if (spec.tier === 0) {
+      // Tier 0 宿主直读 Canonical Store，无独立投影文件需要删除
+      preservedPaths.push(canonicalDir);
+      continue;
+    }
+
+    if (spec.kind === 'plugin-bundle') {
+      const dst = resolveTargetPath(spec, homeDir);
+      if (!seenRemove.has(dst)) {
+        seenRemove.add(dst);
+        removePaths.push({ target: spec.id, path: dst, exists: pathExistsOrLink(dst) });
+      }
+      preservedPaths.push(path.dirname(dst));
+      continue;
+    }
+
+    const baseDir = resolveTargetSkillsRoot(spec, homeDir);
+    for (const id of ownedSkillIds) {
+      const dst = path.join(baseDir, id);
+      if (!seenRemove.has(dst)) {
+        seenRemove.add(dst);
+        removePaths.push({ target: spec.id, id, path: dst, exists: pathExistsOrLink(dst) });
+      }
+    }
+    preservedPaths.push(baseDir);
   }
 
   return {
-    targets,
+    ok: true,
+    targets: orderedSpecs.map((s) => s.id),
+    canonicalDir,
+    lockPath: getSkillsLockPath(canonicalDir),
     removePaths,
     preservedPaths: [...new Set(preservedPaths)],
     distDir: path.join(ROOT, 'dist', 'maple-skills'),
   };
 }
 
-export async function runUninstall(argv = process.argv.slice(2), { session: externalSession, homeDir } = {}) {
+export async function runUninstall(argv = process.argv.slice(2), { session: externalSession, homeDir: overrideHomeDir } = {}) {
   const opts = parseArgs(argv);
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills-catalog.json'), 'utf8'));
+  const homeDir = overrideHomeDir || opts.homeDir || os.homedir();
 
   if (opts.help) {
-    console.log('用法: maple-skills uninstall [--target antigravity|claude|agents] [--dry-run] [--purge-data] [--yes] [--json]');
+    console.log(
+      `用法: maple-skills uninstall [--target detected|all|<agent,...>] [--dry-run] [--purge-data] [--yes] [--json]\n` +
+        `支持宿主 (${listSupportedAgentIds().length}): ${listSupportedAgentIds().join(', ')}`,
+    );
     return { ok: true, help: true };
   }
 
-  const validTargets = new Set(['antigravity', 'claude', 'agents']);
-  const bad = opts.targets.filter((t) => !validTargets.has(t));
-  if (bad.length > 0) {
-    const err = `未知目标宿主: ${bad.join(', ')}（支持 antigravity / claude / agents）`;
+  const plan = buildUninstallPlan({ targets: opts.targets, homeDir, canonicalDir: opts.canonicalDir, catalog });
+  if (!plan.ok) {
+    const err = `未知目标宿主: ${plan.unknown.join(', ')}（支持 detected / all / ${listSupportedAgentIds().join(' / ')}）`;
     if (opts.json) console.log(JSON.stringify({ ok: false, error: err }));
     else console.error(`[ERROR] ${err}`);
     process.exitCode = 1;
@@ -119,7 +190,6 @@ export async function runUninstall(argv = process.argv.slice(2), { session: exte
     return { ok: false, error: err };
   }
 
-  const plan = buildUninstallPlan({ targets: opts.targets, homeDir, catalog });
   const existingTargets = plan.removePaths.filter((item) => item.exists);
 
   if (opts.dryRun || (!opts.yes && !interactive)) {
@@ -139,7 +209,7 @@ export async function runUninstall(argv = process.argv.slice(2), { session: exte
       process.stdout.write(renderBrandBanner(pkg, { subtitle: '卸载预览（未删除任何文件）', styler }));
       console.log(`  将移除 (${report.wouldRemove.length} 项):`);
       for (const p of report.wouldRemove) console.log(`    - ${p}`);
-      console.log('  保留的用户/宿主父目录:');
+      console.log('  保留的用户/宿主父目录（用户自定义技能不受影响）:');
       for (const p of report.preserved) console.log(`    + ${p}`);
       process.stdout.write(renderBrandFooter(pkg, { styler }));
     }
@@ -173,9 +243,27 @@ export async function runUninstall(argv = process.argv.slice(2), { session: exte
 
     const removed = [];
     for (const item of existingTargets) {
-      if (removeEntrySafely(item.path)) removed.push(item.path);
+      const action = removeEntrySafely(item.path);
+      if (action !== 'missing') removed.push(item.path);
     }
-    if (purgeConfirmed && removeEntrySafely(plan.distDir)) {
+
+    // 更新或清理 .maple-skills.lock.json
+    const lock = readSkillsLock(plan.canonicalDir);
+    if (lock) {
+      if (plan.targets.includes('agents')) {
+        removeEntrySafely(plan.lockPath);
+      } else {
+        const remainingTargets = { ...(lock.targets || {}) };
+        for (const t of plan.targets) delete remainingTargets[t];
+        writeSkillsLock(plan.canonicalDir, {
+          packageVersion: lock.packageVersion || pkg.version,
+          skills: lock.skills || {},
+          targets: remainingTargets,
+        });
+      }
+    }
+
+    if (purgeConfirmed && removeEntrySafely(plan.distDir) !== 'missing') {
       removed.push(plan.distDir);
     }
 
@@ -183,6 +271,7 @@ export async function runUninstall(argv = process.argv.slice(2), { session: exte
       ok: true,
       dryRun: false,
       executed: true,
+      targets: plan.targets,
       removed,
       preserved: plan.preservedPaths,
       purgedDist: Boolean(purgeConfirmed),
