@@ -23,6 +23,7 @@
     ".claude-plugin/",
     ".codex-plugin/",
     "skills-catalog.json",
+    "skills-merkle.lock.json",
     "SKILLS_INDEX.md",
     "README.md",
     "README.zh-CN.md",

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "merkle-sha256-v1",
+  "skills": {
+    "agentic-workflow-and-swarm": {
+      "merkleHash": "02479bae3caf4c5da41cbcacae431638f5a0e03977dbf5cba6c4227852a4f363",
+      "skillMdSha256": "5c6506279378f2126e5d8912f9f85f4be46181dc552fe650e8ec19c1fa7ad546",
+      "fileCount": 7
+    },
+    "code-motion-video": {
+      "merkleHash": "b6bdaa76ce1007052d823d82f9ae8fd9708aca5fae0a9017f64bc90bad28ae0a",
+      "skillMdSha256": "783c409873da0ff7296158d4140d3bc160d20d858c28832ef08a91c7d88e6f83",
+      "fileCount": 3
+    },
+    "computer-use-and-e2e": {
+      "merkleHash": "6735d5bac8c7878f7f53e9005d213f60c241c7c614e2e322eff8948d0b3915d9",
+      "skillMdSha256": "2d6017af91c8d0983fa73a414613e07b0d0cb6c7575fa8e5862d89389f33e216",
+      "fileCount": 7
+    },
+    "enterprise-backend-architect": {
+      "merkleHash": "41d831c70326e557c6806981ce861e290f1ababdf0d88ed75d582c0e9cda7b79",
+      "skillMdSha256": "3e440a994c021f318fe5a3a3c133213b882f3da27fabecf22bebf25a2b155c68",
+      "fileCount": 8
+    },
+    "enterprise-charter-bootstrap": {
+      "merkleHash": "96c7ee5a7621eaa1766ee9cbeeacf6ad37386967df8dd3c28f56ca87dfb70628",
+      "skillMdSha256": "d9edcc91b62055e0a3df21c7bf35c2c635b46f25eeaaa6789866a5182ad6e4f0",
+      "fileCount": 6
+    },
+    "fe-design-discipline": {
+      "merkleHash": "e9b8daf3a65676d58ca932452c08562562bb1623e8e58d957b840dd45686074a",
+      "skillMdSha256": "461cac740d4d9b79bd7d3da7dfc3337f28013c13346f403adb668829ac644311",
+      "fileCount": 12
+    },
+    "maple-dev-playbook": {
+      "merkleHash": "5519a5c2eb3630b3791f485c60e1e29e462a211b6d58e93993ed729a8713dd67",
+      "skillMdSha256": "624d72ede1c9c1de576a19ae5be917c6d8e212cb548312b53a46ab0d7c2a1807",
+      "fileCount": 13
+    },
+    "multi-provider-architect": {
+      "merkleHash": "351b54088257b5620a698d66f36ed0bdc11b3304440a402159620316629852d8",
+      "skillMdSha256": "54cd6554afb85d4223960477557795446e133a68a825229874882834489c6af2",
+      "fileCount": 7
+    },
+    "open-source-release-surface": {
+      "merkleHash": "c694d668df9371c9ab3e09645791a61bc000e20f0c1c8aab0eb40aa983c70dfa",
+      "skillMdSha256": "7233e516f8a167b8b59b886bd1906720d7dc2041e56385d151c03b82e35e7801",
+      "fileCount": 10
+    },
+    "ops-telemetry-and-hygiene": {
+      "merkleHash": "2c11da64c5cfbb86671ea4024530004d45e294fecf36e11752b47340be503956",
+      "skillMdSha256": "ff6cdbc8d9d5688bad5fbb7958e1a62caca11a8fb34de55223118f5dea6f70e6",
+      "fileCount": 11
+    },
+    "promo-video-2k": {
+      "merkleHash": "207322b1042b1f3c84a210bf589515373aebc7f8199c3f51bdaff723a3bd54e4",
+      "skillMdSha256": "96f21ae9850264e0ba79456a631166534080b6b6fc45ec57254f0de63c3347a1",
+      "fileCount": 8
+    }
+  }
+}
