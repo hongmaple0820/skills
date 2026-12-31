@@ -222,6 +222,10 @@ After starring, three small things you can do next:
 
 > Thank you for using \`${pkg.name}\` — every Star, issue and idea counts.
 
+## Commercial Edition · Maple Skills Pro (Closed-Source, Optional)
+
+This open-source package stays complete and free. If you need the full commercial lifecycle suite — **Maple Skills Pro v2.0** (18 skills, 15 executable audit engines, 24-host install matrix, Markdown delivery reports, offline Ed25519 licensing) covering 9-stage gates, copy-vs-feature ambiguity audits, multi-form/mini-program/game parity, anti-slop FE craft, brand soul & stack ADRs, deploy & secure tunneling, real analytics/Hub fallbacks, anti-flake E2E gates, legal declarations, and OPC/FDE operating contracts — see [scale-os.hongmaple.top](https://scale-os.hongmaple.top/) or email \`2496155694@qq.com\` (WeChat \`mapleCx330\`). Pro is strictly closed-source and never auto-imported into open-source workflows.
+
 ## Community
 
 - **Copyright:** \`Copyright 2026 鸿枫 (hongmaple)\`
@@ -349,6 +353,10 @@ npx @hongmaple0820/maple-skills health
 3. **把帮助传下去** —— 把 [在线文档](${SITE_URL}) 转给同事或群聊；[社区章节](${SITE_URL}#community) 列出了作者渠道与自愿赞助方式 —— 完全可选，且不影响许可证。
 
 > 感谢使用 \`${pkg.name}\` —— 每一个 Star、Issue 与想法都算数。
+
+## 进阶商业版 · Maple Skills Pro（闭源，独立可选）
+
+本开源包保持完整、免费、不阉割核心功能。如需覆盖全生命周期交付的闭源商业版 **Maple Skills Pro v2.0**（18 项高阶技能 · 15 套可执行审计引擎 · 24 宿主矩阵 · Markdown 交付报告导出 · Ed25519 离线授权），涵盖九阶段闭环、功能歧义、小程序/游戏多平台适配、前端工艺去 AI 味、品牌灵魂与架构 ADR、部署与内网穿透安全、真实统计与 Hub、反脆 E2E 门禁、声明合规与 OPC/FDE 经营交付，详见 [作者官网](https://scale-os.hongmaple.top/) 或联系 \`2496155694@qq.com\`（微信 \`mapleCx330\`）。Pro 版不会内置或自动引入到开源工作流。
 
 ## 社区
 

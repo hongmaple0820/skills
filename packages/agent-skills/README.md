@@ -26,12 +26,12 @@
 
 | Skill ID | Version | Category | Assets | Primary Audit / Eval |
 | :--- | :--- | :--- | :--- | :--- |
-| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.6.0` | `engineering` | refs:5 / scripts:2 | `skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs` |
+| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.8.0` | `engineering` | refs:7 / scripts:2 | `skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs` |
 | [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.2.0` | `media` | refs:4 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
 | [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.6.0` | `release` | refs:5 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
-| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.7.0` | `design` | refs:7 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
+| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.8.0` | `design` | refs:7 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
 | [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.2.0` | `testing` | refs:3 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
 | [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.1.0` | `workflow` | refs:3 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
 | [`enterprise-backend-architect`](skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | refs:4 / scripts:1 | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
@@ -113,6 +113,10 @@ After starring, three small things you can do next:
 3. **Pass the support on** — send the [live docs](https://hongmaple0820.github.io/skills/) to a teammate or your group chat; the [community section](https://hongmaple0820.github.io/skills/#community) lists author channels and voluntary sponsorship options — always optional and never changes the license.
 
 > Thank you for using `@hongmaple0820/maple-skills` — every Star, issue and idea counts.
+
+## Commercial Edition · Maple Skills Pro (Closed-Source, Optional)
+
+This open-source package stays complete and free. If you need the full commercial lifecycle suite — **Maple Skills Pro v2.0** (18 skills, 15 executable audit engines, 24-host install matrix, Markdown delivery reports, offline Ed25519 licensing) covering 9-stage gates, copy-vs-feature ambiguity audits, multi-form/mini-program/game parity, anti-slop FE craft, brand soul & stack ADRs, deploy & secure tunneling, real analytics/Hub fallbacks, anti-flake E2E gates, legal declarations, and OPC/FDE operating contracts — see [scale-os.hongmaple.top](https://scale-os.hongmaple.top/) or email `2496155694@qq.com` (WeChat `mapleCx330`). Pro is strictly closed-source and never auto-imported into open-source workflows.
 
 ## Community
 

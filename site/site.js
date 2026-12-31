@@ -58,6 +58,10 @@
     {
       zh: { q: '如何升级、清理重复技能目录或排查故障？', a: '运行 npx @hongmaple0820/maple-skills doctor --json 查看 Node 版本/ABI/宿主目录，运行 curate-global-skills.mjs --apply --preset all 幂等整理重复跨宿主目录，并随时查看站内 TUTORIALS.md 文档。' },
       en: { q: 'How do I upgrade, deduplicate host directories, or troubleshoot?', a: 'Run npx @hongmaple0820/maple-skills doctor --json to inspect Node/ABI/host paths, run curate-global-skills.mjs --apply --preset all to clean duplicate copies, and browse TUTORIALS.md inside the in-site doc viewer.' }
+    },
+    {
+      zh: { q: '开源版与闭源商业版 Maple Skills Pro 有什么区别？', a: '开源版保持完整免费（11 项工程技能 + 零依赖静态审计），不阉割核心功能；Maple Skills Pro v2.0 为独立闭源商业版（18 项技能 + 15 套审计引擎 + 24 宿主矩阵 + Markdown 交付报告导出 + Ed25519 离线授权），补充九阶段闭环、功能歧义、小程序/游戏多平台、前端去 AI 味与去技术泄露、品牌架构 ADR、部署与内网穿透安全、零 Cookie 统计/Hub、反脆 E2E 门禁、法律声明矩阵及 OPC/FDE 经营体系。Pro 版不会内置或自动引入开源工作流，咨询：scale-os.hongmaple.top / 2496155694@qq.com / 微信 mapleCx330。' },
+      en: { q: 'How does open-source Maple Skills differ from closed-source Maple Skills Pro?', a: 'Open-source Maple Skills remains complete and free (11 skills). Maple Skills Pro v2.0 is a separate closed-source commercial suite (18 skills, 15 audit engines, 24-host matrix, Markdown audit reports, offline Ed25519 licensing) adding 9-stage gates, ambiguity audits, mini-program/game parity, anti-slop FE craft, brand/stack ADRs, deploy & tunnel security, real analytics/Hub fallbacks, anti-flake E2E gates, legal compliance, and OPC/FDE contracts. It is never auto-imported into open-source workflows. Inquiries: scale-os.hongmaple.top / 2496155694@qq.com.' }
     }
   ];
 
@@ -200,6 +204,13 @@
       kbTitle: '公开知识库与生态产品',
       kbDesc: '完整 AI Agent 工程化实践、研发规范与多产物协同手册全部归档在作者官网，欢迎查阅更多开源与生产力作品：',
       kbBtn: '访问作者官网 · 公开知识库 ↗',
+      proCardTitle: 'Maple Skills Pro（闭源商业高阶版）',
+      proCardDesc: '开源版保持完整免费且不阉割核心能力；如需面向商业交付与一人公司的全生命周期闭环套件（18 项技能 · 15 套审计引擎 · 24 宿主 · Markdown 报告导出 · Ed25519 离线授权），可了解闭源版 Pro（不内置于开源工作流）：',
+      proCardItem1: '九阶段闭环、功能歧义与多形态/小程序/游戏能力矩阵',
+      proCardItem2: '前端去 AI 味、独立滚动/分页、去低配/技术细节泄露',
+      proCardItem3: '部署与内网穿透安全、零 Cookie 统计/Hub、反脆 E2E 门禁与 OPC/FDE',
+      proCardBtn: '前往作者官网了解 ↗',
+      proCardMail: '商务咨询邮箱',
       qrCardTitle: '自愿赞助与公众号「鸿枫技术栈」',
       qrCardDesc: '所有核心能力与开源制品均免费开放；如帮你省下大量工程治理与排查时间，欢迎自愿支持维护或关注公众号获取更新（点击任意二维码可放大）：',
       qrWxAria: '放大查看微信赞赏二维码',
@@ -375,6 +386,13 @@
       kbTitle: 'Public Knowledge Base & More Products',
       kbDesc: 'Full AI engineering playbooks, multi-agent governance notes, and companion tools are maintained at the author website:',
       kbBtn: 'Visit Author Site & Knowledge Base ↗',
+      proCardTitle: 'Maple Skills Pro (Closed-Source Commercial)',
+      proCardDesc: 'The open-source pack stays complete and free. For solo founders, OPCs, and FDE teams needing a full commercial lifecycle suite (18 skills · 15 audit engines · 24 hosts · Markdown reports · offline Ed25519 licensing), Pro is available separately and never bundled into open-source workflows:',
+      proCardItem1: '9-stage delivery gates, ambiguity audits & Web/App/mini-program/game parity',
+      proCardItem2: 'Anti-slop FE craft, isolated scroll/pagination & zero tech-jargon leaks',
+      proCardItem3: 'Deploy & secure tunneling, real analytics/Hub, anti-flake E2E gates & OPC/FDE',
+      proCardBtn: 'Explore on Author Site ↗',
+      proCardMail: 'Commercial Email',
       qrCardTitle: 'Voluntary Support & WeChat Official Account',
       qrCardDesc: 'Everything shipped here is free to use; if Maple Skills saves your team hours, voluntary sponsorship or following 鸿枫技术栈 is warmly appreciated (click any QR to zoom):',
       qrWxAria: 'Zoom WeChat Pay QR',

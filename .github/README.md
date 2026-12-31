@@ -86,6 +86,12 @@ python -m pytest tests -q
 
 ---
 
+## Commercial Edition: Maple Skills Pro (Closed-Source, Optional)
+
+Open-source **Maple Skills** stays complete, free, and fully maintained (11 zero-dependency engineering skills). For solo founders, OPCs, and FDE teams seeking a full commercial lifecycle suite, **Maple Skills Pro v2.0** ships **18 skills, 15 executable audit engines, 24-host targeting, Markdown delivery audit exports, and offline Ed25519 licensing**—covering 9-stage delivery gates, copy-vs-feature ambiguity audits, Web/App/desktop/mini-program/game parity, anti-slop frontend craft & scroll/pagination discipline, brand soul & stack ADR tradeoffs, deploy & secure tunneling, real zero-cookie analytics/Hub fallbacks, anti-flake E2E gates, legal declarations, and OPC/FDE contracts. Pro is strictly closed-source and **never bundled or auto-imported into open-source workflows**. Inquiries: [Author Website](https://scale-os.hongmaple.top/) · `2496155694@qq.com` · WeChat `mapleCx330`.
+
+---
+
 ## 📚 Public Knowledge Base & 🧩 More Products
 
 - **Public Knowledge Base:** <https://scale-os.hongmaple.top/> · Repo Guides: [TUTORIALS.md](../TUTORIALS.md) · [FAQ.md](../FAQ.md)

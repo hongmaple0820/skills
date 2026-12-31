@@ -26,12 +26,12 @@
 
 | Skill ID | 版本 | 分类 | 随包资产 | 配套审计 / Eval 脚本 |
 | :--- | :--- | :--- | :--- | :--- |
-| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.6.0` | `engineering` | refs:5 / scripts:2 | `skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs` |
+| [`maple-dev-playbook`](skills/maple-dev-playbook/SKILL.md) | `v2.8.0` | `engineering` | refs:7 / scripts:2 | `skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs` |
 | [`promo-video-2k`](skills/promo-video-2k/SKILL.md) | `v1.2.0` | `media` | refs:4 / scripts:1 | `skills/promo-video-2k/scripts/promo-qa-check.mjs` |
 | [`code-motion-video`](skills/code-motion-video/SKILL.md) | `v1.0.0` | `media` | refs:0 / scripts:0 | `skills/code-motion-video/evals/triggers.json` |
 | [`open-source-release-surface`](skills/open-source-release-surface/SKILL.md) | `v1.6.0` | `release` | refs:5 / scripts:1 | `skills/open-source-release-surface/scripts/release-surface-audit.mjs` |
 | [`multi-provider-architect`](skills/multi-provider-architect/SKILL.md) | `v1.1.0` | `architecture` | refs:3 / scripts:1 | `skills/multi-provider-architect/scripts/provider-config-audit.mjs` |
-| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.7.0` | `design` | refs:7 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
+| [`fe-design-discipline`](skills/fe-design-discipline/SKILL.md) | `v2.8.0` | `design` | refs:7 / scripts:1 | `skills/fe-design-discipline/scripts/fe-design-audit.mjs` |
 | [`computer-use-and-e2e`](skills/computer-use-and-e2e/SKILL.md) | `v1.2.0` | `testing` | refs:3 / scripts:1 | `skills/computer-use-and-e2e/scripts/e2e-aci-audit.mjs` |
 | [`agentic-workflow-and-swarm`](skills/agentic-workflow-and-swarm/SKILL.md) | `v1.1.0` | `workflow` | refs:3 / scripts:1 | `skills/agentic-workflow-and-swarm/scripts/workflow-contract-audit.mjs` |
 | [`enterprise-backend-architect`](skills/enterprise-backend-architect/SKILL.md) | `v1.0.0` | `backend` | refs:4 / scripts:1 | `skills/enterprise-backend-architect/scripts/backend-enterprise-audit.mjs` |
@@ -112,6 +112,10 @@ npx @hongmaple0820/maple-skills health
 3. **把帮助传下去** —— 把 [在线文档](https://hongmaple0820.github.io/skills/) 转给同事或群聊；[社区章节](https://hongmaple0820.github.io/skills/#community) 列出了作者渠道与自愿赞助方式 —— 完全可选，且不影响许可证。
 
 > 感谢使用 `@hongmaple0820/maple-skills` —— 每一个 Star、Issue 与想法都算数。
+
+## 进阶商业版 · Maple Skills Pro（闭源，独立可选）
+
+本开源包保持完整、免费、不阉割核心功能。如需覆盖全生命周期交付的闭源商业版 **Maple Skills Pro v2.0**（18 项高阶技能 · 15 套可执行审计引擎 · 24 宿主矩阵 · Markdown 交付报告导出 · Ed25519 离线授权），涵盖九阶段闭环、功能歧义、小程序/游戏多平台适配、前端工艺去 AI 味、品牌灵魂与架构 ADR、部署与内网穿透安全、真实统计与 Hub、反脆 E2E 门禁、声明合规与 OPC/FDE 经营交付，详见 [作者官网](https://scale-os.hongmaple.top/) 或联系 `2496155694@qq.com`（微信 `mapleCx330`）。Pro 版不会内置或自动引入到开源工作流。
 
 ## 社区
 

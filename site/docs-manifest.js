@@ -17,7 +17,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "常见问题解答（FAQ）",
       "titleEn": "Frequently Asked Questions",
       "file": "FAQ.md",
-      "hash": "6874e7aa2921"
+      "hash": "c3ec08732f83"
     },
     {
       "slug": "skills-index",
@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "76aec7a1380a"
+      "hash": "5f6645664d78"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "8e1070c81239"
+      "hash": "a99f1b85352c"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "0c52b910f13d"
+      "hash": "d4ad66e28e81"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "fae7cba9ce18"
+      "hash": "7986f651889e"
     },
     {
       "slug": "roadmap",

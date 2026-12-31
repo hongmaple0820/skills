@@ -77,6 +77,12 @@ python -m pytest tests -q
 
 ---
 
+## 进阶商业版：Maple Skills Pro（闭源，独立可选）
+
+开源版 **Maple Skills** 持续免费、完整、可用（11 项核心工程技能 + 零依赖审计）。如需面向商业产品与独立交付的全生命周期套件，可了解闭源商业版 **Maple Skills Pro v2.0**（18 项技能 · 15 套可执行审计引擎 · 24 宿主矩阵 · Markdown 交付报告导出 · Ed25519 离线授权），覆盖九阶段闭环、功能歧义审计、多形态/小程序/游戏矩阵、前端工艺去 AI 味与去技术泄露、品牌灵魂与架构 ADR、部署与内网穿透安全、零 Cookie 统计与 Hub 降级、反脆 E2E 门禁、声明合规与 OPC/FDE 体系。Pro 版**不内置、不自动引入开源工作流**。咨询：[作者官网](https://scale-os.hongmaple.top/) · `2496155694@qq.com` · 微信 `mapleCx330`。
+
+---
+
 ## 📚 知识库（公开）与 🧩 更多产品
 
 - **公开知识库**：<https://scale-os.hongmaple.top/> · 教程与问答：[TUTORIALS.md](../TUTORIALS.md) · [FAQ.md](../FAQ.md)

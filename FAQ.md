@@ -72,3 +72,10 @@ Under Community License v2.0, published plugin packages and artifacts are free f
 - 查看环境诊断：`npx @hongmaple0820/maple-skills doctor --json` 或 `node packages/agent-skills/scripts/skills-health.mjs`。
 - 卸载/清理冗余：`npx` / 本地仅在显式运行安装脚本时更新宿主目录；如需清理跨平台重复技能，运行 `node packages/agent-skills/scripts/curate-global-skills.mjs --apply --preset all`。
 - 教程入口：[TUTORIALS.md](TUTORIALS.md) 或官网 `#learn`。
+
+---
+
+### 9. 开源版 Maple Skills 与闭源商业版 Maple Skills Pro 有什么区别？ / Free vs Pro Edition?
+开源版 **Maple Skills** 持续免费、完整、不阉割核心工程能力（11 项技能 + 零依赖静态审计），适合所有开发者日常研发与开源发布面治理。商业闭源版 **Maple Skills Pro v2.0** 是独立重写的高阶交付操作系统（18 项技能 + 15 套可执行审计引擎 + 24 宿主矩阵 + Markdown 交付报告导出 + Ed25519 离线授权），进一步覆盖九阶段闭环、功能歧义审计、小程序/游戏多平台适配、前端工艺与去技术泄露、品牌灵魂与架构 ADR、部署与内网穿透安全、真实统计与 Hub 降级、反脆 E2E 门禁、法律声明矩阵及 OPC/FDE 经营交付。Pro 版不会内置或自动引入到开源工作流中。咨询：[scale-os.hongmaple.top](https://scale-os.hongmaple.top/) · `2496155694@qq.com` · 微信 `mapleCx330`。
+
+Open-source Maple Skills remains complete and free (11 skills). Maple Skills Pro v2.0 is a separate closed-source commercial lifecycle suite (18 skills, 15 audit engines, 24-host matrix, Markdown delivery reports, offline Ed25519 licensing) covering end-to-end product shipping, anti-ambiguity, multi-form/game parity, FE craft, brand/arch tradeoffs, deploy/tunnel security, analytics/Hub, E2E gates, legal compliance, and OPC/FDE operations. It is never auto-imported into open-source workflows. Inquiries: `2496155694@qq.com`.
