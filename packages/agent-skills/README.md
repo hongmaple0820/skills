@@ -3,7 +3,7 @@
 **[English](README.md) · [简体中文](README.zh-CN.md)**
 
 [![GitHub Stars](https://img.shields.io/github/stars/hongmaple0820/skills?style=social)](https://github.com/hongmaple0820/skills/stargazers)
-[![version](https://img.shields.io/badge/version-1.3.0-d97706.svg)](#)
+[![version](https://img.shields.io/badge/version-1.4.0-d97706.svg)](#)
 [![license](https://img.shields.io/badge/license-Community%20v2.0-10b981.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
 [![i18n](https://img.shields.io/badge/i18n-English%20%7C%20%E4%B8%AD%E6%96%87-0ea5e9.svg)](#internationalization)
@@ -20,7 +20,7 @@
 
 ## Overview
 
-`@hongmaple0820/maple-skills` (`v1.3.0`, Node `>=18`, **0 npm runtime dependencies**) is a modular `agentskills.io/v1` engineering skill pack for **Antigravity** and **Claude Code**. Each of the **11 skills** pairs actionable rules with domain reference guides, executable zero-dependency static audit scripts, and two-layer lexical + behavioral evals.
+`@hongmaple0820/maple-skills` (`v1.4.0`, Node `>=18`, **0 npm runtime dependencies**) is a modular `agentskills.io/v1` engineering skill pack for **Antigravity** and **Claude Code**. Each of the **11 skills** pairs actionable rules with domain reference guides, executable zero-dependency static audit scripts, and two-layer lexical + behavioral evals.
 
 ## Included Skills & Audits (11)
 

@@ -4,8 +4,8 @@
  */
 window.MAPLE_SKILLS_RELEASES = {
   product: 'Maple Skills',
-  current: '1.3.0',
-  lastUpdated: '2026-12-25',
+  current: '1.4.0',
+  lastUpdated: '2026-12-31',
   roadmap: {
     now: [
       {
@@ -76,10 +76,36 @@ window.MAPLE_SKILLS_RELEASES = {
   },
   changelog: [
     {
+      version: '1.4.0',
+      date: '2026-12-31',
+      zh: {
+        tag: '当前版本',
+        added: [
+          '新增符合 openai/plugins 规范的 Codex 原生 Marketplace（.agents/plugins/marketplace.json）与 .codex-plugin/plugin.json，纳入 skills-health.mjs、release.mjs 与 codex-plugin.test.mjs 校验。',
+          '新增 24 宿主声明式注册表与能力感知 Tier 0/1/2 零拷贝物化器（agent-matrix.mjs）：Codex/OpenCode/Amp/Goose/Zed 直读 Canonical Store，18 宿主走 Junction/Symlink，Windows Claude Code 走真实目录 + 同卷硬链接树（0 增量字节并规避 #68318）。',
+          '新增 maple-skills relink 幂等自愈命令与 .maple-skills.lock.json 归属锁，卸载严格保留用户自定义技能（新增 phase1-materializer.test.mjs）。',
+        ],
+        changed: [
+          '全链路 CLI 默认切换为 --target detected --mode auto，升级 doctor --json 输出 24 宿主矩阵并同步 CI / Release 打包流水线；@hongmaple0820/maple-skills 升至 1.4.0。',
+        ],
+      },
+      en: {
+        tag: 'Current',
+        added: [
+          'Added native openai/plugins Codex Marketplace (.agents/plugins/marketplace.json) and .codex-plugin/plugin.json with skills-health.mjs, release.mjs, and codex-plugin.test.mjs verification.',
+          'Added 24-agent declarative registry and Tier 0/1/2 capability-aware zero-copy materializer (agent-matrix.mjs): Tier 0 native ~/.agents/skills readers, Tier 1 Junction/Symlink projections, and Tier 2 Windows real-dir + same-volume hardlink trees for Claude Code (0 extra bytes, avoiding #68318).',
+          'Added maple-skills relink idempotent self-healing command and .maple-skills.lock.json ownership lock so uninstall preserves custom user skills (covered by phase1-materializer.test.mjs).',
+        ],
+        changed: [
+          'Switched CLI defaults to --target detected --mode auto, exposed the 24-host matrix in doctor --json, updated CI/release workflows, and bumped @hongmaple0820/maple-skills to 1.4.0.',
+        ],
+      },
+    },
+    {
       version: '1.3.0',
       date: '2026-12-25',
       zh: {
-        tag: '当前版本',
+        tag: '稳定版',
         added: [
           'fe-design-discipline 新增沉浸式 3D 单页体验规范（开机/骨架/首帧、DPR 与上下文丢失兜底、音乐入口去重与主题全可见、纯净模式自由视角、小游戏全屏、3D 旅游沙盘），审计脚本扩至 11 项并新增 immersive-3d-runtime-contract。',
           'promo-video-2k 新增无 GPU 的真实截图 + 确定性 HTML 时间轴竖横双版路线，QA 脚本新增 --timeline 离线静态检查并补齐行为 Eval，完成路线图离线检查项。',
@@ -90,7 +116,7 @@ window.MAPLE_SKILLS_RELEASES = {
         ],
       },
       en: {
-        tag: 'Current',
+        tag: 'Stable',
         added: [
           'fe-design-discipline adds immersive 3D single-page guidance (splash/skeleton/first-frame hand-off, DPR cap and context-loss recovery, single music entry with visible theme rail, pure-view free camera, fullscreen mini-games, 3D travel sandbox); the audit script grows to 11 checks with immersive-3d-runtime-contract.',
           'promo-video-2k adds a GPU-free route using real UI screenshots and a deterministic HTML timeline stage for vertical/landscape cuts; promo QA gains a --timeline offline static check and a real behavior eval, completing the roadmap offline-check item.',

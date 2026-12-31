@@ -23,7 +23,7 @@ Language: [English](README.md) · [简体中文](README.zh-CN.md) · [Root READM
 
 ## Part A · Agent Skills & `maple-skills` Dual-Host Plugin (11 Core Skills)
 
-Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.3.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
+Zero-dependency engineering skill suite (`packages/agent-skills/`) compliant with `agentskills.io/v1`, packaged as the `maple-skills` plugin (`v1.4.0`) for **Antigravity** and **Claude Code** with automated two-layer evals and discovery verification. See [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) and [packages/agent-skills/README.md](../packages/agent-skills/README.md).
 
 | Skill ID | Category | Focus | Audit Script |
 | :--- | :--- | :--- | :--- |

@@ -3,7 +3,7 @@
 **[English](README.md) · [简体中文](README.zh-CN.md)**
 
 [![GitHub Stars](https://img.shields.io/github/stars/hongmaple0820/skills?style=social)](https://github.com/hongmaple0820/skills/stargazers)
-[![version](https://img.shields.io/badge/version-1.3.0-d97706.svg)](#)
+[![version](https://img.shields.io/badge/version-1.4.0-d97706.svg)](#)
 [![license](https://img.shields.io/badge/license-Community%20v2.0-10b981.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
 [![i18n](https://img.shields.io/badge/i18n-English%20%7C%20%E4%B8%AD%E6%96%87-0ea5e9.svg)](#国际化)
@@ -20,7 +20,7 @@
 
 ## 插件阐述
 
-`@hongmaple0820/maple-skills`（当前 `v1.3.0`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **11 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
+`@hongmaple0820/maple-skills`（当前 `v1.4.0`，要求 Node `>=18`，**零 npm 运行时依赖**）是遵循 `agentskills.io/v1` 的双宿主工程技能与自动化静态门禁套件。共收录 **11 个核心 Skill**，每个 Skill 均由轻量 `SKILL.md` 规则入口、`references/` 领域手册、零依赖可执行静态审计脚本及双层 Eval 组成。
 
 ## 收录技能与静态审计（11 项）
 

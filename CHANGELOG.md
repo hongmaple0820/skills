@@ -3,6 +3,23 @@
 > 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本，标题格式固定为 `## <version> - YYYY-MM-DD`。  
 > 官网更新日志视图：<https://hongmaple0820.github.io/skills/#changelog> · 未来规划见 [ROADMAP.md](ROADMAP.md)。
 
+## 1.4.0 - 2026-12-31
+
+### Added / 新增
+
+- **Codex 原生 Marketplace 与 `.codex-plugin` 插件清单**（`7edaf39`）：新增仓库根 `.agents/plugins/marketplace.json` 与 `packages/agent-skills/.codex-plugin/plugin.json`（严格符合 `openai/plugins` 规范，`shortDescription` ≤ 30 字符、`skills: "./skills/"`），同步纳入 `package.json` 发布白名单、`scripts/release.mjs` 与 `skills-health.mjs` 清单及零泄漏校验，配套 `packages/agent-skills/scripts/codex-plugin.test.mjs`。
+- **24 宿主声明式注册表与能力感知零拷贝物化器（Tier 0/1/2）**（`07e8596`）：新增 `packages/agent-skills/scripts/lib/agent-matrix.mjs` 统一覆盖 24 个 AI 宿主（支持别名与 `detected` / `all`）——Tier 0 原生直读 `~/.agents/skills`（0 链接 / 0 字节增量）；Tier 1 使用 NTFS Junction / POSIX Symlink；Tier 2 为 Windows Claude Code 创建真实目录 + 同卷硬链接树（0 字节增量且规避 Claude Desktop `#68318` 软链斜杠菜单缺陷，跨盘 `EXDEV` 自动降级复制并回报 `fallbackReason`）。
+- **新增 `maple-skills relink` 幂等自愈命令与 `.maple-skills.lock.json` 归属锁**（`07e8596`）：新增 `scripts/relink-skills.mjs` 从 Canonical Store 原地修复新增宿主或漂移链接，通过锁文件追踪受管 Skill SHA-256 与投影目标，卸载时严格保留用户自定义技能（新增 `phase1-materializer.test.mjs`）。
+
+### Changed / 变更
+
+- **全链路 CLI 升级至 24 宿主零拷贝默认策略**（`07e8596`）：`install-plugin.mjs` 默认改用 `--target detected` 与 `--mode auto`（支持 `auto|link|hardlink|copy`）；同步升级 `bin/maple-skills.mjs`（`doctor --json` 暴露 Canonical Store 与 24 宿主矩阵）、`link-skills.mjs`、`update-plugin.mjs`、`uninstall-plugin.mjs`、`skills-discover.mjs` 以及 `.github/workflows/ci.yml` / `release.yml`，`@hongmaple0820/maple-skills` 升至 `1.4.0`。
+
+### English Summary
+
+- **Added**: Native Codex `openai/plugins` marketplace & `.codex-plugin/plugin.json` with health/release gates and `codex-plugin.test.mjs` (`7edaf39`); 24-agent declarative registry & capability-aware Tier 0/1/2 zero-copy materializer (`agent-matrix.mjs`, including Windows hardlink trees for Claude Code to avoid `#68318` with graceful `EXDEV` fallback); `maple-skills relink` self-healing command and `.maple-skills.lock.json` ownership lock (`07e8596`).
+- **Changed**: Switched `install-plugin.mjs` defaults to `--target detected --mode auto`, updated `bin/maple-skills.mjs` (`doctor --json` 24-host matrix), `link-skills.mjs`, `update-plugin.mjs`, `uninstall-plugin.mjs`, `skills-discover.mjs`, and CI/release workflows; bumped `@hongmaple0820/maple-skills` to `1.4.0`.
+
 ## 1.3.0 - 2026-12-25
 
 ### Added / 新增

@@ -23,7 +23,7 @@
 
 ## Part A · Agent Skills & `maple-skills` 插件（11 个核心技能）
 
-遵循 `agentskills.io/v1` 规范的零依赖工程技能库（`packages/agent-skills/`），打包为 `maple-skills` 插件（`v1.3.0`），支持 **Antigravity** 与 **Claude Code** 等宿主一键部署与可发现性校验。详见 [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) 与包文档 [packages/agent-skills/README.zh-CN.md](../packages/agent-skills/README.zh-CN.md)。
+遵循 `agentskills.io/v1` 规范的零依赖工程技能库（`packages/agent-skills/`），打包为 `maple-skills` 插件（`v1.4.0`），支持 **Antigravity** 与 **Claude Code** 等宿主一键部署与可发现性校验。详见 [packages/agent-skills/SKILLS_INDEX.md](../packages/agent-skills/SKILLS_INDEX.md) 与包文档 [packages/agent-skills/README.zh-CN.md](../packages/agent-skills/README.zh-CN.md)。
 
 | Skill ID | 分类 | 定位 | 配套可执行审计脚本 |
 | :--- | :--- | :--- | :--- |

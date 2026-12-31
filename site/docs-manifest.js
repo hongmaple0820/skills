@@ -33,7 +33,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（中文）",
       "titleEn": "Package Docs (ZH)",
       "file": "packages/agent-skills/README.zh-CN.md",
-      "hash": "737d9eca12c3"
+      "hash": "76aec7a1380a"
     },
     {
       "slug": "pkg-readme-en",
@@ -41,7 +41,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "插件包完整文档（English）",
       "titleEn": "Package Docs (EN)",
       "file": "packages/agent-skills/README.md",
-      "hash": "d1aa0c391e03"
+      "hash": "8e1070c81239"
     },
     {
       "slug": "workflow-platform",
@@ -57,7 +57,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（中文）",
       "titleEn": "Repository README (ZH)",
       "file": "README.md",
-      "hash": "741e9c669587"
+      "hash": "0c52b910f13d"
     },
     {
       "slug": "readme-en",
@@ -65,7 +65,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "仓库首页说明（English）",
       "titleEn": "Repository README (EN)",
       "file": ".github/README.md",
-      "hash": "bedebda87851"
+      "hash": "fae7cba9ce18"
     },
     {
       "slug": "roadmap",
@@ -73,7 +73,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "演进路线图（ROADMAP）",
       "titleEn": "Roadmap",
       "file": "ROADMAP.md",
-      "hash": "fbdcb4cff2be"
+      "hash": "f9599fd2005e"
     },
     {
       "slug": "changelog",
@@ -81,7 +81,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "版本更新日志（CHANGELOG）",
       "titleEn": "Changelog",
       "file": "CHANGELOG.md",
-      "hash": "ff17728f5e2d"
+      "hash": "11377456b9ee"
     },
     {
       "slug": "license",
