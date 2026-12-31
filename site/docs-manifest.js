@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "11 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "3c7a9271c2a3"
+      "hash": "2b3757efe9cd"
     },
     {
       "slug": "pkg-readme-zh",
@@ -95,9 +95,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-maple-dev-playbook",
       "group": "skills",
       "title": "maple-dev-playbook · 跨项目端到端工程开发与发版指南",
-      "titleEn": "maple-dev-playbook (v2.6.0)",
+      "titleEn": "maple-dev-playbook (v2.8.0)",
       "file": "packages/agent-skills/skills/maple-dev-playbook/SKILL.md",
-      "hash": "e7685a37d3e8"
+      "hash": "85fa4afe39d2"
     },
     {
       "slug": "skill-promo-video-2k",
@@ -135,9 +135,9 @@ window.MAPLE_SKILLS_DOCS = {
       "slug": "skill-fe-design-discipline",
       "group": "skills",
       "title": "fe-design-discipline · 去 AI 模板味、启动态动效与前端安全规范",
-      "titleEn": "fe-design-discipline (v2.7.0)",
+      "titleEn": "fe-design-discipline (v2.8.0)",
       "file": "packages/agent-skills/skills/fe-design-discipline/SKILL.md",
-      "hash": "08166a7f8b85"
+      "hash": "369b353c7a67"
     },
     {
       "slug": "skill-computer-use-and-e2e",
@@ -183,12 +183,12 @@ window.MAPLE_SKILLS_DOCS = {
   "catalog": [
     {
       "id": "maple-dev-playbook",
-      "version": "2.6.0",
+      "version": "2.8.0",
       "category": "engineering",
       "title": "跨项目端到端工程开发与发版指南",
       "enTitle": "Maple Dev Playbook",
-      "zhDesc": "适用于跨项目全流程开发规范、多站联邦单副本自同步、Cloudflare 幂等部署发版、Windows 跨平台构建、数据统计、临时脚本清理与上线前巡检。",
-      "enDesc": "End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, multi-repo federated single-copy sync, idempotent Cloudflare Pages domain binding (8000018) and Wrangler --commit-dirty deployment, dual-channel releases, telemetry, temporary residue cleanup, and 360px/HTTP 200 delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-repo or multi-channel deployment, or reviewing engineering standards.",
+      "zhDesc": "适用于跨项目全流程开发规范、多站联邦单副本自同步、跨站共享联邦层注入与全站外链安全检测、Cloudflare 幂等部署发版、Windows 跨平台构建、数据统计、临时脚本清理与上线前巡检。",
+      "enDesc": "End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, multi-repo federated single-copy sync, idempotent Cloudflare Pages domain binding (8000018) and Wrangler --commit-dirty deployment, dual-channel releases, telemetry, temporary residue cleanup, portable cross-site federation layer injection (nav descriptions, scrollable dropdowns, viewport clamp, self-healing on host locale switch and SPA re-render), site-wide external link safety checks, and 360px/HTTP 200 delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-repo or multi-channel deployment, or reviewing engineering standards.",
       "tags": [
         "engineering",
         "playbook",
@@ -200,9 +200,15 @@ window.MAPLE_SKILLS_DOCS = {
         "promo-video",
         "federated-sync",
         "cloudflare-pages",
-        "cross-platform-build"
+        "cross-platform-build",
+        "federation-layer",
+        "federation-injection",
+        "link-safety",
+        "dropdown-scroll",
+        "viewport-clamp",
+        "self-healing-injection"
       ],
-      "refsCount": 5,
+      "refsCount": 7,
       "scriptsCount": 2,
       "templatesCount": 1,
       "auditScript": "skills/maple-dev-playbook/scripts/desktop-prepack-gate.mjs",
@@ -312,12 +318,12 @@ window.MAPLE_SKILLS_DOCS = {
     },
     {
       "id": "fe-design-discipline",
-      "version": "2.7.0",
+      "version": "2.8.0",
       "category": "design",
       "title": "去 AI 模板味、启动态动效与前端安全规范",
       "enTitle": "Fe Design Discipline",
-      "zhDesc": "适用于前端去AI模板味、360px/390px防溢出重叠、三档动效物理红线与感知时长反馈、去AI腔文案自查、安全信任面隔离、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与前端安全验收。",
-      "enDesc": "Anti-template frontend design system, 360px/390px responsive UX, motion physics, copy hygiene, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, data-motion tiers and perceived-latency feedback, AI slop copy checklist, SecuritySurface isolation, XSS/CSP/reduced-motion/anti-scraping, and 3D theme stages with DPR cap and context-loss recovery. Use when designing or auditing websites, mobile layouts, motion physics, copy hygiene, QR cards, carousels, bilingual sites, 3D pages, or frontend security.",
+      "zhDesc": "适用于前端去AI模板味、360px/390px防溢出重叠、三档动效物理红线与感知时长反馈、去AI腔文案自查、安全信任面隔离、二维码零畸变、非激活轮播隔离、下拉浮层可滚动与视口钳制、中英文折叠、开机骨架屏、全屏小游戏、3D 场景暂停与上下文丢失恢复、3D纯净模式与前端安全验收。",
+      "enDesc": "Anti-template frontend design system, 360px/390px responsive UX, motion physics, copy hygiene, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, data-motion tiers and perceived-latency feedback, AI slop copy checklist, SecuritySurface isolation, XSS/CSP/reduced-motion/anti-scraping, scrollable dropdown/popover max-height with viewport clamp, and 3D theme stages with DPR cap and context-loss recovery. Use when designing or auditing websites, mobile layouts, motion physics, copy hygiene, QR cards, carousels, bilingual sites, 3D pages, or frontend security.",
       "tags": [
         "frontend",
         "design-system",
@@ -344,7 +350,11 @@ window.MAPLE_SKILLS_DOCS = {
         "motion-physics",
         "data-motion",
         "ai-slop-copy",
-        "security-surface"
+        "security-surface",
+        "dropdown-scroll",
+        "popover-viewport",
+        "federation-injection",
+        "self-healing-injection"
       ],
       "refsCount": 7,
       "scriptsCount": 1,

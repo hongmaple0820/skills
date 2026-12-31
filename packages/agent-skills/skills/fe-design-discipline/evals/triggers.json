@@ -1,25 +1,28 @@
 {
-  "should_trigger": [
-    "Review our landing page CSS tokens, skeleton loaders, and double-submit locks",
-    "Fix 390px narrow-viewport navigation, iOS safe-area adaptation, and back-to-top scrolling",
-    "帮我做前端去 AI 模板味评审，检查 390px 导航、骨架屏、防重复点击和前端防爬安全",
-    "Design a liquid-glass UI with smart scroll-to-bottom streaming and Turnstile anti-scrape checks",
-    "Audit our HTML CSS stylesheets for unsafe target_blank links and reduced-motion discipline",
-    "Audit the panel boot splash: minimum visible duration, skip button and skeleton hand-off",
-    "给插件面板设计开机加载动画，5 秒最短展示、可跳过并平滑过渡到骨架屏",
-    "English i18n copy overflows and overlaps the header buttons on our bilingual site — fix the layout and add a guard",
-    "中英文切换后导航文字溢出重叠遮住右侧按钮，优化双语排版并加上自动化门禁",
-    "单文件 3D 节日主题页首屏加载太慢、切换主题发卡，帮我加开机动画骨架屏和 DPR 降级",
-    "顶部已有音乐开关，底部八音盒重复又挤占主题导航，收进下拉面板并做一个全屏纯净模式自由视角",
-    "小游戏不支持全屏、3D 场景没有 visibilitychange 暂停和 webglcontextlost 兜底，按 3D 沉浸舞台规范整改",
-    "360px mobile viewport overflows horizontally, floating buttons overlap, and QR posters are squished into squares — audit and fix with Chrome CDP",
-    "移动端 360px 页面内容溢出、右下角悬浮按钮重叠、公众号二维码被压扁畸变、轮播隐藏帧叠压，请做自适应精修",
-    "Audit our UI motion physics, data-motion tiers, AI slop copy checklist, and SecuritySurface isolation",
-    "帮我按三档动效物理红线和去 AI 腔文案自查前端页面，隔离安全信任面弹窗"
-  ],
-  "should_not_trigger": [
-    "Design database sharding, Redis distributed locks, and Outbox distributed transactions",
-    "Configure production log rotation, container limits, and PostgreSQL partition cleanup",
-    "Record a 2K QHD product promo video with TTS narration"
-  ]
+    "should_trigger": [
+        "Review our landing page CSS tokens, skeleton loaders, and double-submit locks",
+        "Fix 390px narrow-viewport navigation, iOS safe-area adaptation, and back-to-top scrolling",
+        "帮我做前端去 AI 模板味评审，检查 390px 导航、骨架屏、防重复点击和前端防爬安全",
+        "Design a liquid-glass UI with smart scroll-to-bottom streaming and Turnstile anti-scrape checks",
+        "Audit our HTML CSS stylesheets for unsafe target_blank links and reduced-motion discipline",
+        "Audit the panel boot splash: minimum visible duration, skip button and skeleton hand-off",
+        "给插件面板设计开机加载动画，5 秒最短展示、可跳过并平滑过渡到骨架屏",
+        "English i18n copy overflows and overlaps the header buttons on our bilingual site — fix the layout and add a guard",
+        "中英文切换后导航文字溢出重叠遮住右侧按钮，优化双语排版并加上自动化门禁",
+        "单文件 3D 节日主题页首屏加载太慢、切换主题发卡，帮我加开机动画骨架屏和 DPR 降级",
+        "顶部已有音乐开关，底部八音盒重复又挤占主题导航，收进下拉面板并做一个全屏纯净模式自由视角",
+        "小游戏不支持全屏、3D 场景没有 visibilitychange 暂停和 webglcontextlost 兜底，按 3D 沉浸舞台规范整改",
+        "360px mobile viewport overflows horizontally, floating buttons overlap, and QR posters are squished into squares — audit and fix with Chrome CDP",
+        "移动端 360px 页面内容溢出、右下角悬浮按钮重叠、公众号二维码被压扁畸变、轮播隐藏帧叠压，请做自适应精修",
+        "Audit our UI motion physics, data-motion tiers, AI slop copy checklist, and SecuritySurface isolation",
+        "帮我按三档动效物理红线和去 AI 腔文案自查前端页面，隔离安全信任面弹窗",
+        "下拉菜单太长超出屏幕又不能滚动，移动端还越出视口，帮我限制高度加内部滚动并做视口钳制",
+        "Dropdown menus are too tall and can barely scroll and overflow the viewport on mobile — cap max-height with internal scroll and clamp them to the viewport",
+        "中英文切换后下拉浮层菜单的小字被吞掉、站点重绘后不补回，帮我做成自愈注入并加验收"
+    ],
+    "should_not_trigger": [
+        "Design database sharding, Redis distributed locks, and Outbox distributed transactions",
+        "Configure production log rotation, container limits, and PostgreSQL partition cleanup",
+        "Record a 2K QHD product promo video with TTS narration"
+    ]
 }

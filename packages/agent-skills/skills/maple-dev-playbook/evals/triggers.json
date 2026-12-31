@@ -6,7 +6,10 @@
     "准备多端打包和双通道发版上线，需要检查开发流程与交付清单",
     "Check asset licensing and dual-channel release checklist for this project",
     "给 11 个多仓子站配置发版前非阻塞单副本自同步、Cloudflare Pages 8000018 幂等域名绑定和 Wrangler --commit-dirty=true",
-    "Set up multi-repo federated master bundle sync, cross-platform Node standalone copy, and idempotent Cloudflare Pages deployment"
+    "Set up multi-repo federated master bundle sync, cross-platform Node standalone copy, and idempotent Cloudflare Pages deployment",
+    "帮我给多个子站做跨站共享联邦层注入和全站外链安全检测，并做多站联邦单副本自同步后再上线巡检",
+    "Add a site-wide external link safety guard and shared federation layer injection across our static sub-sites before multi-repo Cloudflare deployment",
+    "子站共用导航脚本被站点重绘吞掉、移动端越出视口，外链安全守卫也要统一接入并推送上线"
   ],
   "should_not_trigger": [
     "Record a 2K QHD product promo video with Chrome CDP screencast and NVENC encoding",

@@ -1,11 +1,11 @@
 ---
 name: fe-design-discipline
-description: Anti-template frontend design system, 360px/390px responsive UX, motion physics, copy hygiene, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, data-motion tiers and perceived-latency feedback, AI slop copy checklist, SecuritySurface isolation, XSS/CSP/reduced-motion/anti-scraping, and 3D theme stages with DPR cap and context-loss recovery. Use when designing or auditing websites, mobile layouts, motion physics, copy hygiene, QR cards, carousels, bilingual sites, 3D pages, or frontend security. 适用于前端去AI模板味、360px/390px防溢出重叠、三档动效物理红线与感知时长反馈、去AI腔文案自查、安全信任面隔离、二维码零畸变、非激活轮播隔离、中英文折叠、开机骨架屏、3D纯净模式与前端安全验收。
+description: Anti-template frontend design system, 360px/390px responsive UX, motion physics, copy hygiene, and HTML/CSS security discipline: engineering-manual and liquid-glass aesthetics, safe-area adaptation, Grid minmax overflow defense, overflow-x:clip, floating-rail anti-overlap, QR outer-frame zero-distortion, inactive carousel visibility isolation, bilingual content-driven nav collapse, skippable boot splash with skeleton hand-off, data-motion tiers and perceived-latency feedback, AI slop copy checklist, SecuritySurface isolation, XSS/CSP/reduced-motion/anti-scraping, scrollable dropdown/popover max-height with viewport clamp, and 3D theme stages with DPR cap and context-loss recovery. Use when designing or auditing websites, mobile layouts, motion physics, copy hygiene, QR cards, carousels, bilingual sites, 3D pages, or frontend security. 适用于前端去AI模板味、360px/390px防溢出重叠、三档动效物理红线与感知时长反馈、去AI腔文案自查、安全信任面隔离、二维码零畸变、非激活轮播隔离、下拉浮层可滚动与视口钳制、中英文折叠、开机骨架屏、全屏小游戏、3D 场景暂停与上下文丢失恢复、3D纯净模式与前端安全验收。
 license: SEE LICENSE IN LICENSE
 compatibility: Node.js 18+（零 npm 依赖，支持任意 agentskills.io 兼容宿主与 Local MCP Hub）
 metadata:
   author: hongmaple0820
-  version: "2.7.0"
+  version: "2.8.0"
   homepage: https://scale-os.hongmaple.top/
   standard: agentskills.io/v1
 ---
@@ -17,7 +17,7 @@ metadata:
 ## 1. 十条企业级前端设计与交互铁律
 
 1. **选定设计语言并贯彻到底**：技术官网用「工程手册风」（纸质底 + 24px 网格、单强调色），沉浸应用用「iOS 26 液态玻璃」（仅外层单层 `backdrop-filter`，60fps GPU 安全）；全站最多三层海拔，禁裸色值。
-2. **360px / 390px 窄屏与多端防溢出重叠**：禁止无替代入口的导航隐藏；双语导航按内容实测折叠（`nav.scrollWidth > nav.clientWidth`）并配 `min-width:0` / `overflow-wrap:anywhere`；Grid 显式 `minmax(0,1fr)`；外壳用 `overflow-x:clip`；非激活轮播帧必配 `visibility:hidden; pointer-events:none; aria-hidden="true" tabindex="-1"`；多浮窗对齐统一右侧安全区竖轨。
+2. **360px / 390px 窄屏与多端防溢出重叠**：禁止无替代入口的导航隐藏；双语导航按内容实测折叠（`nav.scrollWidth > nav.clientWidth`）并配 `min-width:0` / `overflow-wrap:anywhere`；Grid 显式 `minmax(0,1fr)`；外壳用 `overflow-x:clip`；非激活轮播帧必配 `visibility:hidden; pointer-events:none; aria-hidden="true" tabindex="-1"`；下拉/浮层菜单必配 `max-height:min(72vh,600px)` + `overflow-y:auto` 与视口 clamp（越界改 `position:fixed; left/right:8px`），跨站注入的菜单小字须兼容宿主 i18n 且重绘后自愈；多浮窗对齐统一右侧安全区竖轨。
 3. **三档动效物理红线（`data-motion="high|medium|low"`）**：高频操作（100+/天）0ms 零动画，常规 `90–160ms`，展开 `200–280ms`，转场封顶 `360ms`，退场快于进场；严禁 `scale(0)` 入场（起点 `>=0.90`）、严禁进场用 `ease-in`、过冲弹簧禁用于 `opacity`；静止态停止 `rAF`/`Timer`；`:hover` 包在 `@media (hover: hover)` 内防触屏粘连。
 4. **感知时长反馈、防连点与安静退路**：`0–100ms` 零闪屏，`100ms–1s` 立即禁用防连点，`1–3s` 延迟 `~200ms` 再显加载态并锁宽防抖动，`3s+` 显阶段进度；Cancel/Dismiss/Close 用无色 Ghost 样式不抢主操作；流式消息 `<=48px` 智能吸底，写操作加 `inFlight` 锁 + `Idempotency-Key`。
 5. **启动态三段式（Splash → 骨架屏 → 内容）**：开机动画设 `MIN_VISIBLE_MS`（3–5s）且必可跳过（跳过钮 / 卡片外 / `Esc`），**满时长无条件交接同构骨架**（`CLS < 0.1`），禁以接口就绪为退出条件；仅用 `transform`/`opacity` + 减动效降级。
@@ -36,7 +36,7 @@ metadata:
 | 360px/390px 窄屏防溢出、二维码零畸变、浮窗竖轨、双语内容折叠与无障碍 | `references/narrow-viewport-and-a11y.md` |
 | 多端适配、启动态三段式、回顶/智能吸底、防连点锁与请求竞态 | `references/enterprise-ux-and-multiplatform.md` |
 | 前端 XSS/CSRF/CSP/SourceMap 安全基线与 WAF/Turnstile 分层防爬 | `references/frontend-security-and-antiscrape.md` |
-| AI 模板味与 360px 反模式清单、60fps 模糊红线与 Chrome CDP 验收门禁 | `references/anti-patterns-and-qa.md` |
+| AI 模板味与 360px 反模式清单、弹层滚动/视口 clamp、60fps 模糊红线与 Chrome CDP 验收门禁 | `references/anti-patterns-and-qa.md` |
 | 沉浸式 3D 主题舞台、纯净模式自由视角、全屏小游戏与 3D 旅游沙盘 | `references/immersive-3d-experience.md` |
 | **360px 移动端精修与二维码零畸变通用提示词模板（v1.0）** | `templates/mobile-360-audit-prompt.md` |
 

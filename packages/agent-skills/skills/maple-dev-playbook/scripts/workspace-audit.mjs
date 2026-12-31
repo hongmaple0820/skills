@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * maple-dev-playbook 只读项目巡检脚本 v2.1（零依赖 ESM，Node >= 18）
- * 检查项（12 项）：
+ * maple-dev-playbook 只读项目巡检脚本 v2.2（零依赖 ESM，Node >= 18）
+ * 检查项（14 项）：
  *   1. 核心文件与发布文档存在性
  *   2. 平台绑定记录一致性（可选通过 workspace-audit.local.json 或 --local-config 注入规则）
  *   3. 版本号同步（package.json 与 CHANGELOG.md 最新版本段）
@@ -14,6 +14,8 @@
  *  10. Git 工作区干净度统计（只读）
  *  11. 构建/打包产物 NTFS 冒号分片与 0 字节 JS 分片扫描（防 Turbopack ADS 截断）
  *  12. 桌面打包目录符号链接零残留检查（防 NSIS/Tauri 跳过 symlink 丢原生依赖）
+ *  13. 联邦快照链接卫生：*portal-fallback*.js 中作品/友链 URL 必须 https、禁止嵌套失效主机名、displayUrl 与 url 主机一致
+ *  14. 联邦快照指标完整性：github.com 仓库必须带正数 githubStars（防空值/指标键别名漏配）
  *
  * 用法：
  *   node workspace-audit.mjs --root <项目根目录> [--local-config <local.json>] [--json]
@@ -133,6 +135,99 @@ function scanBundleHealth(root, relDirs, opts = { checkChunks: false, checkSymli
     walk(abs, relDir.replace(/\\/g, '/'), 0);
   }
   return { scannedDirs, colonOrZero, symlinks };
+}
+
+const FEDERATION_SNAPSHOT_RE = /portal-fallback[^/\\]*\.js$/i;
+const FEDERATION_SKIP_DIRS = new Set(['.git', 'node_modules', '.next', 'dist', 'build', 'coverage', '.turbo']);
+
+/** Shallow scan (depth <= 3) for generated federation fallback snapshots. */
+function findFederationSnapshots(root) {
+  const out = [];
+  const walk = (dir, depth) => {
+    if (depth > 3) return;
+    let items;
+    try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const item of items) {
+      const full = path.join(dir, item.name);
+      const rel = path.relative(root, full).replace(/\\/g, '/');
+      if (item.isDirectory()) {
+        if (FEDERATION_SKIP_DIRS.has(item.name)) continue;
+        walk(full, depth + 1);
+      } else if (item.isFile() && FEDERATION_SNAPSHOT_RE.test(item.name)) {
+        out.push({ rel, full });
+      }
+    }
+  };
+  walk(root, 0);
+  return out.sort((a, b) => a.rel.localeCompare(b.rel)).slice(0, 16);
+}
+
+function parseFederationSnapshot(text) {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try { return JSON.parse(text.slice(start, end + 1)); } catch { return null; }
+}
+
+/**
+ * Audit a portal fallback snapshot payload:
+ * - https-only links, no nested dead host (e.g. <subsite>.<main-site>.<domain>), displayUrl matches url host
+ * - github.com works must carry a positive numeric githubStars metric (null/non-number = metric key alias bug)
+ */
+function auditFederationSnapshot(snapshot) {
+  const works = Array.isArray(snapshot?.works?.works) ? snapshot.works.works : [];
+  const friends = Array.isArray(snapshot?.friends?.friends) ? snapshot.friends.friends : [];
+  const linkIssues = [];
+  const metricIssues = [];
+  const entries = [];
+  const push = (label, field, value) => {
+    if (typeof value === 'string' && value.trim()) entries.push({ label, field, value: value.trim() });
+  };
+  for (const w of works) {
+    for (const field of ['siteUrl', 'githubUrl', 'screenshotUrl', 'githubStarUrl']) push(`work:${w?.id || '?'}`, field, w?.[field]);
+  }
+  for (const f of friends) {
+    for (const field of ['url', 'pluginUrl']) push(`friend:${f?.id || '?'}`, field, f?.[field]);
+  }
+  const hosts = new Set();
+  const parsed = [];
+  for (const e of entries) {
+    let u;
+    try { u = new URL(e.value); } catch { linkIssues.push(`${e.label}.${e.field} 非法 URL (${e.value})`); continue; }
+    if (u.protocol !== 'https:') linkIssues.push(`${e.label}.${e.field} 非 https (${e.value})`);
+    hosts.add(u.hostname.toLowerCase());
+    parsed.push({ ...e, host: u.hostname.toLowerCase() });
+  }
+  for (const e of parsed) {
+    if (e.host.startsWith('www.')) continue;
+    for (const h of hosts) {
+      if (h === e.host || h === `www.${e.host}`) continue;
+      if (e.host.endsWith(`.${h}`)) {
+        linkIssues.push(`${e.label}.${e.field} 疑似嵌套失效主机名 (${e.host} 挂在 ${h} 下)`);
+        break;
+      }
+    }
+  }
+  for (const f of friends) {
+    if (!f || typeof f.displayUrl !== 'string' || typeof f.url !== 'string') continue;
+    let host = '';
+    try { host = new URL(f.url).hostname.toLowerCase().replace(/^www\./, ''); } catch { continue; }
+    const display = f.displayUrl.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
+    if (display !== host) linkIssues.push(`friend:${f.id || '?'}.displayUrl (${f.displayUrl}) 与 url 主机 (${host}) 不一致`);
+  }
+  for (const w of works) {
+    if (!w) continue;
+    const hasStars = w.githubStars !== null && w.githubStars !== undefined;
+    if (hasStars && (typeof w.githubStars !== 'number' || !Number.isFinite(w.githubStars))) {
+      metricIssues.push(`work:${w.id || '?'}.githubStars 非数值 (${JSON.stringify(w.githubStars)})`);
+    }
+    let ghHost = '';
+    try { ghHost = w.githubUrl ? new URL(w.githubUrl).hostname.toLowerCase() : ''; } catch { ghHost = ''; }
+    if (ghHost === 'github.com' && (!hasStars || typeof w.githubStars !== 'number' || w.githubStars <= 0)) {
+      metricIssues.push(`work:${w.id || '?'} 有 github.com 仓库但 githubStars 缺失或非正数`);
+    }
+  }
+  return { linkIssues, metricIssues, works: works.length, friends: friends.length };
 }
 
 function loadLocalBindingChecks(localConfigPath) {
@@ -444,6 +539,48 @@ function runAudit(root, localConfigPath = '') {
     add('bundled-symlinks', '桌面打包目录符号链接零残留检查', true, 'info', '无 bundled-server 目录（跳过）');
   }
 
+  // 13/14. 联邦快照（作品矩阵 / 友链）链接与指标卫生
+  const snapshots = findFederationSnapshots(root);
+  const fedLinkIssues = [];
+  const fedMetricIssues = [];
+  let parsedSnapshots = 0;
+  let snapshotEntries = 0;
+  for (const snap of snapshots) {
+    const payload = parseFederationSnapshot(readText(snap.full) || '');
+    if (!payload) {
+      fedLinkIssues.push(`${snap.rel} 无法解析为 JSON 快照`);
+      continue;
+    }
+    parsedSnapshots += 1;
+    const res = auditFederationSnapshot(payload);
+    snapshotEntries += res.works + res.friends;
+    fedLinkIssues.push(...res.linkIssues.map(i => `${snap.rel}: ${i}`));
+    fedMetricIssues.push(...res.metricIssues.map(i => `${snap.rel}: ${i}`));
+  }
+  if (snapshots.length === 0) {
+    add('federation-link-hygiene', '联邦快照链接卫生（https / 嵌套主机名 / displayUrl）', true, 'info', '未发现 *portal-fallback*.js 快照（跳过）');
+    add('federation-metric-values', '联邦快照 GitHub 星标指标完整性', true, 'info', '未发现 *portal-fallback*.js 快照（跳过）');
+  } else {
+    add(
+      'federation-link-hygiene',
+      '联邦快照链接卫生（https / 嵌套主机名 / displayUrl）',
+      fedLinkIssues.length === 0,
+      'error',
+      fedLinkIssues.length
+        ? `发现 ${fedLinkIssues.length} 处链接缺陷：${fedLinkIssues.slice(0, 6).join('；')}`
+        : `已校验 ${parsedSnapshots}/${snapshots.length} 份快照、${snapshotEntries} 条作品与友链记录，链接均 https 且无嵌套主机名`
+    );
+    add(
+      'federation-metric-values',
+      '联邦快照 GitHub 星标指标完整性',
+      fedMetricIssues.length === 0,
+      'warn',
+      fedMetricIssues.length
+        ? `发现 ${fedMetricIssues.length} 处指标缺失/非数值（检查 works-metrics 键与作品 id 别名映射）：${fedMetricIssues.slice(0, 6).join('；')}`
+        : `已校验 ${parsedSnapshots} 份快照，github.com 仓库均带正数 githubStars`
+    );
+  }
+
   const errors = checks.filter(c => !c.ok && c.level === 'error').length;
   const warnings = checks.filter(c => !c.ok && c.level === 'warn').length;
   return { root, ok: errors === 0, errors, warnings, checks };
@@ -456,6 +593,31 @@ function runNegativeSelfTest() {
     fs.writeFileSync(path.join(sandbox, 'CHANGELOG.md'), '# Changelog\n\n## [1.0.0] - 2026-01-01\n- drift\n', 'utf8');
     fs.writeFileSync(path.join(sandbox, 'index.html'), '<div data-page-node-id="leak">bad</div>', 'utf8');
     fs.writeFileSync(path.join(sandbox, '_tmp_probe.js'), 'console.log(1)\n', 'utf8');
+    const badSnapshot = {
+      generatedAt: '2026-01-01T00:00:00.000Z',
+      works: {
+        works: [
+          {
+            id: 'demo-app',
+            siteUrl: 'https://demo.scale-os.example.test/',
+            screenshotUrl: 'https://scale-os.example.test/images/demo.webp',
+            githubUrl: 'https://github.com/demo/demo-app',
+            githubStars: null
+          },
+          { id: 'main-site', siteUrl: 'https://scale-os.example.test/', githubStars: 'n/a' }
+        ]
+      },
+      friends: {
+        friends: [
+          { id: 'demo-friend', url: 'http://demo.scale-os.example.test/', displayUrl: 'old.example.test' }
+        ]
+      }
+    };
+    fs.writeFileSync(
+      path.join(sandbox, 'maple-portal-fallback.js'),
+      `window.__MAPLE_PORTAL_FALLBACK__ = ${JSON.stringify(badSnapshot)};\n`,
+      'utf8'
+    );
     const chunkDir = path.join(sandbox, 'bundled-server', '.next', 'server', 'chunks');
     fs.mkdirSync(chunkDir, { recursive: true });
     fs.writeFileSync(path.join(chunkDir, 'truncated-chunk.js'), '', 'utf8');
@@ -467,7 +629,7 @@ function runNegativeSelfTest() {
     fs.symlinkSync(realTarget, path.join(linkDir, 'sharp-link'), process.platform === 'win32' ? 'junction' : 'dir');
 
     const rep = runAudit(sandbox);
-    const mustFail = ['version-sync', 'index-injection', 'root-residue', 'ntfs-colon-chunks', 'bundled-symlinks'];
+    const mustFail = ['version-sync', 'index-injection', 'root-residue', 'ntfs-colon-chunks', 'bundled-symlinks', 'federation-link-hygiene', 'federation-metric-values'];
     const missed = mustFail.filter(id => {
       const c = rep.checks.find(x => x.id === id);
       return !c || c.ok !== false;
@@ -497,7 +659,7 @@ function main() {
       console.log('\n=== workspace-audit 负向自测 ===');
       console.log(`预期拦截 (${neg.expectedFailures.length}): ${neg.expectedFailures.join(', ')}`);
       console.log(`实际拦截 (${neg.caughtFailures.length}): ${neg.caughtFailures.join(', ')}`);
-      console.log(`结论: ${neg.ok ? 'PASS（5 类工程坏样本全部精准阻断）' : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
+      console.log(`结论: ${neg.ok ? `PASS（${neg.expectedFailures.length} 类工程坏样本全部精准阻断）` : `FAIL（漏检: ${neg.missed.join(', ')}）`}\n`);
     }
     process.exit(neg.ok ? 0 : 1);
   }
@@ -512,7 +674,7 @@ function main() {
   if (opts.json) {
     console.log(JSON.stringify(report, null, 2));
   } else {
-    console.log(`\n=== maple-dev-playbook 项目只读巡检 v2.1 ===\n目标目录: ${report.root}\n`);
+    console.log(`\n=== maple-dev-playbook 项目只读巡检 v2.2 ===\n目标目录: ${report.root}\n`);
     for (const c of report.checks) {
       const mark = c.ok ? '[OK]' : (c.level === 'error' ? '[FAIL]' : '[WARN]');
       console.log(`${mark} ${c.name}: ${c.detail}`);

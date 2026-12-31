@@ -28,11 +28,22 @@
 | **splash 与骨架不同构** | 启动屏是居中 logo 小卡，交接后突然变成满屏空框或错位卡片 | splash 内嵌 rail + card 骨架预览，尺寸/圆角/栅格与真实布局对齐（`CLS < 0.1`），交接用 `is-leaving` 淡出 |
 | **多入口各写一套启动屏** | 单文件 App 一个样、页面与侧边栏面板各复制一份 HTML，改一处漏两处 | 单源片段 + 构建期占位符注入（函数式 replace 防 `$&` 展开），三宿主共用同一控制器 |
 | **标签 `nowrap` 撑爆卡片与破图** | 卡片内 `.chip-*` / 徽章加 `white-space: nowrap` 导致窄屏横向溢出；迁移路径失效产生 `naturalWidth === 0` 破图 | 标签栏允许 `flex-wrap: wrap` + `min-width: 0`；Playwright 必查 `brokenImgs === 0` 与 `scrollWidth <= innerWidth` |
-| **开发者信息裸露主界面** | 欢迎页铺 IPC 连通自检、能力中心报 `not a git repository` 或首开满屏空白 API Key 表单 | 诊断收进设置页折叠区；区分桌面运行态与开发仓态；明确「零密钥即用 vs 云端增强」双卡边界 |
+| **下拉/浮层菜单不滚且越出视口** | `position:absolute; min-width:260px` 无 `max-height`，长菜单撑出屏幕却完全不能滚动；靠左侧定位的浮层在 390px 下 `rect.right` 超出视口（实测 381 vs 390 宽内 164 宽菜单越界 74px） | 菜单 `max-height:min(72vh,600px); overflow-y:auto; overscroll-behavior:contain;`（窄屏 `min(64vh,480px)`）+ 细滚动条；`rect.left < 4 || rect.right > innerWidth - 4` 时改 `position:fixed; left/right:8px; width:auto; min-width:0; transform:none;`，`resize` 清内联样式后重算 |
+| **跨站注入被宿主 i18n 或 SPA 重绘吞掉** | 站点 `applyI18n()` 用 `el.textContent = dict[k]` 覆盖带小字描述的锚点；框架重渲染后注入节点被移除且不再补回（一次 1 万+ mutation） | 锚点带 `data-i18n` 时先把原标题搬进 `<span class="title" data-i18n="<key>">` 并移除锚点自身 `data-i18n`，再追加描述；幂等判据查直属子节点（`:scope > .desc`）而非标记类；`MutationObserver` + 500ms 去抖 + `try/catch` 自愈；监听 `html[lang]` 变化重建 |
+| **把浮层/按钮注入到不可见容器** | 回退按钮被塞进 `position:absolute; left:-9999px` 的移动端 header，线上完全看不见；注入命中页脚/弹窗后同一批链接变成 100+ 个 | 注入前用 `getBoundingClientRect()` 判可见宿主（宽 ≥24、高 ≥12、未移出视口、非 `display:none`/`visibility:hidden`/`opacity<0.05`），找不到可见 `nav` 宁可不注入；祖先黑名单排除页脚、弹窗、提示条与自建浮层 |
+| **只量隐藏菜单的高度** | 菜单 `display:none` 时 `h=0`，据此判定「菜单很短不用滚」；把 `hover` 即展开、点击不反向关闭的桌面菜单误判为「点两次没关」 | 先点击触发器展开或临时强制显示，再断言 `rect/height/scrollHeight/overflow-y` 与 `scrollTop` 可滚；按站点设计的 hover/click 通道语义解读关闭行为 |
+
+## 1.1 弹层（下拉 / 抽屉 / 弹窗）可用性必检
+
+- 视口内：`rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight`（390×844 与 1440×900 各一次）；
+- 可滚动：`max-height <= 72vh`，内容超高时 `overflow-y === 'auto'` 且 `scrollTop = 9999` 后实际下移；
+- 可关闭：`Esc`、点击外部、再次点击触发器、Tab 移出分组；
+- 关闭后宿主按钮 `aria-expanded` 归位为 `false`，且 `document.documentElement.scrollWidth - innerWidth === 0`；
+- 桌面 hover 展开 + 触屏点击展开双通道：`:hover` 样式包进 `@media (hover: hover)`，触屏走真正的点击切换。
 
 ## 2. Playwright 四档视口自动化验收要点
 
-在静态门禁（`scripts/fe-design-audit.mjs`）之外，发版前跑一次无头浏览器冒烟，至少断言以下 7 条：
+在静态门禁（`scripts/fe-design-audit.mjs`）之外，发版前跑一次无头浏览器冒烟，至少断言以下 10 条：
 
 1. **零控制台报错、零 4xx/5xx 与零破图**：监听 `pageerror`、`console.error`、`response.status() >= 400`，并断言页面全部可见图片 `complete && naturalWidth > 0`（`brokenImgs === 0`）。
 2. **四档宽度零横向溢出**：在 `1280`、`820`、`600`、`390` px 下逐一校验 `document.documentElement.scrollWidth <= window.innerWidth`。
@@ -43,6 +54,7 @@
 7. **启动态三段式实测**：在 `2s` 处断言 splash 可见且跳过按钮存在；在 `6.5s` 处断言 splash 已从 DOM 移除（`document.querySelector('#app-splash') === null`）、骨架屏或真实内容已挂载、`<html data-booting>` 等全局锁定标记已清除；再点一次跳过按钮验证 `Esc` / 卡片外点击同样能立即收尾。
 8. **统计 / 在线面板四态实测**：主域有数且脚注为来源披露；共享域（镜像）显示 `—` 且脚注是「计数在主域」；厂商被拦或超时时该行 `—`、其余行不受影响；切一次语言脚注不回退成静态默认；390px 三行仍是「标签 | 数字」单行、无横向溢出。
 9. **双语 i18n 布局实测**：`en`/`zh` 两种语言 × 多宽度（含 1440、1120、900、620、390px）逐档断言：`body.scrollWidth <= innerWidth`、无非滚动区溢出（`scrollWidth > clientWidth` 且 `overflow-x` 非 auto/scroll/hidden）、无越界盒、header 各组（brand / nav / actions）无相交重叠、0 JS 报错；再加一个「仅一种语言放得下」宽度的动态切换，切英文导航自动折叠、切中文恢复 inline。只测中文或只测桌面会漏掉英文重叠。
+10. **菜单/弹层可用性实测**：1440×900 与 390×844 下逐个打开下拉菜单与抽屉，断言 `rect` 四边均在视口内、`maxHeight <= 72vh`、超高菜单 `overflow-y === 'auto'` 且 `scrollTop` 真实可滚、`Esc` 与点击外部可关闭、按钮 `aria-expanded` 归位、`documentElement.scrollWidth <= innerWidth`；隐藏态菜单必须先展开再量高度。跨站脚本注入的菜单另测：中英切换后描述仍在、站点重绘后自动补回、页脚/弹窗内零重复注入。
 
 ## 3. 无头浏览器截图的两类假阳性（先排除再改代码）
 
