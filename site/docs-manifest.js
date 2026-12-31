@@ -25,7 +25,7 @@ window.MAPLE_SKILLS_DOCS = {
       "title": "11 项核心技能总索引",
       "titleEn": "Skills Index (SSOT)",
       "file": "packages/agent-skills/SKILLS_INDEX.md",
-      "hash": "2b3757efe9cd"
+      "hash": "93ab2a61e683"
     },
     {
       "slug": "pkg-readme-zh",
@@ -187,8 +187,8 @@ window.MAPLE_SKILLS_DOCS = {
       "category": "engineering",
       "title": "跨项目端到端工程开发与发版指南",
       "enTitle": "Maple Dev Playbook",
-      "zhDesc": "适用于跨项目全流程开发规范、多站联邦单副本自同步、跨站共享联邦层注入与全站外链安全检测、Cloudflare 幂等部署发版、Windows 跨平台构建、数据统计、临时脚本清理与上线前巡检。",
-      "enDesc": "End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, multi-repo federated single-copy sync, idempotent Cloudflare Pages domain binding (8000018) and Wrangler --commit-dirty deployment, dual-channel releases, telemetry, temporary residue cleanup, portable cross-site federation layer injection (nav descriptions, scrollable dropdowns, viewport clamp, self-healing on host locale switch and SPA re-render), site-wide external link safety checks, and 360px/HTTP 200 delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-repo or multi-channel deployment, or reviewing engineering standards.",
+      "zhDesc": "适用于跨项目全流程开发规范、多站联邦单副本自同步、跨站共享联邦层注入与全站外链安全检测、子站作品矩阵与友链显示异常排查（失效域名/星标缺失/菜单覆盖溢出）、Cloudflare 幂等部署发版、Windows 跨平台构建、数据统计、临时脚本清理与上线前巡检。",
+      "enDesc": "End-to-end engineering playbook covering project scoping, asset licensing, multi-platform builds, multi-repo federated single-copy sync, idempotent Cloudflare Pages domain binding (8000018) and Wrangler --commit-dirty deployment, dual-channel releases, telemetry, temporary residue cleanup, portable cross-site federation layer injection (nav descriptions, scrollable dropdowns, viewport clamp, self-healing on host locale switch and SPA re-render), site-wide external link safety checks, federated works matrix and friends feed display defect checks (dead hosts, nested subdomains, absent GitHub star metrics), and 360px/HTTP 200 delivery checklists. Use when planning a repository workflow, auditing workspace hygiene, preparing multi-repo or multi-channel deployment, or reviewing engineering standards.",
       "tags": [
         "engineering",
         "playbook",
