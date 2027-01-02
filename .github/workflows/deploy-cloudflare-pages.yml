@@ -68,7 +68,7 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         if: steps.cf_check.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: '4.160.0'
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
