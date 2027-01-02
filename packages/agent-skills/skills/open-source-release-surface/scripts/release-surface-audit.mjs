@@ -351,7 +351,7 @@ export function runReleaseSurfaceAudit(root) {
     }
     const cfWorkflowRaw = readText(path.join(root, '.github', 'workflows', 'deploy-cloudflare-pages.yml'));
     if (cfWorkflowRaw !== null) {
-      if (!/wrangler-action@v3/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少 wrangler-action@v3');
+      if (!/wrangler-action@v[34]\b/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少 wrangler-action@v3/v4');
       if (!/pages deploy/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流缺少 pages deploy 步骤');
       if (!cfWorkflowRaw.includes('exit 1')) r12Issues.push('Cloudflare 工作流缺少 Secrets 缺失时的失败退出');
       if (/\bpages\s+domain\s+add\b/.test(cfWorkflowRaw)) r12Issues.push('Cloudflare 工作流禁止调用不存在的 wrangler pages domain add');
